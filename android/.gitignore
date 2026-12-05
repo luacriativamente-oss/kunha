@@ -1,0 +1,12 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+.cxx/
+# gerado pela tarefa bundleWebApp a partir dos arquivos do site
+app/src/main/assets/www/
+*.keystore
+*.jks
+!gradle/wrapper/gradle-wrapper.jar

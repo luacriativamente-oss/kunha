@@ -1,0 +1,89 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Pasta do site (um nível acima de android/)
+def webRoot = rootProject.file('..')
+def wwwDir = file('src/main/assets/www')
+
+android {
+    namespace 'app.kunha'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.kunha'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        // Se o repositório tiver uma chave própria (segredos do GitHub), usamos ela,
+        // assim cada nova versão instala por cima da anterior.
+        // Sem segredos, o Gradle usa a chave de depuração padrão da máquina.
+        if (System.getenv('KUNHA_KEYSTORE_FILE')) {
+            kunha {
+                storeFile file(System.getenv('KUNHA_KEYSTORE_FILE'))
+                storePassword System.getenv('KUNHA_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KUNHA_KEY_ALIAS')
+                keyPassword System.getenv('KUNHA_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (System.getenv('KUNHA_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.kunha
+            }
+        }
+        release {
+            minifyEnabled false
+            if (System.getenv('KUNHA_KEYSTORE_FILE')) {
+                signingConfig signingConfigs.kunha
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        // QUERY_ALL_PACKAGES é intencional: é uma ferramenta contra programas espiões.
+        disable 'QueryAllPackagesPermission'
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Copia o site (HTML/CSS/JS/ícones) para dentro do APK, para funcionar sem internet.
+tasks.register('bundleWebApp', Sync) {
+    from(webRoot) {
+        include 'index.html', 'landing.html', 'manifest.webmanifest'
+        include 'css/**', 'js/**', 'icons/**', 'img/**'
+        exclude 'js/config.js'
+    }
+    into wwwDir
+    doLast {
+        def cfg = new File(wwwDir, 'js/config.js')
+        cfg.parentFile.mkdirs()
+        cfg.setText("// Gerado pelo app Android (android/app/build.gradle).\n" +
+                "window.LUMINA_CONFIG={datajudProxy:'https://kunha.netlify.app'};\n", 'UTF-8')
+    }
+}
+
+preBuild.dependsOn 'bundleWebApp'
+
+// Garante a ordem também para tarefas que leem src/main/assets (merge, lint, etc.)
+tasks.configureEach { t ->
+    if (t.name != 'bundleWebApp' && t.name ==~ /(?i).*(assets|lint).*/) {
+        t.dependsOn 'bundleWebApp'
+    }
+}
+
+dependencies {
+    // Sem bibliotecas externas: só o framework Android.
+}

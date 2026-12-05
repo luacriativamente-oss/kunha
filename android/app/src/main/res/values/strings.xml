@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kunhã</string>
+    <string name="label_kunha">Kunhã</string>
+    <string name="label_receitas">Receitas</string>
+    <string name="label_calculadora">Calculadora</string>
+    <string name="label_tempo">Tempo</string>
+    <string name="label_maquiagem">Beleza</string>
+    <string name="label_notas">Notas</string>
+    <string name="choose_file">Escolher arquivo</string>
+    <string name="no_app">Não há app para abrir isso.</string>
+    <string name="save_error">Não foi possível salvar o arquivo.</string>
+</resources>

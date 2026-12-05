@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gerado por android/tools/make_icons.py -->
+<resources>
+    <color name="ic_kunha_bg">#4C1D95</color>
+    <color name="ic_receitas_bg">#F28C28</color>
+    <color name="ic_calculadora_bg">#2B2B2B</color>
+    <color name="ic_tempo_bg">#3B9EFF</color>
+    <color name="ic_maquiagem_bg">#E8A0B4</color>
+    <color name="ic_notas_bg">#F6C945</color>
+</resources>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- SOS com localização (só quando ela pede) -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Controle por rosto / gravação de provas no navegador interno -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Verificação contra programas espiões: precisa ver todos os apps instalados.
+         Nada sai do celular. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Para abrir a tela "desinstalar" de um app suspeito -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_kunha"
+        android:roundIcon="@mipmap/ic_kunha"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:theme="@style/Theme.Kunha"
+        tools:targetApi="34">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:excludeFromRecents="false"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Disfarces do ícone: só um fica ativo por vez (KunhaBridge.setIcon) -->
+        <activity-alias
+            android:name=".IconKunha"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_kunha"
+            android:roundIcon="@mipmap/ic_kunha"
+            android:label="@string/label_kunha"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconReceitas"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_receitas"
+            android:roundIcon="@mipmap/ic_receitas"
+            android:label="@string/label_receitas"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconCalculadora"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_calculadora"
+            android:roundIcon="@mipmap/ic_calculadora"
+            android:label="@string/label_calculadora"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconTempo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_tempo"
+            android:roundIcon="@mipmap/ic_tempo"
+            android:label="@string/label_tempo"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconMaquiagem"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_maquiagem"
+            android:roundIcon="@mipmap/ic_maquiagem"
+            android:label="@string/label_maquiagem"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".IconNotas"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_notas"
+            android:roundIcon="@mipmap/ic_notas"
+            android:label="@string/label_notas"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+    </application>
+</manifest>
