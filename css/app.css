@@ -1257,3 +1257,8 @@ html[data-theme=dark] .brand .logo-escuro{display:block}
 .apoio-c .btn{margin-top:auto;align-self:flex-start}
 .btn.btn-wa{background:#1B7A43;color:#fff;border-color:#1B7A43}
 html[data-theme=dark] .btn.btn-wa{background:#1F8F4E;border-color:#1F8F4E}
+/* vídeo da aula */
+.ap-video{margin:18px 0 22px}
+.ap-video video{display:block;width:100%;max-width:340px;max-height:70vh;aspect-ratio:9/16;margin:0 auto;border-radius:20px;background:#120D1F;object-fit:contain}
+.ap-video figcaption{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:.95rem;color:var(--mut,#6B6480);text-align:center}
+.ap-video figcaption svg{width:18px;height:18px;flex:none}

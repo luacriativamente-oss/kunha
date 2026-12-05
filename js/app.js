@@ -11,6 +11,7 @@ const ext=(href,txt,cls='btn sec')=>`<a class="${cls}" href="${esc(href)}" targe
 /* ---------- ícones ---------- */
 /* Ícones: Lucide (lucide.dev), licença ISC. Traço 1,5 px em grade de 24 px. */
 const P={
+ play:'<path d="M8 5v14l11-7z"/>',
  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  bolt:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
@@ -1220,7 +1221,7 @@ function aulaV(a){const tr=a.tr,k=a.n,ok=S.aprendi.includes(a.id);
   const r=LQ[a.id],seg=tr.licoes[k+1]||L.TRILHAS[L.TRILHAS.indexOf(tr)+1]?.licoes[0];
   return `<a href="#/aprender/${tr.id}" class="back" data-nao-ler>${ic('left')} ${esc(tr.t)}</a><span class="eyebrow">${esc(tr.t)} · Aula ${k+1} de ${tr.licoes.length}</span><h1>${esc(a.t)}</h1><p class="lead ap-tempo">${ic('clock')} 2 minutos${ok?' · você já aprendeu esta':''}</p>
 ${a.so?`<div class="so-pick" data-nao-ler><span class="mut">Meu celular:</span><div class="seg" role="group" aria-label="Tipo de celular"><button data-aso="android" class="${so!=='ios'?'on':''}" aria-pressed="${so!=='ios'}">Android</button><button data-aso="ios" class="${so==='ios'?'on':''}" aria-pressed="${so==='ios'}">iPhone</button></div></div>`:''}
-<ol class="ap-passos">${ps.map(([i,t],j)=>`<li><span class="ai">${ic(i)}</span><span><span class="label">Passo ${j+1}</span><span class="ap-txt">${esc(t)}</span></span></li>`).join('')}</ol>
+${a.video?`<figure class="ap-video"><video controls playsinline preload="metadata" poster="${a.video.poster}" aria-label="Vídeo: ${esc(a.t)}"><source src="${a.video.src}" type="video/mp4"></video><figcaption>${ic('play')} Veja em vídeo · ${a.video.dur}. Depois, siga os passos abaixo.</figcaption></figure>`:''}<ol class="ap-passos">${ps.map(([i,t],j)=>`<li><span class="ai">${ic(i)}</span><span><span class="label">Passo ${j+1}</span><span class="ap-txt">${esc(t)}</span></span></li>`).join('')}</ol>
 <section class="card ap-faca"><h2>${ic('bolt')} Faça agora</h2><p>${esc(a.faca.txt)}</p>${(a.faca.links||[]).map(([g,t,i])=>`<button class="btn ${g==='treino'?'':'sec'}" data-go="${g}">${ic(i)} ${esc(t)}</button>`).join('')}</section>
 <section class="ap-check" aria-labelledby="q-${a.id}"><span class="label">Pergunta rápida</span><h2 id="q-${a.id}">${esc(a.q.p)}</h2><div class="big-ops" role="group" aria-labelledby="q-${a.id}">${a.q.ops.map(([t],j)=>`<button class="btn sec${r===j?' esc':''}" data-lq="${a.id}" data-v="${j}" aria-pressed="${r===j}">${esc(t)}</button>`).join('')}</div>
 ${r!==undefined?`<div class="res ap-res ${a.q.ops[r][1]?'certo':'quase'}" role="status"><b>${a.q.ops[r][1]?'Muito bem.':'Tudo bem, é para aprender.'}</b> ${esc(a.q.ops[r][2])}${a.q.ops[r][1]?'':' Pode tentar de novo.'}</div>`:''}</section>

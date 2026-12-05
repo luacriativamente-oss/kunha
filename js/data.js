@@ -147,7 +147,7 @@ L.TRILHAS = [
    passos:[['mic','Para mandar áudio, segure o microfone e fale.'],['userx','Para bloquear, abra a conversa e toque no nome.'],['ban','Desça a tela e toque em "Bloquear".'],['alert','"Apagar para todos" some da tela. Não apaga o que já foi visto.'],['camera','Antes de apagar uma ameaça, tire print. É sua prova.']],
    faca:{txt:'Abra uma conversa e ache o botão "Bloquear". Não precisa tocar.'},
    q:{p:'Ele apagou a mensagem "para todos". A prova sumiu?', ops:[['Sim, não tem mais jeito',false,'Calma. O print que você tirou antes continua valendo.'],['O print que tirei antes continua valendo',true,'Isso. Por isso tire print logo.']]}},
-  {id:'print', t:'Como tirar print da tela?', i:'camera',
+  {id:'print', t:'Como tirar print da tela?', i:'camera', video:{src:'video/aula-print.mp4',poster:'video/aula-print.jpg',dur:'1min30'},
    so:{android:[['camera','Aperte juntos o botão de ligar e o de abaixar volume.'],['check','A tela pisca. O print foi feito.'],['image','Abra a Galeria ou o app Fotos.'],['folder','Procure a pasta "Capturas de tela".']],
        ios:[['camera','Aperte juntos o botão do lado e o de aumentar volume.'],['phonecel','Tem botão redondo embaixo? Aperte ele e o do lado.'],['check','A tela pisca. O print foi feito.'],['image','Abra o app Fotos.'],['folder','Procure o álbum "Capturas de Tela".']]},
    faca:{txt:'Tire print desta tela. Depois ache ele nas suas fotos.'},
