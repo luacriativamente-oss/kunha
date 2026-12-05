@@ -2,22 +2,23 @@
 'use strict';
 window.L = window.L || {};
 
+// n: nome formal (vai no texto do pedido ao site). s: frase simples mostrada na tela.
 L.TIPOS = {
-  intimo:      {n:'Foto, vídeo ou montagem íntima sem consentimento (inclusive feita com IA)', h:2,  b:'art. 7º, § 1º, do Decreto nº 12.976/2026'},
-  ameaca:      {n:'Ameaça ou chantagem', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
-  perseguicao: {n:'Perseguição ou stalking', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
-  psicologica: {n:'Violência psicológica', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
-  politica:    {n:'Violência política contra a mulher', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
-  exposicao:   {n:'Exposição de dados pessoais (doxing)', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'},
-  perfil:      {n:'Perfil falso ou alguém se passando por mim', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'},
-  invasao:     {n:'Invasão de conta', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'},
-  outro:       {n:'Ofensas, ataques ou outro caso', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'}
+  intimo:      {s:'Espalharam foto ou vídeo íntimo meu', n:'Foto, vídeo ou montagem íntima sem consentimento (inclusive feita com IA)', h:2,  b:'art. 7º, § 1º, do Decreto nº 12.976/2026'},
+  ameaca:      {s:'Estão me ameaçando', n:'Ameaça ou chantagem', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
+  perseguicao: {s:'Alguém me persegue', n:'Perseguição', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
+  psicologica: {s:'Estão me humilhando ou controlando', n:'Violência psicológica', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
+  politica:    {s:'Me atacam porque faço política', n:'Violência política contra a mulher', h:6,  b:'art. 12 do Decreto nº 12.976/2026 (conteúdo manifestamente ilegal)'},
+  exposicao:   {s:'Espalharam meu endereço ou telefone', n:'Exposição de dados pessoais', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'},
+  perfil:      {s:'Fizeram um perfil falso meu', n:'Perfil falso ou alguém se passando por mim', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'},
+  invasao:     {s:'Entraram na minha conta', n:'Invasão de conta', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'},
+  outro:       {s:'Outra coisa', n:'Ofensas, ataques ou outro caso', h:24, b:'art. 12 do Decreto nº 12.976/2026 (demais casos)'}
 };
 
 L.PASSOS_TIPO = {
   intimo:['Anote link, perfil e data antes de pedir a remoção.','Não repasse a imagem a ninguém, nem para "mostrar".','Notifique a plataforma pelo canal oficial dela.','Procure o Ligue 180 e registre ocorrência.'],
   ameaca:['Se houver risco imediato, ligue 190.','Guarde as mensagens sem apagar a conversa.','Não pague e não envie mais conteúdo.','Registre ocorrência e pergunte sobre medida protetiva.'],
-  perseguicao:['Registre cada episódio com data e link.','Revise quem vê suas publicações e sua localização.','Faça o diagnóstico de vigilância do celular.','Registre ocorrência com a linha do tempo.'],
+  perseguicao:['Registre cada episódio com data e link.','Revise quem vê suas publicações e sua localização.','Use "Estão me vigiando?" para olhar o celular.','Registre ocorrência com a linha do tempo.'],
   invasao:['Use um aparelho seguro para trocar as senhas, começando pelo e-mail.','Ative a verificação em duas etapas.','Encerre sessões abertas em outros aparelhos (isso pode alertar a pessoa).','Denuncie à plataforma e registre ocorrência.']
 };
 
@@ -42,7 +43,7 @@ L.GOLPES = [
    sinais:'Intimidade muito rápida, urgência, pedido de dinheiro e segredo.'},
   {t:'Sextorsão', msgs:['Tenho fotos suas. Se não pagar R$ 2.000 até as 18h, mando para todos os seus contatos.'],
    ops:['Pago para acabar logo','Não pago, guardo as provas e peço ajuda'], certo:1,
-   sinais:'Pagar raramente encerra a chantagem. Guarde tudo, não negocie e use o fluxo "Agir agora".'},
+   sinais:'Pagar raramente encerra a chantagem. Guarde tudo, não negocie e use "Me atacaram".'},
   {t:'Falso suporte', msgs:['WhatsApp Suporte: detectamos acesso suspeito. Informe o código de 6 dígitos que enviamos por SMS.'],
    ops:['Informo o código','Não informo. Nenhum suporte pede esse código'], certo:1,
    sinais:'Quem pede o código de verificação quer tomar sua conta.'},

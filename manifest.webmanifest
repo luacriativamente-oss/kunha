@@ -18,7 +18,7 @@
   ],
   "shortcuts": [
     {"name": "SOS", "short_name": "SOS", "description": "Enviar socorro com a localização", "url": "./#/sos/agora", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Agir agora", "url": "./#/agir", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Me atacaram", "url": "./#/agir", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
     {"name": "Ajuda", "url": "./#/ajuda", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }

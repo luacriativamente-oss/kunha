@@ -1,5 +1,5 @@
 // Kunhã service worker: funciona sem internet depois do primeiro acesso.
-const V='kunha-v5';
+const V='kunha-v6';
 const FONTES='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap';
 const CORE=['./','index.html','landing.html','img/tela-inicio.webp','img/tela-agir.webp','img/tela-caso.webp','css/app.css','js/config.js','js/data.js','js/app.js','js/a11y.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE))

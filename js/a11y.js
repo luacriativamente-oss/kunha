@@ -84,41 +84,46 @@ const pan=document.createElement('aside');pan.className='a11y-panel';pan.id='a11
 const status=document.createElement('div');status.className='a11y-status';status.setAttribute('aria-live','polite');
 document.body.append(fab,pan,status);
 
+let mais=false;
 function painel(){
   const tog=k=>`<button class="a-tog" data-a="${k}" aria-pressed="${!!A.f[k]}">${I(T[k].i)}<span>${T[k].t}</span><small>${T[k].d}</small></button>`;
   const step=(k,t,min,max,st,fmt)=>`<div class="a-row"><span id="l-${k}">${t}</span><div class="stepper" role="group" aria-labelledby="l-${k}"><button data-step="${k}" data-d="-${st}" aria-label="Diminuir ${t}">−</button><output>${fmt(A[k])}</output><button data-step="${k}" data-d="${st}" aria-label="Aumentar ${t}">+</button></div></div>`;
-  pan.innerHTML=`<div class="a11y-head">${I('a11y')}<h2 id="a11y-t">Acessibilidade</h2><button data-areset aria-label="Restaurar padrão" title="Restaurar padrão">${I('reset')}</button><button data-aclose aria-label="Fechar central de acessibilidade">${I('x')}</button></div>
+  pan.innerHTML=`<div class="a11y-head">${I('a11y')}<h2 id="a11y-t">Acessibilidade</h2><button data-areset aria-label="Voltar ao padrão" title="Voltar ao padrão">${I('reset')}</button><button data-aclose aria-label="Fechar acessibilidade">${I('x')}</button></div>
   <div class="a11y-body">
-  <p class="a11y-note">Atalho: Alt + A abre esta central. As escolhas ficam salvas neste aparelho.</p>
-  <h3>Perfis rápidos</h3><div class="prof">${Object.entries(PERFIS).map(([k,p])=>`<button class="a-tog" data-perfil="${k}" aria-pressed="${A.perfil===k}">${I(p.i)}<span>${p.t}</span></button>`).join('')}</div>
+  <div class="a-first">
+  <div class="a-row a-big-row"><span id="l-fs">${I('text')} Letra maior</span><div class="stepper" role="group" aria-labelledby="l-fs"><button data-step="fs" data-d="-0.1" aria-label="Letra menor">−</button><output>${Math.round(A.fs*100)}%</output><button data-step="fs" data-d="0.1" aria-label="Letra maior">+</button></div></div>
+  <button class="a-main" data-ler>${I('vol')}<span>Ouvir a tela</span></button>
+  <button class="a-main" data-contraste aria-pressed="${A.contraste==='high'}">${I('contrast')}<span>Mais contraste</span></button>
+  </div>
+  <details class="a-more" ${mais?'open':''}><summary>Mais opções</summary>
+  <p class="a11y-note">Atalho: Alt + A abre esta tela. As escolhas ficam salvas neste celular.</p>
+  <h3>Perfis prontos</h3><div class="prof">${Object.entries(PERFIS).map(([k,p])=>`<button class="a-tog" data-perfil="${k}" aria-pressed="${A.perfil===k}">${I(p.i)}<span>${p.t}</span></button>`).join('')}</div>
   <h3>Texto e leitura</h3>
-  ${step('fs','Tamanho do texto',.8,2.2,.1,v=>Math.round(v*100)+'%')}
   ${step('lh','Altura da linha',1.2,2.6,.2,v=>v.toFixed(1))}
   ${step('ls','Espaço entre letras',0,.3,.05,v=>Math.round(v*100)+'%')}
   ${step('ws','Espaço entre palavras',0,.5,.1,v=>Math.round(v*100)+'%')}
   <div class="prof" style="margin-top:10px">${['dys','legible','left','headings','guide','mask'].map(tog).join('')}</div>
   <h3>Visão e cores</h3>
   <div class="a-row"><span>Tema</span><div class="stepper"><button data-tema="light" aria-label="Tema claro">${I('sun')}</button><button data-tema="dark" aria-label="Tema escuro">${I('moon')}</button></div></div>
-  <div class="prof" style="margin-top:8px">
-   <button class="a-tog" data-contraste aria-pressed="${A.contraste==='high'}">${I('contrast')}<span>Alto contraste</span><small>Preto, branco e amarelo</small></button>
-   ${tog('links')}${tog('cursor')}${tog('noimg')}</div>
+  <div class="prof" style="margin-top:8px">${tog('links')}${tog('cursor')}${tog('noimg')}</div>
   <div class="a-row"><span>Filtro de cor</span></div>
   <div class="prof">${[['','Nenhum'],['protan','Protanopia'],['deutan','Deuteranopia'],['tritan','Tritanopia'],['gray','Tons de cinza'],['invert','Inverter cores'],['sat-low','Cores suaves']].map(([v,t])=>`<button class="a-tog" style="min-height:0" data-filtro="${v}" aria-pressed="${A.filtro===v}">${I('palette')}<span>${t}</span></button>`).join('')}</div>
   <h3>Cegueira e leitores de tela</h3>
   <div class="prof">${tog('tts')}${tog('braille')}</div>
-  <button class="btn" data-ler style="margin-top:10px">${I('vol')} Ler esta página em voz alta</button>
   <div class="a-row"><span>Velocidade da voz</span><div class="stepper"><button data-rate="-0.2" aria-label="Mais devagar">−</button><output id="rate-o">${(A.rate||1).toFixed(1)}x</output><button data-rate="0.2" aria-label="Mais rápido">+</button></div></div>
-  <p class="a11y-note">A Kunhã é compatível com TalkBack, VoiceOver e NVDA. Para usar uma linha braille física, conecte-a ao leitor de tela do aparelho: o navegador não acessa a linha braille diretamente, o leitor de tela faz isso. A prévia em braille mostra o texto em braille na tela (Grau 1, português).</p>
+  <p class="a11y-note">A Kunhã funciona com TalkBack, VoiceOver e NVDA. Para usar uma linha braille, conecte-a ao leitor de tela do celular. A prévia em braille mostra o texto em braille na tela.</p>
   <h3>Surdez e deficiência auditiva</h3>
   <div class="prof">${tog('libras')}${tog('visual')}</div>
-  <p class="a11y-note">O VLibras é a tradução oficial e gratuita do Governo Federal para Libras. Toque na mão azul que aparece no canto e depois em um texto. Nenhum conteúdo da Kunhã depende de áudio. O Ligue 180 também atende por WhatsApp, por escrito.</p>
-  <h3>Neurodivergência (autismo, TDAH)</h3>
+  <p class="a11y-note">O VLibras traduz o texto para Libras. É grátis e do Governo Federal. Toque na mão azul no canto e depois em um texto. Nada na Kunhã depende de som. O Ligue 180 também atende por WhatsApp, por escrito.</p>
+  <h3>Autismo e TDAH</h3>
   <div class="prof">${tog('calm')}${tog('motion')}</div>
-  <h3>Mobilidade e coordenação motora</h3>
+  <h3>Movimento das mãos</h3>
   <div class="prof">${tog('big')}${tog('dwell')}${tog('voice')}${tog('face')}</div>
-  <p class="a11y-note"><b>Controle pela cabeça:</b> usa a câmera frontal. A imagem é processada só no seu aparelho e nunca é enviada nem gravada. Mova a cabeça para levar o círculo amarelo até o botão e abra a boca para clicar (ou espere, se o clique por permanência estiver ligado). Encoste o círculo na borda de cima ou de baixo para rolar a página.</p>
-  <p class="a11y-note"><b>Comandos de voz:</b> diga "início", "agir agora", "meus casos", "verificar", "vigilância", "proteção", "ajuda", "ajustes", "descer", "subir", "voltar", "ler página", "parar", "aumentar letra", "diminuir letra", "clicar em" + o nome do botão, ou "saída rápida". Funciona no Chrome e no Edge.</p>
+  <p class="a11y-note"><b>Controle pela cabeça:</b> usa a câmera da frente. A imagem fica só no seu celular. Mova a cabeça para levar o círculo até o botão e abra a boca para clicar.</p>
+  <p class="a11y-note"><b>Comandos de voz:</b> diga "início", "socorro", "me atacaram", "meus registros", "quem é ele", "estão me vigiando", "me proteger", "ajuda", "configurações", "descer", "subir", "voltar", "ouvir a tela", "parar", "letra maior", "letra menor", "clicar em" e o nome do botão, ou "sair rápido". Funciona no Chrome e no Edge.</p>
+  </details>
   </div>`;
+  pan.querySelector('.a-more').addEventListener('toggle',e=>{mais=e.target.open});
 }
 function abrir(v){pan.hidden=false;requestAnimationFrame(()=>pan.classList.toggle('open',v));fab.setAttribute('aria-expanded',v);if(v){painel();pan.querySelector('[data-aclose]').focus()}else{setTimeout(()=>{if(!pan.classList.contains('open'))pan.hidden=true},400);fab.focus()}}
 fab.onclick=()=>abrir(!pan.classList.contains('open'));
@@ -134,7 +139,7 @@ pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   if(d.filtro!==undefined)A.filtro=d.filtro;
   if(d.tema)L.tema(d.tema);
   if(d.rate){A.rate=Math.min(2,Math.max(.6,+((A.rate||1)+ +d.rate).toFixed(1)))}
-  if('ler' in d){lerPagina();return}
+  if('ler' in d){abrir(false);lerPagina();return}
   aplicar();salvar();const st=pan.querySelector('.a11y-body').scrollTop;painel();pan.querySelector('.a11y-body').scrollTop=st;
   const same=pan.querySelector(Object.entries(d).map(([k,v])=>`[data-${k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())}="${v}"]`).join(''));same?.focus();
 });
@@ -162,7 +167,9 @@ function falar(txt,el){if(!('speechSynthesis' in window)||!txt)return;speechSynt
   document.querySelectorAll('.read-hl').forEach(x=>x.classList.remove('read-hl'));if(el)el.classList.add('read-hl');
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='pt-BR';if(vozPt)u.voice=vozPt;u.rate=A.rate||1;if(i===parts.length-1)u.onend=()=>el?.classList.remove('read-hl');speechSynthesis.speak(u)})}
 L.falar=falar;
-function lerPagina(){const m=$('#app');falar(m.innerText,null)}
+function lerPagina(b){if(b?.classList?.contains('on')){speechSynthesis.cancel();marcarOuvir(false);return}const v=$('#app .view')||$('#app');const c=v.cloneNode(true);c.querySelectorAll('.ouvir-row,[hidden],svg,.sr-skip').forEach(x=>x.remove());falar(c.innerText,null);marcarOuvir(true)}
+function marcarOuvir(on){document.querySelectorAll('[data-ouvir]').forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Parar de ouvir':'Ouvir esta tela'});if(on){const t=setInterval(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending){clearInterval(t);marcarOuvir(false)}},500)}}
+L.lerPagina=lerPagina;
 const nomeAcessivel=el=>(el.getAttribute('aria-label')||el.innerText||el.value||el.placeholder||el.alt||'').trim();
 document.addEventListener('focusin',e=>{if(A.f.tts){const el=e.target;let t=nomeAcessivel(el);if(el.labels?.[0])t=el.labels[0].innerText+'. '+t;if(t)falar(t.slice(0,300))}});
 document.addEventListener('click',e=>{if(!A.f.tts)return;const el=e.target;if(el.closest('button,a,input,select,textarea,label,summary'))return;const bloco=el.closest('p,h1,h2,h3,li,dd,dt,.card,pre,small,b,span');if(bloco)falar(bloco.innerText.slice(0,1500),bloco)});
@@ -179,10 +186,18 @@ function voz(on){const SR=window.SpeechRecognition||window.webkitSpeechRecogniti
   try{rec.start()}catch(e){}aplicar();
 }
 function legenda(t){let c=$('.voice-cap');if(!c){c=document.createElement('div');c.className='voice-cap';c.setAttribute('aria-live','polite');document.body.append(c)}c.textContent=t;clearTimeout(legenda.t);legenda.t=setTimeout(()=>c.remove(),2500)}
-const ROTAS={'socorro':'sos','sos':'sos','perigo':'sos','início':'inicio','inicio':'inicio','agir':'agir','atacada':'agir','casos':'casos','verificar':'verificar','confiar':'verificar','vigilância':'vigilancia','vigiada':'vigilancia','proteção':'protecao','blindagem':'protecao','treino':'treino','encontro':'encontro','ajuda':'ajuda','ajustes':'config','configura':'config'};
+// Ordem importa: as frases mais específicas vêm antes. Inclui os nomes antigos para quem já se acostumou.
+const ROTAS={'pedir socorro':'sos','socorro':'sos','sos':'sos','perigo':'sos','início':'inicio','inicio':'inicio',
+ 'me atacaram':'agir','atacaram':'agir','atacada':'agir','agir':'agir',
+ 'meus registros':'casos','registros':'casos','casos':'casos',
+ 'quem é ele':'verificar','quem e ele':'verificar','saber quem':'verificar','verificar':'verificar','confiar':'verificar',
+ 'vou me encontrar':'encontro','encontrar com ele':'encontro','encontro':'encontro','estou bem':'encontro',
+ 'estão me vigiando':'vigilancia','estao me vigiando':'vigilancia','vigiando':'vigilancia','vigiada':'vigilancia','vigilância':'vigilancia','programa espião':'vigilancia','espião':'vigilancia',
+ 'treino':'treino','golpe':'treino','me proteger':'protecao','proteger':'protecao','proteção':'protecao','blindagem':'protecao',
+ 'ajuda':'ajuda','configurações':'config','configuracoes':'config','configura':'config','ajustes':'config'};
 function comando(t){
-  if(/sa[ií]da r[aá]pida|^sair$|socorro sair/.test(t))return L.sair();
-  if(/^(ler|leia)( a)? p[aá]gina|ler tudo/.test(t))return lerPagina();
+  if(/sa[ií]da r[aá]pida|sair r[aá]pido|^sair$/.test(t))return L.sair();
+  if(/^(ler|leia)( a)? (p[aá]gina|tela)|ler tudo|ouvir( a| esta)? tela/.test(t))return lerPagina();
   if(/^parar|^pare|sil[eê]ncio/.test(t))return speechSynthesis.cancel();
   if(/desce|rolar para baixo|abaixo/.test(t))return scrollBy({top:innerHeight*.7,behavior:'smooth'});
   if(/sobe|subir|rolar para cima|acima/.test(t))return scrollBy({top:-innerHeight*.7,behavior:'smooth'});
@@ -213,7 +228,7 @@ function vlibras(on){
 }
 
 /* ---------- alertas visuais ---------- */
-document.addEventListener('lumina:alert',()=>{{const f=document.createElement('div');f.className='flash';document.body.append(f);setTimeout(()=>f.remove(),3200)}if(A.f.tts)falar('Atenção. O tempo do check-in acabou. Está tudo bem?')});
+document.addEventListener('lumina:alert',()=>{{const f=document.createElement('div');f.className='flash';document.body.append(f);setTimeout(()=>f.remove(),3200)}if(A.f.tts)falar('Atenção. O tempo para avisar que está bem acabou. Está tudo bem?')});
 
 /* ---------- braille (Grau 1, português) ---------- */
 const BR={a:'⠁',b:'⠃',c:'⠉',d:'⠙',e:'⠑',f:'⠋',g:'⠛',h:'⠓',i:'⠊',j:'⠚',k:'⠅',l:'⠇',m:'⠍',n:'⠝',o:'⠕',p:'⠏',q:'⠟',r:'⠗',s:'⠎',t:'⠞',u:'⠥',v:'⠧',w:'⠺',x:'⠭',y:'⠽',z:'⠵',

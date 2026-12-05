@@ -6,18 +6,25 @@ PWA que reúne os três protótipos (Rastro, Prova Delas e Abrigo Digital) numa 
 HTML, CSS e JavaScript puros, sem build. Instala no celular e funciona sem internet depois do primeiro acesso.
 
 ## Módulos
-| Módulo | O que faz | Real ou guiado |
-|---|---|---|
-| Agir agora | Triagem de risco, 9 tipos de violência, prova com SHA-256 calculado no aparelho, notificação pelo Decreto 12.976/2026, contagem do prazo, linha do tempo, dossiê (.txt, PDF) | Real (nada é enviado) |
-| Meus casos | Casos salvos opcionalmente, com PIN e criptografia AES-256-GCM (PBKDF2, 250 mil iterações) | Real |
-| Verificar antes de confiar | Processo pelo número na **API Pública do DataJud (CNJ)**; CNPJ e sócios na **BrasilAPI (Receita)**; DDD na **BrasilAPI**; CPF validado no aparelho; consultas por nome abertas já preenchidas (TJ da UF, BNMP, Escavador, Jusbrasil, Portal da Transparência, proclamas); busca reversa de foto; estado civil pelo Registro Civil | APIs reais + links oficiais |
-| Estou sendo vigiada? | 12 sinais com pontuação de risco; varredura guiada Android, iPhone e contas (WhatsApp, Gmail, Instagram…); Raio-X automático do navegador | Guiado + verificações reais do navegador |
-| Encontro seguro | Plano enviado por WhatsApp/SMS com localização; check-in com alerta, vibração e notificação | Real |
-| Proteção | Blindagem com 12 missões; treino antigolpe com 4 cenários | Real |
-| Ajuda | 190, 180, 180 no WhatsApp, Disque 100, SaferNet | Real |
-| Saída rápida | Botão ou Esc duas vezes; abre a previsão do tempo (troca o histórico da aba) ou lista de compras disfarçada | Real |
+Tela inicial: "O que está acontecendo?", com cinco botões grandes. Menu de baixo com 4 itens (Início · Socorro · Meus registros · Ajuda); Configurações na engrenagem do topo; "Sair rápido" sempre no topo; "Ouvir esta tela" em todas as telas. Texto em linguagem simples: frases curtas, sem siglas na primeira camada, o que é avançado fica em "Ver mais".
 
-## Central de acessibilidade (botão azul com o símbolo internacional de acessibilidade, ou Alt + A)
+| Botão / tela | O que faz | Real ou guiado |
+|---|---|---|
+| Estou em perigo (Socorro, `#/sos`) | Botão SOS: SMS com a localização para até 5 pessoas de confiança ("Toque no SOS. Depois toque em ENVIAR"), ligar 190 e 180. Sem contato, pede primeiro "Escolha 1 pessoa de confiança". Mensagem e envio automático do celular em "Ver mais" | Real |
+| Me atacaram na internet (`#/agir`) | Pergunta de segurança, 9 opções em frase simples (pergunta separada se a pessoa tem menos de 18 anos), tempo que o site tem para apagar mostrado depois da escolha, prova com marca de que não foi mudada (SHA-256 no celular), só "O que aconteceu" é obrigatório e pode ser falado, pedido para o site apagar pelo Decreto 12.976/2026, contagem do tempo, "O que já aconteceu", pasta com minhas provas (.txt, PDF) | Real (nada é enviado) |
+| Meus registros (`#/casos`) | Registros salvos se ela quiser, protegidos com senha (AES-256-GCM, PBKDF2, 250 mil iterações) | Real |
+| Quero saber quem ele é (`#/verificar`) | "O que você sabe sobre ele?": o nome (consultas oficiais já preenchidas, mandado de prisão, casamento), o telefone (estado do DDD, BrasilAPI), uma foto (busca reversa). Em "Ver mais": número de processo (**API Pública do DataJud, CNJ**), empresa (**BrasilAPI, Receita**), CPF (com aviso de que número válido não quer dizer pessoa confiável). "Vou me encontrar com ele" leva ao plano de encontro | APIs reais + links oficiais |
+| Vou me encontrar com ele (`#/encontro`) | Plano enviado por WhatsApp/SMS com localização para os mesmos contatos do Socorro; "Avisar que estou bem" com alerta, vibração e notificação | Real |
+| Acho que estão me vigiando (`#/vigilancia`) | Aviso para não apagar o programa espião antes de pedir ajuda; 12 perguntas, uma por tela, com nível de risco; "Olhar meu celular, passo a passo", um item por vez, começando pelos de risco alto (Android, iPhone e contas); "Teste rápido" do navegador | Guiado + verificações reais do navegador |
+| Quero me proteger (`#/protecao`) | 12 passos fáceis; treino contra golpes com 4 conversas | Real |
+| Ajuda (`#/ajuda`) | 190, 180, 180 no WhatsApp, Disque 100, SaferNet | Real |
+| Configurações (`#/config`) | Guardar neste celular, senha, apagar tudo, disfarce do Sair rápido, pessoa de confiança (a mesma lista do Socorro), demonstração | Real |
+| Sair rápido | Botão no topo ou Esc duas vezes; abre a previsão do tempo (troca o histórico da aba) ou lista de compras disfarçada | Real |
+
+Os endereços antigos continuam funcionando (`#/agir`, `#/casos`, `#/verificar`, `#/vigilancia`, `#/protecao`, `#/treino`, `#/encontro`, `#/ajuda`, `#/config`, `#/menor`). O endereço do proxy do DataJud não aparece mais na tela: o padrão é o mesmo endereço do app, e quem publica pode definir outro em `js/config.js`.
+
+## Central de acessibilidade (botão roxo com o símbolo internacional de acessibilidade, ou Alt + A)
+Primeiro nível: Letra maior, Ouvir a tela, Mais contraste. O resto fica em "Mais opções".
 Perfis: baixa visão, cegueira, dislexia, autismo, TDAH, surdez, mobilidade nas mãos, epilepsia, pessoa idosa.
 Recursos: tamanho do texto, altura de linha, espaçamento entre letras e palavras, fonte OpenDyslexic, fonte Atkinson Hyperlegible, alto contraste, tema claro/escuro, filtros para protanopia, deuteranopia e tritanopia, tons de cinza, inversão, cores suaves, destacar links e títulos, cursor grande, alvos grandes, parar animações, ocultar imagens, modo calmo, guia e máscara de leitura, ler a página e ler ao tocar (voz em português), prévia em braille (Grau 1), Libras com o **VLibras** oficial do Governo Federal, alertas visuais, comandos de voz, clique por permanência e **controle pela cabeça** (câmera frontal com MediaPipe, processado só no aparelho: mover a cabeça aponta, abrir a boca clica).
 
