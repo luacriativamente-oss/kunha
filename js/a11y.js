@@ -167,7 +167,10 @@ function falar(txt,el){if(!('speechSynthesis' in window)||!txt)return;speechSynt
   document.querySelectorAll('.read-hl').forEach(x=>x.classList.remove('read-hl'));if(el)el.classList.add('read-hl');
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='pt-BR';if(vozPt)u.voice=vozPt;u.rate=A.rate||1;if(i===parts.length-1)u.onend=()=>el?.classList.remove('read-hl');speechSynthesis.speak(u)})}
 L.falar=falar;
-function lerPagina(b){if(b?.classList?.contains('on')){speechSynthesis.cancel();marcarOuvir(false);return}const v=$('#app .view')||$('#app');const c=v.cloneNode(true);c.querySelectorAll('.ouvir-row,[hidden],svg,.sr-skip').forEach(x=>x.remove());falar(c.innerText,null);marcarOuvir(true)}
+function lerPagina(b){if(b?.classList?.contains('on')){speechSynthesis.cancel();marcarOuvir(false);return}const v=$('#app .view')||$('#app');const c=v.cloneNode(true);c.querySelectorAll('.ouvir-row,[hidden],svg,.sr-skip,[data-nao-ler]').forEach(x=>x.remove());
+  // leitura natural: cada título, item e botão vira uma frase com pausa
+  c.querySelectorAll('h1,h2,h3,legend,summary,li,p,.label,.eyebrow,.acts b,.acts small,.ap-txt,button,a,.ap-big').forEach(x=>{const t=x.textContent.trim();if(t&&!/[.!?:;]$/.test(t))x.append('.');x.append(' ')});
+  falar(c.textContent.replace(/\s+/g,' ').trim(),null);marcarOuvir(true)}
 function marcarOuvir(on){document.querySelectorAll('[data-ouvir]').forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Parar de ouvir':'Ouvir esta tela'});if(on){const t=setInterval(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending){clearInterval(t);marcarOuvir(false)}},500)}}
 L.lerPagina=lerPagina;
 const nomeAcessivel=el=>(el.getAttribute('aria-label')||el.innerText||el.value||el.placeholder||el.alt||'').trim();
@@ -187,7 +190,7 @@ function voz(on){const SR=window.SpeechRecognition||window.webkitSpeechRecogniti
 }
 function legenda(t){let c=$('.voice-cap');if(!c){c=document.createElement('div');c.className='voice-cap';c.setAttribute('aria-live','polite');document.body.append(c)}c.textContent=t;clearTimeout(legenda.t);legenda.t=setTimeout(()=>c.remove(),2500)}
 // Ordem importa: as frases mais específicas vêm antes. Inclui os nomes antigos para quem já se acostumou.
-const ROTAS={'pedir socorro':'sos','socorro':'sos','sos':'sos','perigo':'sos','início':'inicio','inicio':'inicio',
+const ROTAS={'celular sem medo':'aprender','aprender':'aprender','aulas':'aprender','aula':'aprender','pedir socorro':'sos','socorro':'sos','sos':'sos','perigo':'sos','início':'inicio','inicio':'inicio',
  'me atacaram':'agir','atacaram':'agir','atacada':'agir','agir':'agir',
  'meus registros':'casos','registros':'casos','casos':'casos',
  'quem é ele':'verificar','quem e ele':'verificar','saber quem':'verificar','verificar':'verificar','confiar':'verificar',

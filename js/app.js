@@ -58,13 +58,29 @@ const P={
  phonecel:'<rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/>',
  usersearch:'<circle cx="10" cy="7" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v2"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.9-1.9"/>',
  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
- msgwarn:'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
+ msgwarn:'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+ grad:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+ book:'<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+ key:'<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+ camera:'<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
+ ban:'<circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/>',
+ handheart:'<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>',
+ store:'<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+ eyeoff:'<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+ gift:'<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+ briefcase:'<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+ landmark:'<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+ userx:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
+ wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+ sparkles:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+ flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+ link:'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>'
 };
 const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]||''}</svg>`;
 L.ic=ic;
 
 /* ---------- estado e armazenamento ---------- */
-const BASE={casos:[],check:[],guardar:false,pin:false,vig:{r:{},itens:{},ultimo:null},saida:'tempo',proxy:'',contato:{nome:'',tel:''},golpes:{}};
+const BASE={casos:[],check:[],guardar:false,pin:false,vig:{r:{},itens:{},ultimo:null},saida:'tempo',proxy:'',contato:{nome:'',tel:''},golpes:{},aprendi:[]};
 let S=structuredClone(BASE), KEY=null, locked=false, F={}, passo=1, consent=false, checkin=null, deferredInstall=null;
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -97,7 +113,7 @@ function baixar(nome,data){const a=document.createElement('a');a.href=URL.create
 /* ---------- rotas ---------- */
 const NAV=[['inicio','Início','home'],['sos','Socorro','siren'],['casos','Meus registros','folder'],['ajuda','Ajuda','life']];
 let rota='inicio',arg='';
-function lerRota(){const h=location.hash.replace(/^#\/?/,'').split('/');rota=h[0]||'inicio';arg=decodeURIComponent(h[1]||'');if(!V[rota])rota='inicio'}
+function lerRota(){const h=location.hash.replace(/^#\/?/,'').split('/');rota=h[0]||'inicio';arg=decodeURIComponent(h[1]||'');if(rota==='aulas')rota='aprender';if(!V[rota])rota='inicio'}
 function ir(r){if(location.hash==='#/'+r)render();else location.hash='#/'+r}
 L.ir=ir;
 function navHTML(){
@@ -122,7 +138,7 @@ function render(){
   render.foco=true;
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',verificar:'Quem é ele?',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',verificar:'Quem é ele?',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -220,7 +236,8 @@ const ops=[
  ['agir','msgwarn','Me atacaram na internet','Guardar provas e pedir para apagar'],
  ['vigilancia','phonecel','Acho que estão me vigiando','Olhar meu celular'],
  ['verificar','usersearch','Quero saber quem ele é','Conferir antes de confiar'],
- ['protecao','shield','Quero me proteger','Dicas e treino contra golpes']];
+ ['protecao','shield','Quero me proteger','Dicas e treino contra golpes'],
+ ['aprender','grad','Quero aprender a usar o celular','Aulas curtas, no meu tempo']];
 return `<h1>O que está <em>acontecendo?</em></h1>
 <p class="lead">Você não está sozinha. Escolha uma opção.</p>
 <a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">${ic('siren')}</span><span><b>Estou em perigo</b><small>Pedir socorro agora</small></span>${ic('arrow')}</a>
@@ -390,11 +407,13 @@ async function raiox(){
 
 /* Me proteger: 12 passos fáceis + treino contra golpes */
 V.protecao=()=>{const n=S.check.length;return `<span class="eyebrow">Me proteger</span><h1>Quero me <em>proteger.</em></h1><p class="lead">12 passos fáceis para fechar as portas de quem vigia ou ataca.</p>
-<button class="btn big sec" data-go="treino" style="margin-bottom:18px">${ic('brain')} Treino contra golpes</button>
+<button class="btn big sec" data-go="treino">${ic('brain')} Treino contra golpes</button>
+<button class="btn big sec" data-go="aprender" style="margin-bottom:18px">${ic('grad')} Aulas: Celular sem medo</button>
 <div class="card glow split"><div class="ring" style="--p:${n/L.CHECK.length*100}" data-v="${n}/${L.CHECK.length}"></div><div><span class="label" style="margin-bottom:4px">${n<L.CHECK.length?'Próximo passo':'Tudo feito'}</span><p style="margin:0;font-weight:500">${n<L.CHECK.length?esc(L.CHECK.find((_,i)=>!S.check.includes(i))):'Revise daqui a três meses, ou quando terminar um relacionamento.'}</p></div></div>
 <h2>12 passos fáceis</h2><div class="checks" style="margin-top:12px">${L.CHECK.map((x,i)=>`<label class="opt"><input type="checkbox" data-ck2="${i}" ${S.check.includes(i)?'checked':''}><span>${x}</span></label>`).join('')}</div>`};
 V.treino=()=>`<a href="#/protecao" class="back">${ic('left')} Me proteger</a><span class="eyebrow">Treino contra golpes · conversas de mentira</span><h1>O que você <em>faria?</em></h1><p class="lead">Quatro conversas de exemplo. Escolha uma resposta e veja os sinais de alerta.</p>${L.GOLPES.map((g,i)=>{const r=S.golpes[i];return `<section class="drill"><span class="label">${String(i+1).padStart(2,'0')} · ${esc(g.t)}</span>${g.msgs.map(m=>`<div class="chat">${esc(m)}</div>`).join('')}<div class="row" style="margin-top:12px">${g.ops.map((o,j)=>`<button class="btn sec" data-golpe="${i}" data-v="${j}" ${r!==undefined?'disabled':''}>${esc(o)}</button>`).join('')}</div>${r!==undefined?`<div class="res" style="border-color:var(--${r===g.certo?'ok':'acc'})"><b>${r===g.certo?'Boa escolha.':'Vale parar um pouco.'}</b> ${esc(g.sinais)} Cair num golpe nunca é culpa da vítima.</div>`:''}</section>`}).join('')}
-${Object.keys(S.golpes).length?`<button class="btn sec" data-act="golpes-reset">Fazer o treino de novo</button>`:''}`;
+${Object.keys(S.golpes).length?`<button class="btn sec" data-act="golpes-reset">Fazer o treino de novo</button>`:''}
+<div class="card ap-link"><b>Quer aprender mais sobre golpes?</b><p>Aulas de 2 minutos, no seu tempo.</p><button class="btn" data-go="aprender/golpes">${ic('grad')} Ver as aulas sobre golpes</button></div>`;
 
 /* Ajuda */
 V.ajuda=()=>`<span class="eyebrow">Ajuda</span><h1>Ajuda <em>agora.</em></h1><p class="lead">Atendimento grátis, a qualquer hora. Você não precisa ter certeza de nada para ligar.</p><a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">${ic('siren')}</span><span><b>Estou em perigo</b><small>Pedir socorro agora</small></span>${ic('arrow')}</a>
@@ -499,6 +518,8 @@ document.addEventListener('click',async e=>{
   if(d.item){S.vig.itens[d.item]=d.v;S.vig.ultimo=Date.now();await salvar();vi++;render();scrollTo(0,0);toast(d.v==='ok'?'Marcado: está tudo certo':'Anotado: algo estranho');return}
   if(d.so){S.vig.so=d.so;vi=null;await salvar();render.foco=false;return render()}
   if(d.saida){S.saida=d.saida;await salvar();render.foco=false;return render()}
+  if(d.lq){LQ[d.lq]=+d.v;const y=scrollY;render.foco=false;render();scrollTo(0,y);$('.ap-res')?.scrollIntoView({block:'nearest'});return}
+  if(d.aso){soAula=d.aso;const y=scrollY;render.foco=false;render();scrollTo(0,y);return}
   if(d.golpe!==undefined){S.golpes[d.golpe]=+d.v;await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);return}
   if(d.ck){checkin={fim:Date.now()+(+d.ck)*6e4};try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}toast('Combinado. Avise quando estiver bem.');render.foco=false;return render()}
 });
@@ -697,5 +718,48 @@ if(location.hash==='#/sos/agora')setTimeout(()=>disparar(),400);
 addEventListener('hashchange',()=>{if(location.hash==='#/sos/agora')setTimeout(()=>disparar(),300)});
 }
 
+/* Celular sem medo: aulas de 2 minutos (conteúdo em L.TRILHAS, js/data.js) */
+const AULA_URL='https://kunha.netlify.app/#/aprender/';
+let LQ={}, soAula=null;
+const feitas=tr=>tr.licoes.filter(l=>S.aprendi.includes(l.id)).length;
+const barra=(n,t,rot)=>`<div class="ap-prog"><span class="ap-prog-t">${rot||`${n} de ${t}`}</span><span class="ap-bar" role="progressbar" aria-label="${rot||`Aprendeu ${n} de ${t}`}" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}"><i style="width:${t?n/t*100:0}%"></i></span></div>`;
+const proxima=()=>L.AULAS.find(a=>!S.aprendi.includes(a.id));
+const avisoGuardar=()=>S.guardar?'':`<p class="mut ap-nota">${ic('lock')}<span>Seu progresso fica só até fechar o app. Para guardar, ligue "Guardar meus dados" em <a href="#/config">Configurações</a>.</span></p>`;
+V.aprender=()=>{
+  if(arg){const tr=L.TRILHAS.find(t=>t.id===arg);if(tr)return trilhaV(tr);const a=L.AULAS.find(x=>x.id===arg);if(a)return aulaV(a)}
+  const n=S.aprendi.filter(id=>L.AULAS.some(a=>a.id===id)).length,N=L.AULAS.length,px=proxima();
+  const anima=!n?'Comece pela primeira trilha. Cada aula leva 2 minutos.':n<N?'Muito bem. Siga no seu tempo.':'Você terminou todas as aulas. Que orgulho!';
+  return `<span class="eyebrow">Celular sem medo</span><h1>Celular <em>sem medo.</em></h1><p class="lead">Aulas de 2 minutos para usar o celular com calma e segurança.</p>
+<div class="card glow ap-resumo"><b class="ap-big">Você aprendeu ${n} de ${N}</b>${barra(n,N,`Aprendeu ${n} de ${N} aulas`)}<p>${anima}</p>${n&&px?`<button class="btn" data-go="aprender/${px.id}">${ic('arrow')} Continuar: ${esc(px.t)}</button>`:''}</div>
+${avisoGuardar()}
+<h2>Escolha uma trilha</h2>
+<ul class="acts ap-trilhas">${L.TRILHAS.map((tr,i)=>{const f=feitas(tr),t=tr.licoes.length,comeco=!n&&i===0;return `<li${comeco?' class="ap-comece"':''}><button data-go="aprender/${tr.id}"><span class="ai">${ic(tr.i)}</span><span>${comeco?'<span class="ap-badge">Comece por aqui</span>':''}<b>${i+1}. ${esc(tr.t)}</b><small>${esc(tr.d)}</small>${barra(f,t,f===t?'Trilha completa':`${f} de ${t} aulas`)}</span>${ic('chev')}</button></li>`}).join('')}</ul>
+<details class="mais ap-fonte"><summary>De onde vem este conteúdo</summary><div><p>Texto próprio da Kunhã, inspirado nos guias de segurança da Chayn (Guia faça-você-mesmo de segurança online) e da PEN America (Manual de campo contra assédio online).</p><details class="mais"><summary>Ver mais</summary><div><p>${ext('https://www.chayn.co/guides/diy-online-safety','Chayn: guia de segurança online')}</p><p>${ext('https://onlineharassmentfieldmanual.pen.org/','PEN America: manual contra assédio online')}</p><p class="mut">Os dois sites são em inglês.</p></div></details></div></details>`};
+V.aulas=V.aprender;
+function trilhaV(tr){const i=L.TRILHAS.indexOf(tr),f=feitas(tr),t=tr.licoes.length;
+  return `<a href="#/aprender" class="back" data-nao-ler>${ic('left')} Celular sem medo</a><span class="eyebrow">Trilha ${i+1} de ${L.TRILHAS.length}</span><h1>${esc(tr.t)}</h1><p class="lead">${esc(tr.d)}</p>
+${barra(f,t,f===t?'Trilha completa. Muito bem!':`Você aprendeu ${f} de ${t}`)}
+<ul class="acts ap-aulas">${tr.licoes.map((l,k)=>{const ok=S.aprendi.includes(l.id);return `<li><button data-go="aprender/${l.id}"><span class="ai${ok?' ok':''}">${ic(ok?'check':l.i)}</span><span><b>${esc(l.t)}</b><small>Aula ${k+1} · 2 minutos${ok?' · aprendida':''}</small></span>${ic('chev')}</button></li>`}).join('')}</ul>
+${i<L.TRILHAS.length-1?`<button class="btn sec" data-go="aprender/${L.TRILHAS[i+1].id}" data-nao-ler>Próxima trilha: ${esc(L.TRILHAS[i+1].t)} ${ic('arrow')}</button>`:''}`}
+function aulaV(a){const tr=a.tr,k=a.n,ok=S.aprendi.includes(a.id);
+  const so=soAula||S.vig.so||detectarSO();
+  const ps=a.so?a.so[so==='ios'?'ios':'android']:a.passos;
+  const r=LQ[a.id],seg=tr.licoes[k+1]||L.TRILHAS[L.TRILHAS.indexOf(tr)+1]?.licoes[0];
+  return `<a href="#/aprender/${tr.id}" class="back" data-nao-ler>${ic('left')} ${esc(tr.t)}</a><span class="eyebrow">${esc(tr.t)} · Aula ${k+1} de ${tr.licoes.length}</span><h1>${esc(a.t)}</h1><p class="lead ap-tempo">${ic('clock')} 2 minutos${ok?' · você já aprendeu esta':''}</p>
+${a.so?`<div class="so-pick" data-nao-ler><span class="mut">Meu celular:</span><div class="seg" role="group" aria-label="Tipo de celular"><button data-aso="android" class="${so!=='ios'?'on':''}" aria-pressed="${so!=='ios'}">Android</button><button data-aso="ios" class="${so==='ios'?'on':''}" aria-pressed="${so==='ios'}">iPhone</button></div></div>`:''}
+<ol class="ap-passos">${ps.map(([i,t],j)=>`<li><span class="ai">${ic(i)}</span><span><span class="label">Passo ${j+1}</span><span class="ap-txt">${esc(t)}</span></span></li>`).join('')}</ol>
+<section class="card ap-faca"><h2>${ic('bolt')} Faça agora</h2><p>${esc(a.faca.txt)}</p>${(a.faca.links||[]).map(([g,t,i])=>`<button class="btn ${g==='treino'?'':'sec'}" data-go="${g}">${ic(i)} ${esc(t)}</button>`).join('')}</section>
+<section class="ap-check" aria-labelledby="q-${a.id}"><span class="label">Pergunta rápida</span><h2 id="q-${a.id}">${esc(a.q.p)}</h2><div class="big-ops" role="group" aria-labelledby="q-${a.id}">${a.q.ops.map(([t],j)=>`<button class="btn sec${r===j?' esc':''}" data-lq="${a.id}" data-v="${j}" aria-pressed="${r===j}">${esc(t)}</button>`).join('')}</div>
+${r!==undefined?`<div class="res ap-res ${a.q.ops[r][1]?'certo':'quase'}" role="status"><b>${a.q.ops[r][1]?'Muito bem.':'Tudo bem, é para aprender.'}</b> ${esc(a.q.ops[r][2])}${a.q.ops[r][1]?'':' Pode tentar de novo.'}</div>`:''}</section>
+<div class="ap-fim" data-nao-ler>${ok?`<p class="ap-feito">${ic('check')} Você aprendeu esta aula.</p>${seg?`<button class="btn big" data-go="aprender/${seg.id}">${ic('arrow')} Próxima aula: ${esc(seg.t)}</button>`:`<button class="btn big" data-go="aprender">${ic('check')} Ver tudo o que aprendi</button>`}`:`<button class="btn big" data-act="aprendi" data-id="${a.id}">${ic('check')} Aprendi</button>`}
+<button class="btn sec big" data-act="aula-mandar" data-id="${a.id}">${ic('share')} Mandar para uma amiga</button>
+<p class="mut ap-nota">${ic('link')}<span>O link abre o app Kunhã nesta aula. A mensagem não fala de violência.</span></p></div>`}
+Object.assign(A,{
+  aprendi:async b=>{const id=b.dataset.id;if(!S.aprendi.includes(id))S.aprendi.push(id);await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);const n=S.aprendi.length;toast(n===L.AULAS.length?'Você terminou todas as aulas!':`Muito bem! Você aprendeu ${n} de ${L.AULAS.length}.`);$('.ap-fim .btn')?.focus({preventScroll:true})},
+  'aula-mandar':async b=>{const url=AULA_URL+b.dataset.id,txt='Achei umas aulas curtas para usar melhor o celular. Abre aqui: '+url;
+    if(navigator.share){try{await navigator.share({text:txt});return}catch(e){if(e.name==='AbortError')return}}
+    window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
+});
+L.aula={url:id=>AULA_URL+id};
 render.foco=false;render();
 })();
