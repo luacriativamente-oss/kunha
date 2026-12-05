@@ -1,9 +1,10 @@
 {
   "name": "kunha",
   "private": true,
-  "description": "Kunhã: app (PWA estático) e funções da Netlify",
+  "description": "Kunhã: app (PWA estático) e funções (Vercel e Netlify)",
   "dependencies": {
-    "@netlify/blobs": "^11.1.12"
+    "@netlify/blobs": "^11.1.12",
+    "@vercel/blob": "^2.9.0"
   },
   "devDependencies": {
     "@netlify/functions": "^6.1.2"
