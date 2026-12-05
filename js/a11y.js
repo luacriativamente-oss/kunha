@@ -147,7 +147,7 @@ pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 function ligar(k){A.f[k]=1;T[k].on?.()}
 function desligar(k){delete A.f[k];T[k].off?.()}
 function aplicar(){
-  const st=H.style;st.setProperty('--fs',A.fs);st.setProperty('--lh',A.lh);st.setProperty('--ls',A.ls+'em');st.setProperty('--ws',A.ws+'em');
+  const st=H.style;st.setProperty('--fs',A.fs);H.classList.toggle('fs-grande',A.fs>=1.6);st.setProperty('--lh',A.lh);st.setProperty('--ls',A.ls+'em');st.setProperty('--ws',A.ws+'em');
   if(A.contraste)H.dataset.contrast=A.contraste;else delete H.dataset.contrast;
   for(const k in T)if(T[k].cls)H.classList.toggle(T[k].cls,!!A.f[k]);
   ['gray','invert','sat-low','protan','deutan','tritan'].forEach(f=>H.classList.toggle('a-'+f,A.filtro===f));
