@@ -299,7 +299,7 @@ V.instalar=()=>{const n=navInfo(),link=location.origin+location.pathname,nome=df
 V.inicio=()=>{const ativos=S.casos.filter(c=>c.status!=='conteúdo removido').length;
 const ilu=n=>L.ilu?L.ilu(n,'act-ilu'):'';
 const ops=[
- ['match','coracao','Não caia no golpe do amor','Confira antes de confiar'],
+ ['match','coracao','Não caia no golpe do “amor”','Confira antes de confiar'],
  ['protecao','escudo','Quero me proteger','12 passos fáceis e treino contra golpes'],
  ['vigilancia','olho','Acho que estão me vigiando','Checar meu celular passo a passo'],
  ['agir','balao','Me atacaram na internet','Guardar provas e pedir para apagar']];
@@ -1068,7 +1068,7 @@ ${sel.length?`<section class="m-sel" aria-live="polite"><h2>Conferir agora</h2><
 <a class="m-sem-link" href="#/match/semaforo">${L.semaforo?L.semaforo(estado()[0]):''}<span><b>Semáforo da conversa</b><small>Veja se é hora de parar</small></span>${ic('chev')}</a>
 ${subnav('')}${rodape}`};
 A['m-copiar']=b=>copiar(b.dataset.q,b);
-A['m-provas']=()=>{F={arquivos:[],tipo:'perfil',plataforma:'',relato:'Golpe do amor: '};passo=1;location.hash='#/agir'};
+A['m-provas']=()=>{F={arquivos:[],tipo:'perfil',plataforma:'',relato:'Golpe do “amor”: '};passo=1;location.hash='#/agir'};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mtem]');if(!b)return;const m=M(),k=b.dataset.mtem;m.tem=m.tem.includes(k)?m.tem.filter(x=>x!==k):[...m.tem,k];await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);document.querySelector(`[data-mtem="${k}"]`)?.focus({preventScroll:true})});
 TITULOS.match='Antes do Match';
 }

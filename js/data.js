@@ -156,7 +156,7 @@ L.TRILHAS = [
    passos:[['briefcase','Oferecem muito dinheiro por pouco trabalho.'],['chat','Pedem para curtir vídeos ou fazer tarefas.'],['alert','Depois pedem pagamento para "liberar" o ganho.'],['ban','Emprego de verdade não cobra para você trabalhar.'],['users','Converse com alguém antes de aceitar.']],
    faca:{txt:'Lembre: quem cobra para dar trabalho está mentindo.', links:[['treino','Quer treinar? Fazer o treino','brain']]},
    q:{p:'Pediram 50 reais para liberar sua vaga. E agora?', ops:[['Pago, depois recebo de volta',false,'Não pague. Esse dinheiro não volta.'],['Não pago. Emprego não cobra',true,'Isso mesmo. Você percebeu o golpe.']]}},
-  {id:'amor', t:'Golpe do amor: como perceber?', i:'heart',
+  {id:'amor', t:'Golpe do “amor”: como perceber?', i:'heart',
    passos:[['heart','A pessoa elogia muito, e muito rápido.'],['eyeoff','Nunca aparece em vídeo. Sempre tem uma desculpa.'],['clock','Logo surge um problema urgente.'],['alert','Aí vem o pedido de dinheiro ou de foto íntima.'],['users','Fale com uma amiga. Ela vê o que a paixão esconde.']],
    faca:{txt:'Conheceu alguém pela internet? Confira quem ele é.', links:[['match','Conferir antes de confiar','usersearch'],['treino','Quer treinar? Fazer o treino','brain']]},
    q:{p:'Ele nunca faz chamada de vídeo e pede dinheiro. É sinal de quê?', ops:[['De golpe',true,'Isso. Juntos, esses sinais pedem muito cuidado.'],['De amor verdadeiro',false,'Pode doer ouvir isso. Mas é sinal forte de golpe.']]}},
