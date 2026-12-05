@@ -523,7 +523,7 @@ L.sair=sair;
 let esc1=0;addEventListener('keydown',e=>{if(e.key==='Escape'){const n=Date.now();if(n-esc1<800)sair();esc1=n}});
 let toques=0;$('#voltar').addEventListener('click',()=>{if(++toques>=3){toques=0;$('#disfarce').hidden=true;document.title='Kunhã'}setTimeout(()=>toques=0,1500)});
 function tema(){const h=document.documentElement,t=h.dataset.theme==='light'?'dark':'light';h.dataset.theme=t;try{localStorage.setItem('lumina.tema',t)}catch(e){}pintarTema()}
-function pintarTema(){const l=document.documentElement.dataset.theme==='light';$('#tema').innerHTML=ic(l?'moon':'sun');$('meta[name=theme-color]').content=l?'#FFFFFF':'#0B1020'}
+function pintarTema(){const l=document.documentElement.dataset.theme==='light';$('#tema').innerHTML=ic(l?'moon':'sun');$('meta[name=theme-color]').content=l?'#FFFFFF':'#120D1F'}
 L.tema=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem('lumina.tema',t)}catch(e){}pintarTema()};
 try{const t=localStorage.getItem('lumina.tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('scroll',()=>document.documentElement.classList.toggle('scrolled',scrollY>8),{passive:true});
