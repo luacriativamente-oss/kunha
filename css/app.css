@@ -593,6 +593,10 @@ html[data-contrast=high] .sos-bar{border:2px solid var(--ink)}
 /* espaço para selos e barras do navegador no canto de baixo (ex.: "Powered by Netlify"); some no app instalado */
 :root{--badge-room:60px}
 @media (display-mode:standalone),(display-mode:fullscreen){:root{--badge-room:0px}}
+/* O selo "Powered by Netlify" (iframe #nl-badge-frame, injetado pela Netlify) ficava em bottom:0, por cima da barra de menu.
+   No celular, ele sobe para logo acima da barra, no espaço já reservado (--badge-room), abaixo do botão de acessibilidade. */
+:root:has(#nl-badge-frame){--badge-room:60px}
+@media (max-width:959px){#nl-badge-frame{bottom:calc(var(--nav-h) + 4px + env(safe-area-inset-bottom))!important}}
 main{padding-bottom:calc(var(--nav-h) + var(--fab-room) + var(--badge-room) + 24px + env(safe-area-inset-bottom))}
 .a11y-fab{bottom:calc(var(--nav-h) + 16px + var(--badge-room) + env(safe-area-inset-bottom));z-index:2147483000}
 .a11y-panel{z-index:2147483001}
@@ -1052,3 +1056,7 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .sos-conf-link span{flex:1}.sos-conf-link small{display:block;color:var(--mut)}.sos-conf-link svg{width:20px;height:20px;flex:none}
 .conf-card{display:flex;align-items:center;gap:14px;margin:18px 0;color:inherit;text-decoration:none;border:2px solid var(--co-soft)}
 .conf-card>span:nth-child(2){flex:1}.conf-card small{display:block;color:var(--mut);margin-top:4px}.conf-card>svg{width:20px;height:20px;flex:none}
+.m-proc .chip.m-polo{white-space:normal;border-radius:12px;line-height:1.35}
+.obrig{font-weight:400;color:var(--mut);font-size:.86em}
+.obrig-box{margin:16px 0 4px}
+.obrig-box label:first-of-type{margin-top:12px}

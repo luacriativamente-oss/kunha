@@ -179,10 +179,13 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
 const caso=()=>S.casos.find(c=>String(c.id)===arg);
+// Para gerar o pedido à plataforma, estes campos são obrigatórios. Sem eles, o registro fica como rascunho.
+const CAMPOS_PEDIDO=[['plataforma','Onde foi: site ou app','Instagram, WhatsApp, TikTok...'],['link','Link da publicação ou @ do perfil','https://... ou @perfil'],['nome','Seu nome completo',''],['contato','E-mail ou telefone seguro','']];
+const faltaPedido=c=>CAMPOS_PEDIDO.filter(([k])=>!String(c[k]||'').trim());
 function notificacao(c){const t=L.TIPOS[c.tipo];return `NOTIFICAÇÃO DE VIOLÊNCIA CONTRA A MULHER EM AMBIENTE DIGITAL
 Decreto nº 12.976/2026
 
-À plataforma ${c.plataforma||'[nome do site ou aplicativo]'},
+À plataforma ${c.plataforma},
 
 1. NOTIFICANTE
 Nome: ${c.nome}
@@ -190,7 +193,7 @@ Contato: ${c.contato}
 Legitimidade: ${c.qualidade}
 
 2. CONTEÚDO A SER INDISPONIBILIZADO
-Endereço (link): ${c.link||'a informar'}
+Endereço (link) ou perfil: ${c.link}
 Perfil responsável (se conhecido): ${c.perfil||'não identificado'}
 Publicado ou recebido em: ${dt(c.quando)}
 
@@ -218,7 +221,7 @@ Protocolo: ${c.protocolo||'-'}
 Situação: ${c.status||'em acompanhamento'}${c.simulado?' (datas alteradas pelo modo demonstração)':''}
 ${(c.registros||[]).map(r=>`\n${dt(r.data)} · ${r.desc}${r.link?' · '+r.link:''}`).join('')}
 
-${notificacao(c)}
+${faltaPedido(c).length?'PEDIDO À PLATAFORMA\nAinda é rascunho. Falta: '+faltaPedido(c).map(x=>x[1]).join(', ')+'.\nRelato: '+(c.relato||'-')+'\nEvidências: '+((c.arquivos||[]).map(x=>x.nome+' | SHA-256: '+x.hash).join('; ')||'nenhum arquivo anexado'):notificacao(c)}
 
 OBSERVAÇÃO
 O código SHA-256 ajuda a mostrar que um arquivo não foi alterado depois do registro. Não prova autoria nem garante aceitação como prova. Para reforçar a prova, considere a ata notarial em cartório.`;
@@ -298,7 +301,7 @@ const ilu=n=>L.ilu?L.ilu(n,'act-ilu'):'';
 const ops=[
  ['match','coracao','Não caia no golpe do amor','Confira antes de confiar'],
  ['protecao','escudo','Quero me proteger','12 passos fáceis e treino contra golpes'],
- ['vigilancia','olho','Acho que estão me vigiando','Verificar meu celular'],
+ ['vigilancia','olho','Acho que estão me vigiando','Checar meu celular passo a passo'],
  ['agir','balao','Me atacaram na internet','Guardar provas e pedir para apagar']];
 return `<h1>Como posso te <em>ajudar hoje?</em></h1>
 <p class="lead">Você não está sozinha. Escolha uma opção.</p>
@@ -314,7 +317,9 @@ ${!dfCfg().n&&!localStorage.getItem('lumina.dica-disfarce')?`<div class="card di
 
 /* Me atacaram — assistente em 4 passos */
 const prazoTxt=h=>h===1?'1 hora':h+' horas';
-const prazoBox=t=>t?`<div class="prazo" id="prazo-box"><span>Tempo que o site tem para apagar</span><b>${prazoTxt(t.h)}</b><small>Conta a partir do seu pedido.</small></div>`:'<div id="prazo-box"></div>';
+// Decreto nº 12.976/2026: art. 7º, § 1º (íntimo: tirar do ar em até 2 h); art. 12, I e II (apagar OU explicar por que mantém, em 6 h ou 24 h).
+const oQueDeve=t=>t.h===2?'tirar o conteúdo do ar':'apagar ou explicar por que vai manter';
+const prazoBox=t=>t?`<div class="prazo" id="prazo-box"><span>Prazo de referência para resposta da plataforma</span><b>${prazoTxt(t.h)}</b><small>Conta a partir do seu pedido. Nesse prazo, a plataforma deve ${oQueDeve(t)}.</small></div>`:'<div id="prazo-box"></div>';
 const temDitado=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 V.agir=()=>{if(!F.arquivos)F={arquivos:[]};const tr=`<div class="step"><div class="trail" aria-label="Passo ${passo} de 4">${[1,2,3,4].map(i=>`<i class="${i<=passo?'on':''}"></i>`).join('')}</div><span class="mut" aria-hidden="true">Passo ${passo} de 4</span></div>`;
 const erro='<p id="f-erro" class="erro" role="alert" tabindex="-1" hidden></p>';
@@ -327,12 +332,13 @@ if(passo===2)return tr+aviso+`<h1>O que fizeram <em>com você?</em></h1><p class
 if(passo===3)return tr+`<h1>Guarde <em>a prova.</em></h1><p class="lead">Não apague nada. Guarde a conversa inteira.</p>${prazoBox(L.TIPOS[F.tipo])}${L.PASSOS_TIPO[F.tipo]?`<details class="card glow mais"><summary>Dicas para este caso</summary><ol class="steps">${L.PASSOS_TIPO[F.tipo].map(p=>`<li>${p}</li>`).join('')}</ol></details>`:''}
 <form id="f-agir" style="margin-top:8px" novalidate>${erro}
 <div class="lab-row"><label for="relato">O que aconteceu</label>${temDitado?`<button type="button" class="mic" data-act="ditar" data-alvo="relato" aria-label="Falar em vez de digitar">${ic('mic')}<span>Falar</span></button>`:''}</div><textarea id="relato" name="relato" rows="4" required data-nome="O que aconteceu">${esc(F.relato)}</textarea>
-<label for="plataforma">Onde foi: site ou app (se souber)</label><input id="plataforma" name="plataforma" placeholder="Instagram, WhatsApp, TikTok..." value="${esc(F.plataforma)}">
-<label for="link">Endereço (link) da publicação (se souber)</label><input id="link" name="link" placeholder="https://..." value="${esc(F.link)}">
-<label for="perfil">Perfil ou número de quem fez (se souber)</label><input id="perfil" name="perfil" value="${esc(F.perfil)}">
+<div class="card glow obrig-box"><p class="mut" style="margin:0"><b>Os dois campos abaixo são obrigatórios para criar o pedido.</b> Sem saber o site e onde está o conteúdo, a plataforma não consegue achar a publicação para apagar. Ainda não sabe? Salve como rascunho e complete depois.</p>
+<label for="plataforma">Onde foi: site ou app <span class="obrig">(obrigatório)</span></label><input id="plataforma" name="plataforma" required data-nome="Onde foi (site ou app)" placeholder="Instagram, WhatsApp, TikTok..." value="${esc(F.plataforma)}">
+<label for="link">Link da publicação ou @ do perfil <span class="obrig">(obrigatório)</span></label><input id="link" name="link" required data-nome="Link da publicação ou @ do perfil" placeholder="https://... ou @perfil" value="${esc(F.link)}"></div>
+<label for="perfil">Perfil ou número de quem fez, se for outro (se souber)</label><input id="perfil" name="perfil" value="${esc(F.perfil)}">
 <label for="quando">Quando aconteceu (se souber)</label><input id="quando" name="quando" type="datetime-local" value="${esc(F.quando||local(Date.now()))}">
 <label for="arq">Fotos da tela, áudios ou vídeos (se tiver)</label><input id="arq" type="file" multiple><div id="lista">${listaArq(F.arquivos)}</div>
-<p class="note">${ic('lock')}<span>O arquivo não sai do seu celular. A Kunhã cria uma marca que mostra que a prova não foi mudada. Guarde o arquivo original.</span></p><button class="btn">Continuar ${ic('arrow')}</button></form>`;
+<p class="note">${ic('lock')}<span>O arquivo não sai do seu celular. A Kunhã cria uma marca que mostra que a prova não foi mudada. Guarde o arquivo original.</span></p><button class="btn">Continuar ${ic('arrow')}</button><button type="button" class="btn ghost" data-act="rascunho">${ic('file')} Salvar como rascunho e completar depois</button></form>`;
 return tr+`<h1>Quem está <em>pedindo?</em></h1><p class="lead">Estes dados vão no pedido para o site apagar. A Kunhã não envia nada sozinha.</p><form id="f-agir" novalidate>${erro}<label for="nome">Seu nome completo</label><input id="nome" name="nome" required autocomplete="name" data-nome="Seu nome completo" value="${esc(F.nome)}"><label for="contato">E-mail ou telefone seguro</label><input id="contato" name="contato" required data-nome="E-mail ou telefone" value="${esc(F.contato)}">
 <label for="qualidade">Você é</label><select id="qualidade" name="qualidade"><option>a própria vítima</option><option>representante legitimado da vítima</option>${F.tipo==='intimo'?'':'<option>terceira pessoa que presenciou</option>'}</select><button class="btn" style="margin-top:24px">${ic('file')} Criar pedido para o site apagar</button></form>`};
 V.menor=()=>`<a href="#/agir" class="back">${ic('left')} Voltar</a><h1>Não salve nem envie <em>a imagem.</em></h1><div class="card alert">Se a pessoa tem menos de 18 anos, guardar ou repassar a imagem é crime. Mesmo para denunciar. A Kunhã não guarda esse tipo de arquivo.</div>
@@ -342,31 +348,33 @@ V.menor.hidden=true;
 function listaArq(a){return (a||[]).map(x=>`<div class="file"><b>${esc(x.nome)}</b><div class="hash"><span class="sr">Marca da prova: </span>${esc(x.hash)}</div></div>`).join('')}
 
 V.casos=()=>`<h1>Meus <em>registros</em></h1>${!S.guardar?`<div class="card warn">Seus registros somem quando você fecha o app. Para guardar, ligue "Guardar neste celular" em <a href="#/config">Configurações</a>.</div>`:''}
-${S.casos.length?`<ul class="index cases" style="margin-top:26px">${S.casos.map(c=>`<li><button data-go="caso/${c.id}"><span class="n">${ic('file')}</span><span><b>${esc(L.TIPOS[c.tipo].s)}</b><small>${esc(c.plataforma||'Site não informado')} · ${dt(c.criado)}</small><span class="chip ${c.status==='conteúdo removido'?'ok':c.enviado?'':'bad'}" style="margin-top:8px">${esc(c.status||(c.enviado?'pedido enviado':'pedido a enviar'))}</span></span>${ic('chev')}</button></li>`).join('')}</ul>
+${S.casos.length?`<ul class="index cases" style="margin-top:26px">${S.casos.map(c=>`<li><button data-go="caso/${c.id}"><span class="n">${ic('file')}</span><span><b>${esc(L.TIPOS[c.tipo].s)}</b><small>${esc(c.plataforma||'Site não informado')} · ${dt(c.criado)}</small><span class="chip ${faltaPedido(c).length?'warn':c.status==='conteúdo removido'?'ok':c.enviado?'':'bad'}" style="margin-top:8px">${esc(faltaPedido(c).length?'rascunho: falta completar':c.status||(c.enviado?'pedido enviado':'pedido a enviar'))}</span></span>${ic('chev')}</button></li>`).join('')}</ul>
 <button class="btn ghost" data-act="tudo" style="margin-top:24px">Apagar todos os dados</button>`:`<div class="empty"><p class="lead" style="margin-bottom:18px">Nada registrado ainda. Quando você guardar uma prova, ela aparece aqui.</p><button class="btn" data-go="agir">${ic('plus')} Me atacaram na internet</button></div>`}`;
 
-V.caso=()=>{const c=caso();if(!c)return `<h1>Registro não encontrado</h1><button class="btn" data-go="casos">Voltar</button>`;const t=L.TIPOS[c.tipo];
+V.caso=()=>{const c=caso();if(!c)return `<h1>Registro não encontrado</h1><button class="btn" data-go="casos">Voltar</button>`;const t=L.TIPOS[c.tipo],falta=faltaPedido(c);
 const fim=c.enviado?c.enviado+t.h*36e5:0;
 return `<a href="#/casos" class="back">${ic('left')} Meus registros</a>
-<p class="label" style="margin:6px 0 4px">${c.enviado?`Pedido enviado · ${hora(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}`:'Pedido ainda não enviado'}</p>
+<p class="label" style="margin:6px 0 4px">${falta.length?'Rascunho · falta completar':c.enviado?`Pedido enviado · ${hora(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}`:'Pedido ainda não enviado'}</p>
 <h1 class="h-case">${esc(t.s)}</h1><p class="mut">${esc(c.plataforma||'Site não informado')} · registrado em ${dt(c.criado)}</p>
 ${c.risco?`<div class="card alert">Você disse que corre perigo. <a href="#/sos"><b>Pedir socorro</b></a>, ligue <b>190</b> ou <b>180</b>.</div>`:''}
-${c.enviado?`<section class="timer" id="rel" aria-label="Tempo que o site tem para apagar">
- <div class="tt"><span>O site tem até ${hora(fim)}</span><b>${prazoTxt(t.h)}</b></div>
+${c.enviado?`<section class="timer" id="rel" aria-label="Prazo de referência para resposta da plataforma">
+ <div class="tt"><span>Prazo de referência: até ${hora(fim)}</span><b>${prazoTxt(t.h)}</b></div>
  <div class="clock" id="clock" role="timer" aria-live="off" aria-atomic="true">--:--</div>
  <p id="msg"></p>
  <div class="segs" id="segs" aria-hidden="true">${'<i></i>'.repeat(24)}</div>
  <div class="sc" aria-hidden="true"><span>Enviado ${hora(c.enviado)}</span><span>${t.b.replace(' do Decreto nº',' · Dec.').replace(/\s*\(.*\)$/,'')}</span></div></section>`
-:`<section class="timer" aria-label="Tempo que o site tem para apagar"><div class="tt"><span>Tempo que o site tem para apagar</span><b>Ainda não começou</b></div><div class="clock" aria-hidden="true">${t.h}<small>${t.h===1?'hora':'horas'}</small></div><p>O tempo conta depois que você envia o pedido. Envie e marque o horário no passo 2.</p></section>`}
+:`<section class="timer" aria-label="Prazo de referência para resposta da plataforma"><div class="tt"><span>Prazo de referência para resposta da plataforma</span><b>Ainda não começou</b></div><div class="clock" aria-hidden="true">${t.h}<small>${t.h===1?'hora':'horas'}</small></div><p>O prazo conta depois que você envia o pedido. Nele, a plataforma deve ${oQueDeve(t)}. Envie e marque o horário no passo 2.</p></section>`}
 <p class="mut" style="margin-top:10px;font-size:.84rem">${t.b}. Confirme com quem orienta você.</p>
 <nav class="tabs" aria-label="Partes do registro"><button data-act="secao" data-sec="s1">Pedido</button><button data-act="secao" data-sec="s2">Tempo</button><button data-act="secao" data-sec="s3">O que já aconteceu</button><button data-act="secao" data-sec="s4">Provas</button></nav>
-<h2 id="s1"><span class="num">1</span>Pedir para o site apagar</h2><p class="mut">Copie o texto e cole no canal de denúncia do site ou app. A Kunhã não envia nada por você.</p><pre id="texto">${esc(notificacao(c))}</pre>
-<div class="row"><button class="btn" data-act="copiar">${ic('copy')} Copiar o pedido</button><button class="btn sec" data-act="partilhar">${ic('share')} Compartilhar</button></div>
-<h2 id="s2"><span class="num">2</span>Contar o tempo</h2>${c.enviado?relogio(c):`<form id="f-envio" class="card glow"><p class="mut">Quando você enviou o pedido?</p><div class="row"><div><label for="env">Dia e hora do envio</label><input id="env" name="env" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="prot">Número do protocolo (se tiver)</label><input id="prot" name="prot"></div></div><button class="btn" style="margin-top:14px">${ic('clock')} Começar a contar o tempo</button></form>`}
+<h2 id="s1"><span class="num">1</span>Pedir para o site apagar</h2>${falta.length?`<div class="card warn"><b>Rascunho: o pedido ainda não pode ser criado.</b><p class="mut">Falta: ${falta.map(x=>esc(x[1])).join(', ')}. A plataforma precisa saber em qual site e em qual publicação ou perfil está o conteúdo. Sem isso, ela não consegue apagar.</p></div>
+<form id="f-completar" class="card glow" novalidate><p id="c-erro" class="erro" role="alert" tabindex="-1" hidden></p>${falta.map(([k,t,ph])=>`<label for="cp-${k}">${esc(t)} <span class="obrig">(obrigatório)</span></label><input id="cp-${k}" name="${k}" required data-nome="${esc(t)}" placeholder="${esc(ph)}">`).join('')}${c.qualidade?'':`<label for="cp-qualidade">Você é</label><select id="cp-qualidade" name="qualidade"><option>a própria vítima</option><option>representante legitimado da vítima</option>${c.tipo==='intimo'?'':'<option>terceira pessoa que presenciou</option>'}</select>`}<button class="btn" style="margin-top:14px">${ic('file')} Completar e criar o pedido</button></form>`
+:`<p class="mut">Copie o texto e cole no canal de denúncia do site ou app. A Kunhã não envia nada por você.</p><pre id="texto">${esc(notificacao(c))}</pre>
+<div class="row"><button class="btn" data-act="copiar">${ic('copy')} Copiar o pedido</button><button class="btn sec" data-act="partilhar">${ic('share')} Compartilhar</button></div>`}
+<h2 id="s2"><span class="num">2</span>Contar o tempo</h2>${falta.length?'<p class="mut">Complete o pedido acima para começar a contar o tempo.</p>':c.enviado?relogio(c):`<form id="f-envio" class="card glow"><p class="mut">Quando você enviou o pedido?</p><div class="row"><div><label for="env">Dia e hora do envio</label><input id="env" name="env" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="prot">Número do protocolo (se tiver)</label><input id="prot" name="prot"></div></div><button class="btn" style="margin-top:14px">${ic('clock')} Começar a contar o tempo</button></form>`}
 <h2 id="s3"><span class="num">3</span>O que já aconteceu</h2>${(c.registros||[]).length?`<ul class="list timeline">${c.registros.map(r=>`<li><span class="mut" style="min-width:112px;font-variant-numeric:tabular-nums">${dt(r.data)}</span><span>${esc(r.desc)}${r.link?`<br><span class="hash">${esc(r.link)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">Anote cada coisa nova: outra mensagem, outra publicação, resposta do site.</p>'}
 <form id="f-reg" class="card glow" style="margin-top:14px"><label for="rx" style="margin-top:0">O que aconteceu</label><input id="rx" name="desc" required><div class="row"><div><label for="rd">Quando</label><input id="rd" name="data" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="rl">Link (se tiver)</label><input id="rl" name="link"></div></div><button class="btn sec" style="margin-top:14px">${ic('plus')} Anotar</button></form>
 <h2 id="s4"><span class="num">4</span>Pasta com minhas provas</h2><p class="mut">Tudo o que está acima, num só documento. Leve à delegacia ou à Defensoria.</p><button class="btn" data-act="dossie">${ic('down')} Baixar a pasta</button><div class="row"><button class="btn sec" data-act="verdossie">${ic('file')} Ver como texto</button><button class="btn sec" data-act="imprimir">${ic('print')} Imprimir</button></div><pre id="dtexto" hidden></pre>
-<div class="digest" style="margin-top:22px"><div><span class="k">Tempo para apagar</span><span class="v">${t.h}h</span></div><div><span class="k">Provas</span><span class="v">${(c.arquivos||[]).length}</span><span class="s">com marca</span></div><div><span class="k">Anotações</span><span class="v">${(c.registros||[]).length}</span></div></div>
+<div class="digest" style="margin-top:22px"><div><span class="k">Prazo de referência</span><span class="v">${t.h}h</span></div><div><span class="k">Provas</span><span class="v">${(c.arquivos||[]).length}</span><span class="s">com marca</span></div><div><span class="k">Anotações</span><span class="v">${(c.registros||[]).length}</span></div></div>
 <button class="btn ghost" data-act="apagar" style="margin-top:28px">${ic('trash')} Apagar este registro</button>`};
 function hora(t){const d=new Date(t),hoje=new Date();return d.toDateString()===hoje.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):dt(t)}
 function relogio(c){return `<p class="mut">Enviada em ${dt(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}${c.status?' · <b>'+esc(c.status)+'</b>':''}</p>
@@ -440,7 +448,7 @@ if(etapa==='inicio'){vq=null;vi=null;const so=detectarSO(),sc=S.vig.scan,ct=S.vi
  const ultima=NAT&&sc?.ts?`<div class="card glow ultima"><span class="label">Última verificação: ${haDias(sc.ts)}</span><b>${(NIVEL[sc.summary?.level]||NIVEL.baixo)[0]}</b><div class="row"><button class="btn sec" data-go="vigilancia/resultado">Ver o resultado</button></div>${CONTAS_NAT.filter(([k])=>ct[k]!=='feito').length?`<p class="mut">Falta olhar ${CONTAS_NAT.filter(([k])=>ct[k]!=='feito').length} conta(s).</p>`:''}</div>`:(!NAT&&S.vig.ultimo?`<p class="mut ultima-web">Última verificação: ${haDias(S.vig.ultimo)}</p>`:'');
  return `<span class="eyebrow">Estão me vigiando?</span><h1>Acho que estão <em>me vigiando.</em></h1>
 <div class="card alert aviso-top"><b>Cuidado: se você apagar o programa espião, ele pode perceber. Peça ajuda antes: ligue 180.</b><div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a></div></div>
-<button class="btn big vig-auto" data-act="vig-auto">${ic('radar')} ${NAT&&sc?'Verificar de novo':'Verificar meu celular agora'}</button>
+<button class="btn big vig-auto" data-act="vig-auto">${ic('radar')} ${NAT?(sc?'Verificar de novo':'Verificar meu celular agora'):'Checar meu celular passo a passo'}</button>
 ${NAT?`<p class="mut vig-expl">O app olha seu celular sozinho. Nada sai dele.</p>`:so==='ios'?`<p class="mut vig-expl">No iPhone, a Apple não deixa nenhum app olhar os outros. Vamos juntas, passo a passo.</p>`:`<p class="mut vig-expl">Pelo site, vamos juntas, passo a passo.</p>`}
 ${NAT?'':`<div class="card como-cel"><h3>Como funciona em cada celular</h3>
 <div class="como-l${so==='ios'?' on':''}"><p><b>iPhone:</b> você olha com a ajuda da Kunhã, passo a passo.</p></div>
@@ -449,10 +457,10 @@ ${ultima}${NAT?'':continuarCard()}
 <h2>Outras formas</h2>
 <ul class="acts">
 <li><button data-go="vigilancia/sinais"><span class="ai">${ic('chat')}</span><span><b>Responder perguntas</b><small>${Object.keys(r).length?Object.keys(r).length+' de '+L.SINAIS.length+' respondidas':'12 perguntas, uma por vez'}</small></span>${ic('chev')}</button></li>
-<li><button data-go="vigilancia/varredura"><span class="ai">${ic('phonecel')}</span><span><b>Olhar meu celular, passo a passo</b><small>Começa pelo que é mais perigoso</small></span>${ic('chev')}</button></li></ul>
+${NAT?`<li><button data-go="vigilancia/varredura"><span class="ai">${ic('phonecel')}</span><span><b>Olhar meu celular, passo a passo</b><small>Começa pelo que é mais perigoso</small></span>${ic('chev')}</button></li>`:''}</ul>
 <details class="mais"><summary>Ver mais</summary><p class="mut">Um site não consegue ler os outros apps do celular. Isso é uma proteção do Android e do iPhone. Por isso, pelo site, a Kunhã mostra onde olhar. O app para Android consegue ver mais. Para uma análise técnica, organizações especializadas usam ferramentas como o TinyCheck e o MVT (Mobile Verification Toolkit). Se puder, use um celular que essa pessoa nunca pegou.</p></details>`}
 if(etapa==='verificando')return `<div class="olhando" role="status"><div class="radar" aria-hidden="true">${ic('radar')}</div><h1>Olhando seu celular…</h1><p class="lead">Isso leva alguns segundos. Nada sai do seu celular.</p></div>`;
-if(etapa==='resultado'){if(!S.vig.scan)return volta+`<h1>Ainda não verificamos.</h1><button class="btn big" data-act="vig-auto">${ic('radar')} Verificar meu celular agora</button>`;return vigResultado(S.vig.scan)}
+if(etapa==='resultado'){if(!S.vig.scan)return volta+`<h1>Ainda não verificamos.</h1><button class="btn big" data-act="vig-auto">${ic('radar')} ${NAT?'Verificar meu celular agora':'Checar meu celular passo a passo'}</button>`;return vigResultado(S.vig.scan)}
 if(etapa==='sinais'){const N=L.SINAIS.length,resp=Object.keys(r).length;
  if(vq===null)vq=resp>=N?N:L.SINAIS.findIndex((_,i)=>!r[i]);
  if(vq<N){const q=L.SINAIS[vq];return volta+`<div class="step"><div class="trail" aria-hidden="true">${L.SINAIS.map((_,i)=>`<i class="${r[i]?'on':''}"></i>`).join('')}</div><span class="mut">Pergunta ${vq+1} de ${N}</span></div>
@@ -463,7 +471,7 @@ if(etapa==='sinais'){const N=L.SINAIS.length,resp=Object.keys(r).length;
  const nivel=sc>=8?['alto','acc','Há vários sinais. Antes de mexer em qualquer coisa, ligue 180 e peça ajuda.']:sc>=4?['médio','warn','Alguns sinais merecem atenção. Olhe o celular, passo a passo.']:['baixo','ok','Poucos sinais por agora. Mesmo assim, olhe o celular: é rápido.'];
  return volta+`<h1>Resultado</h1><div class="card glow split"><div class="ring" style="--p:${Math.min(100,sc/20*100)};--ring-c:var(--${nivel[1]==='acc'?'acc':nivel[1]==='warn'?'warn':'ink'})" data-v="${Math.round(sc)}"></div><div><b>Risco ${nivel[0]}</b><p class="mut">${nivel[2]}</p></div></div>
  ${sc>=8?`<div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a><a class="alt" href="#/sos">${ic('siren')} Pedir socorro</a></div>`:''}
- <button class="btn" data-act="vig-auto" style="margin-top:14px">${ic('radar')} Verificar meu celular agora</button>
+ <button class="btn" data-act="vig-auto" style="margin-top:14px">${ic('radar')} ${NAT?'Verificar meu celular agora':'Checar meu celular passo a passo'}</button>
  <button class="btn ghost" data-act="vq-reini">Responder de novo</button>`}
 if(etapa==='varredura'){const so=S.vig.so||detectarSO();const lista=vigLista(so);const it=S.vig.itens;const achados=lista.filter(x=>it[x.t]==='achei');const pulados=lista.filter(x=>it[x.t]==='pulado');const feitos=lista.filter(x=>FEITO(it[x.t])).length;
  if(vi===null){vi=lista.findIndex(x=>!it[x.t]);if(vi<0)vi=lista.length}
@@ -478,7 +486,7 @@ if(etapa==='varredura'){const so=S.vig.so||detectarSO();const lista=vigLista(so)
  <div class="big-ops" style="margin-top:14px"><button class="btn sec big" data-item="${esc(x.t)}" data-v="ok">${ic('check')} Feito. Está tudo certo</button><button class="btn sec big" data-item="${esc(x.t)}" data-v="achei">${ic('alert')} Encontrei algo estranho</button></div></section>
  <div class="row" style="margin-top:12px">${vi>0?`<button class="btn ghost" data-act="vi-ant">${ic('left')} Anterior</button>`:''}<button class="btn ghost" data-act="vi-pular">Fazer depois</button></div><p class="mut">A Kunhã lembra onde você parou.</p>${achados.length?fim:''}`}
 if(etapa==='comecar'){const so=S.vig.so||detectarSO(),n=vigLista(so).length,apk=L_CFG().apkUrl,f=vigFalta();
- return volta+`<span class="eyebrow">Verificar meu celular</span><h1>Vamos olhar <em>juntas.</em></h1>
+ return volta+`<span class="eyebrow">Checar meu celular passo a passo</span><h1>Vamos olhar <em>juntas.</em></h1>
 <div class="card como-passo"><p class="lead">Pelo site, a Kunhã <b>não consegue</b> olhar os apps do seu celular sozinha.</p><p>O celular não deixa. É uma proteção dele.</p></div>
 <h2>Como vai ser</h2>
 <ol class="steps grande"><li>A Kunhã mostra <b>onde tocar</b> no celular.</li><li>Você olha e responde: <b>"Está tudo certo"</b> ou <b>"Encontrei algo estranho"</b>.</li><li>No final, você vê o que fazer.</li></ol>
@@ -554,7 +562,7 @@ function tick(){
       el.setAttribute('aria-label',(r<0?'O tempo acabou há ':'Faltam ')+hh+' hora(s) e '+mm+' minuto(s)');
       rel?.classList.toggle('late',r<0);
       const on=Math.min(24,Math.floor((1-Math.max(0,r)/tot)*24));segs.forEach((x,i)=>{x.className=i<on?'on':i===on&&r>0?'now':''});
-      $('#msg').textContent=r<0?'O tempo acabou. Veja o que fazer agora.':'é o tempo que falta para o site apagar';$('#proximos').hidden=!(r<0||c.status)}}}
+      $('#msg').textContent=r<0?'O prazo de referência acabou. Veja o que fazer agora.':'é o que falta do prazo de referência para a plataforma responder';$('#proximos').hidden=!(r<0||c.status)}}}
   if(checkin){const r=checkin.fim-Date.now(),el=$('#ck-clock');
     if(el){const s=Math.max(0,Math.floor(r/1000));el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
     if(r<=0&&!checkin.disparado){checkin.disparado=true;alertaCheckin()}}
@@ -597,6 +605,8 @@ const A={
   'vi-reini':()=>{vi=0;render()},
   'proc-demo':()=>{const el=$('#r-proc');if(el)el.innerHTML=procHTML(PROC_DEMO,{fmt:'0801234-56.2024.8.10.0001 (fictício)',alias:'tjma'},true)},
   secao:b=>{const h=document.getElementById(b.dataset.sec);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-motion')?'auto':'smooth',block:'start'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},
+  rascunho:async()=>{const f=$('#f-agir');if(f)Object.assign(F,Object.fromEntries(new FormData(f)));if(!String(F.relato||'').trim()){const er=$('#f-erro');if(er){er.textContent='Escreva pelo menos o que aconteceu para salvar o rascunho.';er.hidden=false;er.focus()}return}
+    const id=Date.now();const {perguntaIdade,adulta,...dados}=F;S.casos.unshift({...dados,id,criado:id,registros:[],rascunho:true});F={};passo=1;await salvar();ir('caso/'+id)},
   copiar:b=>copiar($('#texto').textContent,b),
   partilhar:async()=>{const t=$('#texto').textContent;if(navigator.share){try{await navigator.share({title:'Notificação',text:t})}catch(e){}}else copiar(t)},
   pular:async()=>{const c=caso();c.enviado=Date.now()-L.TIPOS[c.tipo].h*36e5-60000;c.simulado=true;delete c.status;await salvar();render()},
@@ -662,15 +672,18 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   case 'f-unlock':try{await desbloquear(v.pin);render()}catch(x){$('#pin-erro').hidden=false;$('#pin').value=''}break;
   case 'f-agir':{const falta=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());const er=$('#f-erro');
     if(passo===2&&!v.tipo){er.textContent='Escolha uma opção.';er.hidden=false;er.focus();break}
-    if(falta){er.textContent='Falta preencher: '+(falta.dataset.nome||falta.labels?.[0]?.innerText||'campo');er.hidden=false;falta.focus();er.scrollIntoView({block:'center'});break}}
+    if(falta){er.textContent='Falta preencher: '+(falta.dataset.nome||falta.labels?.[0]?.innerText||'campo')+(passo===3&&(falta.name==='plataforma'||falta.name==='link')?'. Sem isso a plataforma não acha o conteúdo para apagar. Se ainda não sabe, toque em "Salvar como rascunho".':'');er.hidden=false;falta.focus();er.scrollIntoView({block:'center'});break}}
     Object.assign(F,v);if(passo===2&&F.tipo==='intimo'&&!F.adulta){F.perguntaIdade=true;render();scrollTo(0,0);break}
     if(passo<4){passo++;render();scrollTo(0,0)}else{const id=Date.now();const {perguntaIdade,adulta,...dados}=F;S.casos.unshift({...dados,id,criado:id,registros:[]});F={};passo=1;await salvar();ir('caso/'+id)}break;
+  case 'f-completar':{const er=$('#c-erro'),falta=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());
+    if(falta){er.textContent='Falta preencher: '+falta.dataset.nome;er.hidden=false;falta.focus();break}
+    const c=caso();for(const [k,x] of Object.entries(v))c[k]=String(x).trim();delete c.rascunho;await salvar();render();break}
   case 'f-envio':{const c=caso();c.enviado=new Date(v.env).getTime();c.protocolo=v.prot;delete c.simulado;await salvar();render();break}
   case 'f-reg':{const c=caso();(c.registros=c.registros||[]).push({data:new Date(v.data).getTime(),desc:v.desc,link:v.link});c.registros.sort((a,b)=>a.data-b.data);await salvar();render.foco=false;render();break}
   case 'f-consent':consent=true;render();scrollTo(0,0);break;
   case 'f-pessoa':{const nome=(v.n||'').replace(/\s+/g,' ').trim();if(nome.split(' ').filter(x=>x.length>1).length<2){res('r-pessoa','<div class="card alert" style="margin-top:12px">Escreva o nome e o sobrenome dele.</div>');break}
     res('r-pessoa','<p class="mut" style="margin-top:12px">Consultando…</p>');if(btn)btn.disabled=true;
-    let j=null;try{const base=(/^https?:$/.test(location.protocol)?location.origin:'');const r=await fetch(`${base}/pessoa?nome=${encodeURIComponent(nome)}&uf=${encodeURIComponent(v.uf||'')}`,{cache:'no-store'});j=await r.json()}catch(x){}
+    const j=await L.consultaNome(nome,v.uf||'');
     if(btn)btn.disabled=false;res('r-pessoa',L.pessoaHTML(j,nome,v.uf||''));break}
   case 'f-proc':{const p=cnjParse(v.np);if(p.erro){res('r-proc',`<div class="card alert" style="margin-top:12px">${esc(p.erro)}</div>`);break}
     res('r-proc',`<p class="mut" style="margin-top:12px">Consultando ${esc(p.nome)}…</p>`);
@@ -914,7 +927,7 @@ const volta=(h='#/match',t='Antes do Match')=>`<a href="${h}" class="back">${ic(
 const rodape=`<p class="m-rodape">${ic('alert')}<span>Nenhuma consulta sozinha prova quem ele é. "Nada encontrado" não quer dizer seguro. As consultas acontecem em sites externos, com regras próprias.</span></p>`;
 const links=l=>l.length?`<div class="linkrow m-links">${l.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ic('ext')}</a>`).join('')}</div>`:'';
 const caixas=x=>`<div class="m-caixas"><div class="mbox ok"><b>${ic('check')} O que confirma</b><p>${esc(x.ok)}</p></div><div class="mbox nao"><b>${ic('alert')} O que não confirma</b><p>${esc(x.nao)}</p></div><div class="mbox pare"><b>${ic('x')} Quando parar o contato</b><p>${esc(x.pare)}</p></div></div>`;
-const gate=()=>`<form id="f-consent" class="card m-gate"><b>Antes de conferir</b><p class="mut">Nada fica salvo no app. Só fontes públicas. Nome igual pode ser outra pessoa.</p><label class="opt"><input type="checkbox" required name="ok"><span>Vou usar isso só para a minha segurança. Não vou expor nem perseguir ninguém.</span></label><button class="btn">Entendi, quero conferir</button></form>`;
+const gate=()=>`<form id="f-consent" class="card m-gate"><b>Antes de conferir</b><p class="mut">Nada fica salvo no app. Só fontes públicas: o nome que você digitar vai só para a consulta pública. Nome igual pode ser outra pessoa.</p><label class="opt"><input type="checkbox" required name="ok"><span>Vou usar isso só para a minha segurança. Não vou expor nem perseguir ninguém.</span></label><button class="btn">Entendi, quero conferir</button></form>`;
 // ferramentas automáticas dentro dos cartões (mesmos formulários de antes)
 const FERR={
  nome:()=>`<form id="f-mbusca" class="card glow m-ferr" onsubmit="return false"><h2>${ic('search')} Monte buscas prontas</h2><p class="mut">Toque em copiar e cole no Google. O que você digita aqui não é salvo nem enviado.</p>
@@ -926,20 +939,39 @@ const FERR={
  telefone:()=>`<div class="m-ferr"><h2>${ic('phone')} De onde é o número?</h2><form id="f-ddd"><label for="dd">Número com DDD</label><input id="dd" name="dd" required inputmode="numeric" placeholder="(98) 9...."><button class="btn" style="margin-top:12px">${ic('search')} Ver o estado</button><div id="r-ddd" aria-live="polite"></div></form></div>`,
  foto:()=>`<div class="card m-ferr m-teste"><h2>${ic('eye')} Teste da chamada de vídeo</h2><ol class="steps"><li>Peça para ele virar o rosto de lado.</li><li>Peça para passar a mão na frente do rosto.</li><li>Imagem que trava ou deforma é sinal de alerta.</li></ol><p class="mut">A foto só vai para o site que você escolher.</p></div>`
 };
-const POLO={P:'aparece como a parte acusada ou ré',A:'aparece como quem entrou com a ação',T:'aparece como terceiro'};
-function pessoaHTML(j,nome,uf){const q=encodeURIComponent('"'+nome+'"'),c=j&&j.comunica,e=j&&j.escavador;let h='';
+/* Consulta pelo nome no Comunica PJe (CNJ).
+   1º: direto do celular da usuária (a API do CNJ responde 403 a servidores fora do Brasil, como os da Netlify).
+   2º: pela função /pessoa, como reserva. Se as duas falharem, a tela mostra os links para consulta manual.
+   O nome vai só para a consulta pública e não fica salvo em lugar nenhum. */
+const normNome=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+function comunicaItens(j,nome,uf){const alvo=normNome(nome),vistos=new Set(),itens=[];
+  for(const it of Array.isArray(j&&j.items)?j.items:[]){const proc=String(it.numeroprocessocommascara||it.numero_processo||''),trib=String(it.siglaTribunal||'');
+    if(uf&&trib&&!trib.toUpperCase().endsWith(uf))continue;
+    const dest=(Array.isArray(it.destinatarios)?it.destinatarios:[]).map(d=>({nome:String(d.nome||''),polo:String(d.polo||'')})),dele=dest.find(d=>normNome(d.nome)===alvo),chave=proc||String(it.id);
+    if(vistos.has(chave))continue;vistos.add(chave);
+    itens.push({processo:proc,tribunal:trib,orgao:String(it.nomeOrgao||''),classe:String(it.nomeClasse||''),tipo:String(it.tipoComunicacao||it.tipoDocumento||''),data:String(it.data_disponibilizacao||it.datadisponibilizacao||''),link:String(it.link||''),exato:!!dele,polo:dele?dele.polo:''})}
+  itens.sort((a,b)=>Number(b.exato)-Number(a.exato)||b.data.localeCompare(a.data));
+  return {ok:true,total:Number(j&&j.count)||itens.length,itens:itens.slice(0,20)}}
+async function consultaNome(nome,uf){
+  const tempo=ms=>{try{return AbortSignal.timeout(ms)}catch(e){return undefined}};
+  try{const u=`https://comunicaapi.pje.jus.br/api/v1/comunicacao?nomeParte=${encodeURIComponent(nome)}&pagina=1&itensPorPagina=50`;
+    const r=await fetch(u,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:tempo(15000)});
+    if(r.ok)return {nome,uf,comunica:comunicaItens(await r.json(),nome,uf)}}catch(x){}
+  try{if(/^https?:$/.test(location.protocol)){const r=await fetch(`${location.origin}/pessoa?nome=${encodeURIComponent(nome)}&uf=${encodeURIComponent(uf)}`,{cache:'no-store',signal:tempo(20000)});const j=await r.json();if(j&&j.comunica&&j.comunica.ok)return j}}catch(x){}
+  return {nome,uf,comunica:{ok:false}}}
+const POLO={P:'Uma pessoa com esse nome aparece como parte ré. Pode ser homônimo. Ser réu em processo cível não significa ser acusado de crime.',A:'Uma pessoa com esse nome aparece como quem entrou com a ação.',T:'Uma pessoa com esse nome aparece como terceiro no processo.'};
+function pessoaHTML(j,nome,uf){const q=encodeURIComponent('"'+nome+'"'),c=j&&j.comunica;let h='';
   const dt=d=>{const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:esc(d)};
-  const li=i=>`<li class="m-proc"><b>${esc(i.tribunal)}${i.classe?' · '+esc(i.classe):''}</b><span>${i.data?dt(i.data)+' · ':''}${esc(i.tipo||'Publicação')}${i.orgao?' · '+esc(i.orgao):''}</span>${i.processo?`<span class="mut">Processo ${esc(i.processo)}</span>`:''}${i.polo&&POLO[i.polo]?`<span class="chip ${i.polo==='P'?'bad':''}">Ele ${POLO[i.polo]}</span>`:''}${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Ver a publicação ${ic('ext')}</a>`:''}</li>`;
+  const li=i=>`<li class="m-proc"><b>${esc(i.tribunal)}${i.classe?' · '+esc(i.classe):''}</b><span>${i.data?dt(i.data)+' · ':''}${esc(i.tipo||'Publicação')}${i.orgao?' · '+esc(i.orgao):''}</span>${i.processo?`<span class="mut">Processo ${esc(i.processo)}</span>`:''}${i.polo&&POLO[i.polo]?`<span class="chip ${i.polo==='P'?'warn':''} m-polo">${POLO[i.polo]}</span>`:''}${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Ver a publicação ${ic('ext')}</a>`:''}</li>`;
   if(c&&c.ok){const ex=c.itens.filter(i=>i.exato),pa=c.itens.filter(i=>!i.exato);
     h+=ex.length?`<div class="card alert m-res"><b>O nome "${esc(nome)}" aparece em ${ex.length} publicação(ões) da Justiça${uf?' em '+esc(uf):''}.</b><p>Confira se é mesmo ele: veja a cidade, a data e o tipo de processo.</p></div><ul class="m-procs">${ex.map(li).join('')}</ul>`
       :`<div class="card m-res"><b>Nenhuma publicação da Justiça com o nome exato "${esc(nome)}"${uf?' em '+esc(uf):''}.</b><p class="mut">Isso não quer dizer que ele é seguro. Processos de violência doméstica e de família correm em segredo.</p></div>`;
     if(pa.length)h+=`<details class="mais"><summary>Nomes parecidos (${pa.length})</summary><ul class="m-procs">${pa.map(li).join('')}</ul></details>`}
-  else h+=`<div class="card warn m-res"><b>A consulta da Justiça não respondeu agora.</b><p class="mut">Tente de novo daqui a pouco, ou abra o site oficial abaixo.</p></div>`;
-  if(e&&e.ok)h+=`<h3>Escavador</h3>${e.itens.length?`<ul class="m-procs">${e.itens.map(i=>`<li class="m-proc"><b>${esc(i.tribunal)}${i.classe?' · '+esc(i.classe):''}</b><span>${esc(i.ativo)} × ${esc(i.passivo)}</span><span class="mut">${i.processo?'Processo '+esc(i.processo):''}${i.ano?' · desde '+esc(i.ano):''}${i.assunto?' · '+esc(i.assunto):''}</span></li>`).join('')}</ul>`:'<p class="mut">O Escavador não encontrou processos com esse nome.</p>'}`;
+  else h+=`<div class="card warn m-res"><b>A consulta automática da Justiça não respondeu agora.</b><p class="mut">Isso acontece quando o site do CNJ está fora do ar ou limita as consultas. Faça a mesma busca à mão no site oficial do CNJ. O botão abaixo já abre com o nome pesquisado.</p>${links([['Fazer a busca no Comunica PJe (CNJ)',`https://comunica.pje.jus.br/consulta?nomeParte=${encodeURIComponent(nome)}`]])}</div>`;
   h+=`<h3>Ver em outros sites</h3><p class="mut">Abrem com o nome dele já pesquisado.</p>${links([['Escavador: processos e empresas ligados ao nome',`https://www.escavador.com/busca?q=${q}`],['Jusbrasil: processos e diários oficiais',`https://www.jusbrasil.com.br/busca?q=${q}`],['Comunica PJe (CNJ): publicações da Justiça',`https://comunica.pje.jus.br/consulta?nomeParte=${encodeURIComponent(nome)}`]])}
 <h3>Empresas dele</h3><p class="mut">Procure o nome dele como sócio. Achou o CNPJ? Consulte logo abaixo, em "A empresa dele".</p>${links([['Empresas em que ele é sócio (Google)',`https://www.google.com/search?q=${q}+s%C3%B3cio+CNPJ`],['Escavador: empresas',`https://www.escavador.com/busca?q=${q}&qo=e`]])}`;
   return h}
-L.pessoaHTML=pessoaHTML;
+L.pessoaHTML=pessoaHTML;L.consultaNome=consultaNome;
 function buscas(){const g=id=>(document.getElementById(id)?.value||'').trim();const n=g('mb-n'),c=g('mb-c'),p=g('mb-p'),el=document.getElementById('mb-res');if(!el)return;
   if(!n){el.innerHTML='<p class="mut">Escreva o nome para montar as buscas.</p>';return}
   const qn='"'+n+'"';const qs=[[qn+(c?' '+c:'')+(p?' '+p:''),'Nome, cidade e profissão'],[qn+' golpe','Nome e golpe'],[qn+' processo','Nome e processo'],[qn+(c?' '+c:'')+' casamento','Nome e casamento']];
@@ -990,7 +1022,7 @@ ${links([['CVV: apoio emocional, telefone 188 (não é terapia)','https://cvv.or
  if(arg==='consulta'){if(!consent)return volta()+`<span class="eyebrow">Antes do Match</span><h1>Consultar o nome <em>dele.</em></h1>`+gate();
   return volta()+`<span class="eyebrow">Antes do Match · Consultar</span><h1>Consultar o nome <em>dele.</em></h1><p class="lead">Veja se o nome dele aparece na Justiça e confira a empresa que ele diz ter.</p>
 <div class="card warn aviso-top m-aviso"><b>Nome igual pode ser outra pessoa.</b> <span>Não achar nada não quer dizer que ele é seguro: casos de violência doméstica correm em segredo de justiça.</span></div>
-<section class="card glow m-ferr"><h2>${ic('gavel')} Processos com o nome dele</h2><form id="f-pessoa"><label for="ps-n">Nome completo dele</label><input id="ps-n" name="n" required autocomplete="off" placeholder="Nome e sobrenome"><label for="ps-uf">Estado (se souber)</label><select id="ps-uf" name="uf"><option value="">Todos</option>${L.UFS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn big" style="margin-top:14px">${ic('search')} Consultar</button><p class="mut">A Kunhã pergunta à base pública da Justiça (CNJ). Nada fica salvo.</p><div id="r-pessoa" aria-live="polite"></div></form></section>
+<section class="card glow m-ferr"><h2>${ic('gavel')} Processos com o nome dele</h2><form id="f-pessoa"><label for="ps-n">Nome completo dele</label><input id="ps-n" name="n" required autocomplete="off" placeholder="Nome e sobrenome"><label for="ps-uf">Estado (se souber)</label><select id="ps-uf" name="uf"><option value="">Todos</option>${L.UFS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn big" style="margin-top:14px">${ic('search')} Consultar</button><p class="mut">A Kunhã pergunta à base pública da Justiça (CNJ). O nome vai só para essa consulta pública e não fica salvo.</p><div id="r-pessoa" aria-live="polite"></div></form></section>
 <section class="m-ferr"><h2>${ic('building')} A empresa dele</h2><p class="mut">Tem o número da empresa (CNPJ)? A Kunhã consulta na Receita e mostra se ele é sócio.</p>${FERR.empresa().replace('<div class="m-ferr"><h2>'+ic('building')+' Consultar a empresa</h2>','<div>')}<p class="mut">Sem o CNPJ? Depois de consultar o nome acima, aparecem os botões para procurar empresas dele.</p></section>
 <h2>${ic('alert')} Mandado de prisão</h2><p class="mut">O site oficial pede para provar que não é robô. Por isso, a busca é feita lá.</p>${links([['BNMP: mandados de prisão (CNJ)','https://portalbnmp.cnj.jus.br/#/pesquisa-peca']])}
 ${rodape}`}
@@ -1004,7 +1036,7 @@ ${prox?`<button class="btn big" data-go="match/${prox}">Próximo: ${esc(item(pro
  // início
  const sel=m.tem.filter(i=>item(i));
  return `<div class="m-hero">${ilu('match','m-hero-ilu')}<div><span class="eyebrow">Antes do Match</span><h1>Confira antes <em>de confiar.</em></h1></div></div>
-<p class="lead">Sem cadastro. Nada do que você marca sai do celular.</p>
+<p class="lead">Sem cadastro. O que você marca fica só no seu celular. Se você consultar o nome dele, o nome vai só para a consulta pública e não fica salvo.</p>
 <ol class="m-3"><li><b>1</b><span>Marque o que você tem sobre ele.</span></li><li><b>2</b><span>Confira nos sites indicados.</span></li><li><b>3</b><span>Veja no semáforo se é hora de parar.</span></li></ol>
 <a class="m-consulta" href="#/match/consulta"><span class="ai">${ic('gavel')}</span><span><b>Consultar o nome dele</b><small>Processos na Justiça, Escavador e a empresa dele</small></span>${ic('chev')}</a>
 <a class="m-urg" href="#/match/aconteceu">${ic('alert')}<span>Já enviei dinheiro ou estou sendo ameaçada</span>${ic('arrow')}</a>
