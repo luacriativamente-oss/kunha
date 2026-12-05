@@ -1178,3 +1178,12 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .rd-prot li{margin:4px 0}
 .rd-fonte{font-size:.84rem;margin:6px 0 0!important}
 .rd-confira a{text-decoration:none}
+
+/* Pasta de provas em PDF */
+.dos-fotos{margin:12px 0 14px}
+.dos-fotos label{display:flex;align-items:center;gap:8px}
+.dos-fotos label svg{width:20px;height:20px}
+.dos-fotos input[type=file]{margin-top:6px}
+.dos-lista{margin-top:10px}
+.dos-lista svg{width:20px;height:20px;flex:none}
+#dos-msg:empty{display:none}

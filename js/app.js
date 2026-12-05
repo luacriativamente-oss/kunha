@@ -269,6 +269,63 @@ OBSERVAÇÃO
 O código SHA-256 ajuda a mostrar que um arquivo não foi alterado depois do registro. Não prova autoria nem garante aceitação como prova. Para reforçar a prova, considere a ata notarial em cartório.`;
 return corpo+`\n\nCÓDIGO DE INTEGRIDADE DESTE DOSSIÊ (texto acima)\nSHA-256: ${await sha(new TextEncoder().encode(corpo))}`}
 
+/* ---------- Pasta de provas em PDF, em linha do tempo ----------
+   Feito no celular (jsPDF, guardado no próprio app). Nada é enviado.
+   As fotos não ficam guardadas na Kunhã: as que ela anexou nesta visita ficam só na memória,
+   e ela pode escolher de novo na hora de gerar. A Kunhã confere a marca (SHA-256) de cada foto. */
+const FOTOS_MEM=new Map(); // hash -> File (só enquanto o app está aberto)
+const DOS_EXTRA={}; // id do caso -> [{file,hash}] escolhidas na hora de gerar
+function carregarPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='js/vendor/jspdf.umd.min.js';s.onload=ok;s.onerror=()=>no(new Error('pdf'));document.head.append(s)})}
+const pdfTxt=s=>String(s??'').replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,'');
+async function fotoJPEG(file){try{const bmp=await createImageBitmap(file);const m=1400,k=Math.min(1,m/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bmp,0,0,cv.width,cv.height);return {url:cv.toDataURL('image/jpeg',.82),w:cv.width,h:cv.height}}catch(e){return null}}
+function dosFotos(c){const reg=new Set((c.arquivos||[]).map(a=>a.hash));const out=new Map();
+  for(const a of c.arquivos||[])if(FOTOS_MEM.has(a.hash))out.set(a.hash,{file:FOTOS_MEM.get(a.hash),hash:a.hash,registrada:true});
+  for(const x of DOS_EXTRA[c.id]||[])if(!out.has(x.hash))out.set(x.hash,{...x,registrada:reg.has(x.hash)});return out}
+function linhaDoTempo(c,fotos){const ev=[];const t0=c.quando?new Date(c.quando).getTime():null;
+  if(t0)ev.push({t:t0,tit:'O que aconteceu',txt:c.relato||'',info:[c.plataforma&&('Onde: '+c.plataforma),c.link&&('Link ou perfil: '+c.link),c.perfil&&('Quem fez: '+c.perfil)].filter(Boolean)});
+  for(const a of c.arquivos||[])ev.push({t:a.mod||c.criado,tit:'Prova guardada: '+a.nome,info:[`Marca da prova (SHA-256): ${a.hash}`,a.mod?'Data do arquivo no celular.':'Data do registro na Kunhã (o arquivo não tinha data).'],foto:fotos.get(a.hash)});
+  for(const x of fotos.values())if(!x.registrada)ev.push({t:x.file.lastModified||Date.now(),tit:'Foto juntada na hora de gerar a pasta: '+x.file.name,info:[`Marca (SHA-256): ${x.hash}`,'Esta foto não estava no registro original.'],foto:x});
+  ev.push({t:c.criado,tit:'Registro feito na Kunhã',info:[`Tipo: ${tiposTxt(c,'n')}`]});
+  if(!t0&&(c.relato||c.plataforma))ev.push({t:c.criado,tit:'O que aconteceu (data não informada)',txt:c.relato||'',info:[c.plataforma&&('Onde: '+c.plataforma),c.link&&('Link ou perfil: '+c.link)].filter(Boolean)});
+  if(c.enviado){ev.push({t:c.enviado,tit:'Pedido enviado à plataforma',info:[c.protocolo?'Protocolo: '+c.protocolo:'Sem número de protocolo']});
+    const fim=c.enviado+L.TIPOS[c.tipo].h*36e5;ev.push({t:fim,tit:fim<Date.now()?`Fim do prazo de referência (${L.TIPOS[c.tipo].h} horas)`:`Prazo de referência termina (${L.TIPOS[c.tipo].h} horas)`,info:[c.status?'Situação: '+c.status:'']})}
+  for(const r of c.registros||[])ev.push({t:r.data,tit:r.desc,info:[r.link&&('Link: '+r.link)].filter(Boolean)});
+  return ev.filter(e=>e.t).sort((a,b)=>a.t-b.t)}
+async function dossiePDF(c){await carregarPDF();const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=16,CW=W-2*M,ROXO=[76,29,149],LIL=[241,235,251],TINTA=[18,13,31],MUT=[95,88,112];let y=0;
+  const cor=(c)=>doc.setTextColor(...c),fonte=(s,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(s)};
+  const nova=()=>{doc.addPage();y=M+4};const precisa=h=>{if(y+h>H-18)nova()};
+  const par=(t,x,w,s=10.5,b=false,c=TINTA,lh=1.38)=>{fonte(s,b);cor(c);const ls=doc.splitTextToSize(pdfTxt(t),w);const alt=s*.3528*lh;for(const l of ls){precisa(alt);doc.text(l,x,y+alt*.78);y+=alt}return ls.length*alt};
+  const titulo=t=>{precisa(16);y+=4;fonte(14,true);cor(ROXO);doc.text(pdfTxt(t),M,y+5);y+=8;doc.setDrawColor(...LIL);doc.setLineWidth(.8);doc.line(M,y,W-M,y);y+=4};
+  const fotos=dosFotos(c);const ev=linhaDoTempo(c,fotos);const texto=await dossie(c);const marca=(texto.match(/SHA-256: ([0-9a-f]{64})\s*$/)||[])[1]||'';
+  // capa
+  doc.setFillColor(...ROXO);doc.rect(0,0,W,44,'F');fonte(24,true);cor([255,255,255]);doc.text('Pasta de provas',M,22);fonte(11);doc.text(pdfTxt(tiposTxt(c,'n')).slice(0,95),M,31);fonte(9);doc.text(pdfTxt(`Gerada em ${dt(Date.now())} pela Kunhã · Linha do tempo do caso`),M,38);y=54;
+  // resumo
+  const res=[['Onde aconteceu',c.plataforma||'Não informado'],['Link ou perfil',c.link||'Não informado'],['Quem fez',c.perfil||'Não identificado'],['Quando',c.quando?dt(c.quando):'Não informado'],['Situação',faltaPedido(c).length?'Rascunho (falta completar o pedido)':(c.status||(c.enviado?'Pedido enviado':'Pedido ainda não enviado'))],['Protocolo',c.protocolo||'-'],['Provas guardadas',String((c.arquivos||[]).length)],['Anotações',String((c.registros||[]).length)]];
+  const altR=res.length*7+8;doc.setFillColor(...LIL);doc.roundedRect(M,y,CW,altR,3,3,'F');let yy=y+8;
+  for(const [k,v] of res){fonte(9,true);cor(MUT);doc.text(pdfTxt(k).toUpperCase(),M+5,yy);fonte(10.5);cor(TINTA);doc.text(doc.splitTextToSize(pdfTxt(v),CW-58)[0],M+52,yy);yy+=7}y+=altR+4;
+  if(c.relato){titulo('Relato');par(c.relato,M,CW)}
+  // linha do tempo
+  titulo('Linha do tempo');par('Do mais antigo para o mais novo.',M,CW,9.5,false,MUT);y+=3;
+  const XD=M,XL=M+40,XT=M+47,TW=W-M-XT;
+  for(const [i,e] of ev.entries()){const j=e.foto?await fotoJPEG(e.foto.file):null;let fw=0,fh=0;if(j){fw=Math.min(TW,80);fh=fw*j.h/j.w;if(fh>95){fh=95;fw=fh*j.w/j.h}}precisa(j?fh+34:22);const y0=y,p0=doc.getCurrentPageInfo().pageNumber;
+    fonte(9.5,true);cor(ROXO);const d=new Date(e.t);doc.text(d.toLocaleDateString('pt-BR'),XD,y+4);fonte(9);cor(MUT);doc.text(d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),XD,y+8.5);
+    doc.setFillColor(...ROXO);doc.circle(XL,y+3,1.9,'F');
+    par(e.tit,XT,TW,11,true);if(e.txt){y+=1;par(e.txt,XT,TW,10)}for(const l of e.info||[])if(l){y+=.5;par(l,XT,TW,8.6,false,MUT)}
+    if(e.foto){if(j){const w=fw,h=fh;precisa(h+10);y+=2;doc.addImage(j.url,'JPEG',XT,y,w,h);doc.setDrawColor(220,214,232);doc.setLineWidth(.3);doc.rect(XT,y,w,h);y+=h+2;
+      par(e.foto.registrada?'A marca desta foto confere com a registrada: é o mesmo arquivo, sem alteração.':'Foto juntada agora; não estava no registro original.',XT,TW,8.6,true,e.foto.registrada?[8,122,76]:MUT)}}
+    y+=5;const yf=y;doc.setDrawColor(201,181,245);doc.setLineWidth(.6);if(i<ev.length-1)doc.line(XL,doc.getCurrentPageInfo().pageNumber===p0?y0+6:M,XL,yf+1);
+  }
+  // pedido
+  if(!faltaPedido(c).length){titulo('Pedido enviado à plataforma (texto)');par(notificacao(c),M,CW,9,false,TINTA,1.3)}
+  titulo('Sobre as marcas das provas');par('A marca (código SHA-256) de cada arquivo ajuda a mostrar que ele não foi alterado depois do registro. Não prova quem fez a publicação nem garante que será aceita como prova. Para reforçar, considere a ata notarial em cartório. Guarde os arquivos originais.',M,CW,9.5,false,MUT);
+  if(marca){y+=2;par('Código de integridade do texto deste dossiê (SHA-256): '+marca,M,CW,8,false,MUT)}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);fonte(8);cor(MUT);doc.text(pdfTxt(`Pasta de provas · Kunhã · página ${i} de ${n}`),M,H-8);if(i>1){doc.setDrawColor(...LIL);doc.setLineWidth(.4);doc.line(M,H-12,W-M,H-12)}}
+  return doc.output('blob')}
+const pdfNome=()=>`pasta-de-provas-${new Date().toISOString().slice(0,10)}.pdf`;
+function dosFotosHTML(c){const f=dosFotos(c);if(!f.size)return '';return `<ul class="list dos-lista">${[...f.values()].map(x=>`<li>${ic(x.registrada?'check':'image')}<span><b>${esc(x.file.name)}</b><br><span class="mut">${x.registrada?'Confere com a prova registrada':'Foto nova: vai como "juntada agora"'}</span></span></li>`).join('')}</ul>`}
+
 /* ---------- utilidades jurídicas e documentos ---------- */
 function cpfValido(v){const c=v.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;
   const d=n=>{let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);const r=s*10%11;return r===10?0:r};return d(9)===+c[9]&&d(10)===+c[10]}
@@ -422,7 +479,9 @@ ${c.enviado?`<section class="timer" id="rel" aria-label="Prazo de referência pa
 <h2 id="s2"><span class="num">2</span>Contar o tempo</h2>${falta.length?'<p class="mut">Complete o pedido acima para começar a contar o tempo.</p>':c.enviado?relogio(c):`<form id="f-envio" class="card glow"><p class="mut">Quando você enviou o pedido?</p><div class="row"><div><label for="env">Dia e hora do envio</label><input id="env" name="env" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="prot">Número do protocolo (se tiver)</label><input id="prot" name="prot"></div></div><button class="btn" style="margin-top:14px">${ic('clock')} Começar a contar o tempo</button></form>`}
 <h2 id="s3"><span class="num">3</span>O que já aconteceu</h2>${(c.registros||[]).length?`<ul class="list timeline">${c.registros.map(r=>`<li><span class="mut" style="min-width:112px;font-variant-numeric:tabular-nums">${dt(r.data)}</span><span>${esc(r.desc)}${r.link?`<br><span class="hash">${esc(r.link)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">Anote cada coisa nova: outra mensagem, outra publicação, resposta do site.</p>'}
 <form id="f-reg" class="card glow" style="margin-top:14px"><label for="rx" style="margin-top:0">O que aconteceu</label><input id="rx" name="desc" required><div class="row"><div><label for="rd">Quando</label><input id="rd" name="data" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="rl">Link (se tiver)</label><input id="rl" name="link"></div></div><button class="btn sec" style="margin-top:14px">${ic('plus')} Anotar</button></form>
-<h2 id="s4"><span class="num">4</span>Pasta com minhas provas</h2><p class="mut">Tudo o que está acima, num só documento. Leve à delegacia ou à Defensoria.</p><button class="btn" data-act="dossie">${ic('down')} Baixar a pasta</button><div class="row"><button class="btn sec" data-act="verdossie">${ic('file')} Ver como texto</button><button class="btn sec" data-act="imprimir">${ic('print')} Imprimir</button></div><pre id="dtexto" hidden></pre>
+<h2 id="s4"><span class="num">4</span>Pasta com minhas provas</h2><p class="mut">Tudo num PDF organizado em <b>linha do tempo</b>, do primeiro fato até hoje, com as fotos e os prints. Leve à delegacia, à Defensoria ou à advogada.</p>
+<div class="card glow dos-fotos"><label for="dos-f" style="margin-top:0">${ic('image')} Fotos e prints dentro do PDF</label><p class="mut">Por segurança, a Kunhã não guarda as fotos. ${(c.arquivos||[]).some(a=>FOTOS_MEM.has(a.hash))?'As que você anexou agora já vão no PDF. ':''}Escolha de novo as fotos no seu celular: a Kunhã confere se cada uma é a mesma que você registrou.</p><input type="file" id="dos-f" accept="image/*" multiple><div id="dos-lista">${dosFotosHTML(c)}</div></div>
+<button class="btn" data-act="dossie">${ic('down')} Baixar a pasta em PDF</button>${navigator.canShare?`<button class="btn sec" data-act="dos-share">${ic('share')} Enviar o PDF (WhatsApp, e-mail...)</button>`:''}<div class="row"><button class="btn sec" data-act="verdossie">${ic('file')} Ver como texto</button><button class="btn sec" data-act="imprimir">${ic('print')} Imprimir</button></div><p id="dos-msg" class="mut" role="status"></p><pre id="dtexto" hidden></pre>
 <div class="digest" style="margin-top:22px"><div><span class="k">Prazo de referência</span><span class="v">${t.h}h</span></div><div><span class="k">Provas</span><span class="v">${(c.arquivos||[]).length}</span><span class="s">com marca</span></div><div><span class="k">Anotações</span><span class="v">${(c.registros||[]).length}</span></div></div>
 <button class="btn ghost" data-act="apagar" style="margin-top:28px">${ic('trash')} Apagar este registro</button>`};
 function hora(t){const d=new Date(t),hoje=new Date();return d.toDateString()===hoje.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):dt(t)}
@@ -794,7 +853,8 @@ const A={
   partilhar:async()=>{const t=$('#texto').textContent;if(navigator.share){try{await navigator.share({title:'Notificação',text:t})}catch(e){}}else copiar(t)},
   pular:async()=>{const c=caso();c.enviado=Date.now()-L.TIPOS[c.tipo].h*36e5-60000;c.simulado=true;delete c.status;await salvar();render()},
   verdossie:async()=>{const p=$('#dtexto');p.textContent=await dossie(caso());p.hidden=false;p.scrollIntoView({behavior:'smooth'})},
-  dossie:async b=>{const data=await dossie(caso());try{const dl=window.claude?await window.claude.use?.('downloads'):null;if(dl)await dl.save({filename:'dossie-kunha.txt',data});else baixar('dossie-kunha.txt',data)}catch(e){b.textContent='Download não concluído. Use "Ver como texto".'}},
+  dossie:async b=>{const m=$('#dos-msg'),t0=b.innerHTML;b.disabled=true;b.textContent='Montando o PDF…';try{const blob=await dossiePDF(caso());const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));a.download=pdfNome();document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);if(m)m.textContent='Pronto: o PDF foi baixado. Procure em Downloads ou Arquivos.'}catch(e){console.warn(e);if(m)m.textContent='Não deu para montar o PDF agora. Tente de novo.'}b.disabled=false;b.innerHTML=t0},
+  'dos-share':async b=>{const m=$('#dos-msg');b.disabled=true;try{const f=new File([await dossiePDF(caso())],pdfNome(),{type:'application/pdf'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'Pasta de provas'});else if(m)m.textContent='Este celular não deixa enviar direto. Use "Baixar a pasta em PDF".'}catch(e){if(e?.name!=='AbortError'&&m)m.textContent='Não deu para enviar agora.'}b.disabled=false},
   imprimir:async()=>{const p=$('#dtexto');p.textContent=await dossie(caso());p.hidden=false;print()},
   apagar:b=>confirma(b,async()=>{S.casos=S.casos.filter(x=>x!==caso());await salvar();ir('casos')}),
   tudo:b=>confirma(b,()=>{S=structuredClone(BASE);KEY=null;bioTirar();try{localStorage.removeItem('lumina');localStorage.removeItem('lumina.enc')}catch(e){}caches?.keys().then(k=>k.forEach(n=>n.includes('dados')&&caches.delete(n)));toast('Tudo apagado deste celular.');ir('inicio')}),
@@ -850,7 +910,8 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='df-abrir'){const c=dfCfg();c.abrir=t.checked;dfGravar(c);toast(t.checked?'Vai abrir disfarçado.':'Vai abrir direto.')}
   if(t.dataset.ck2!==undefined){const i=+t.dataset.ck2;S.check=t.checked?[...new Set([...S.check,i])]:S.check.filter(x=>x!==i);await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y)}
   if(t.name==='tipo'&&L.TIPOS[t.value]){const ks=[...document.querySelectorAll('input[name=tipo]:checked')].map(x=>x.value);F.tipos=ks;F.tipo=ks.length?principal(ks):undefined;const bx=$('#prazo-box');if(bx)bx.outerHTML=prazoBox(L.TIPOS[F.tipo],ks.length>1);const er=$('#f-erro');if(er)er.hidden=true}
-  if(t.id==='arq'){for(const f of t.files)F.arquivos.push({nome:f.name,tamanho:f.size,hash:await sha(await f.arrayBuffer())});const l=$('#lista');if(l)l.innerHTML=listaArq(F.arquivos)}
+  if(t.id==='dos-f'){const c=caso();if(c){const l=(DOS_EXTRA[c.id]=DOS_EXTRA[c.id]||[]);for(const f of t.files){const h=await sha(await f.arrayBuffer());if(!l.some(x=>x.hash===h))l.push({file:f,hash:h})}const el=$('#dos-lista');if(el)el.innerHTML=dosFotosHTML(c)}}
+  if(t.id==='arq'){for(const f of t.files){const h=await sha(await f.arrayBuffer());FOTOS_MEM.set(h,f);F.arquivos.push({nome:f.name,tamanho:f.size,hash:h,mod:f.lastModified||undefined})}const l=$('#lista');if(l)l.innerHTML=listaArq(F.arquivos)}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter;
   const res=(id,h)=>{const el=$('#'+id);if(el)el.innerHTML=h};
