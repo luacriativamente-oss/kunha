@@ -913,7 +913,7 @@ html[data-contrast=high] .ilu{filter:grayscale(1) contrast(1.15)}
 .dest-cta svg{width:16px;height:16px;stroke-width:2.4}
 .acts-home .perigo button{background:var(--acc-fill);color:#fff}
 .acts-home .perigo button:hover{background:var(--acc-fill);filter:brightness(1.06)}
-.acts-home .perigo small{color:#FFE3DC}
+.acts-home .perigo small{color:#fff}
 .acts-home .perigo button>svg{color:#fff}
 html[data-theme=dark] .acts-home .destaque button{background:#5B2BB5}
 html[data-contrast=high] .acts-home .destaque button,html[data-contrast=high] .acts-home .perigo button{background:var(--pri);border:2px solid var(--ink)}
@@ -1060,3 +1060,29 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .obrig{font-weight:400;color:var(--mut);font-size:.86em}
 .obrig-box{margin:16px 0 4px}
 .obrig-box label:first-of-type{margin-top:12px}
+.cod-aviso{font-size:.86rem;margin:6px 0 0}
+/* Seus dados */
+.dados-link{display:flex;align-items:center;gap:14px;margin:18px 0;color:inherit;text-decoration:none;border:2px solid var(--co-soft)}
+.dados-link>span{flex:1;min-width:0}.dados-link small{display:block;color:var(--mut);margin-top:4px}.dados-link>svg{width:20px;height:20px;flex:none}
+.dados-b{margin:16px 0}.dados-b h2{margin-top:0;display:flex;align-items:center;gap:8px}.dados-b h2 svg{width:22px;height:22px;flex:none}
+.nav-foot a{color:inherit}
+/* Letra grande (até 2,2x): nada pode passar da largura da tela */
+.acts{grid-template-columns:minmax(0,1fr)}
+.acts-home{grid-template-columns:minmax(0,1fr)!important}
+.acts button>span{min-width:0;overflow-wrap:anywhere}
+.m-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.m-nav a{min-width:0;overflow-wrap:anywhere}
+.df-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.df-grid button{min-width:0;overflow-wrap:anywhere}
+.btn.inline{max-width:100%;white-space:normal}
+.nav a{min-width:0}.nav a span{max-width:100%;overflow-wrap:anywhere;text-align:center;line-height:1.15}
+.fs-grande .exit span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fs-grande .exit{padding:0 12px}
+.fs-grande .m-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fs-grande .df-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fs-grande .nav a{font-size:min(.7rem,15px)}
+.como-cel .como-l{flex-wrap:wrap}.como-cel .como-l p{flex:1 1 180px;min-width:0}
+@media (min-width:640px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.skip{top:auto;bottom:100%;transform:translateY(-20px)}.skip:focus-visible{top:12px;bottom:auto;transform:none}
+.fs-grande .acts-home .act-ilu{display:none}
+.fs-grande .m-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-grande .df-grid button{font-size:min(.95rem,20px)}

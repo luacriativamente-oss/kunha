@@ -132,10 +132,10 @@ function dfPicker(){const c=dfCfg(),cur=DF[c.n]?c.n:(dfNome()||'kunha'),pin=(()=
 <div class="df-grid" role="group" aria-label="Escolha o disfarce">${Object.entries(DF).map(([k,[t]])=>`<button data-df="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}"><img src="${dfImg(k)}" alt="" width="60" height="60"><span>${t}</span></button>`).join('')}</div>
 ${cur==='kunha'?'':`<div class="card glow df-op">
 <label class="opt"><input type="checkbox" id="df-abrir" ${c.abrir!==false?'checked':''}><span><b>Abrir disfarçado</b><br><span class="mut">Ao abrir, aparece ${DF[cur][0]}. ${cur==='calculadora'?'Para entrar, digite o código e toque em =.':'Para entrar, toque 3 vezes no título. Ou segure 1 segundo.'}</span></span></label>
-${cur==='calculadora'?(pin?`<p class="note">${ic('lock')}<span>O código é a sua senha. Digite a senha e toque em =.</span></p>`:`<form id="f-dfcod" class="df-cod"><label for="df-cod">Código para entrar (4 a 8 números)</label>${dfMostrarCod?`<p class="df-novo">Seu código é <b>${esc(c.cod)}</b>. Guarde na memória.</p>`:''}<div class="row"><input id="df-cod" name="cod" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="Novo código" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`):''}
+${cur==='calculadora'?(pin?`<p class="note">${ic('lock')}<span>O código da calculadora é o seu código da Kunhã. Digite o código e toque em =.</span></p>`:`<form id="f-dfcod" class="df-cod"><label for="df-cod">Código para entrar (4 a 8 números)</label><p class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p>${dfMostrarCod?`<p class="df-novo">Seu código é <b>${esc(c.cod)}</b>. Guarde na memória.</p>`:''}<div class="row"><input id="df-cod" name="cod" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="Novo código" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`):''}
 ${cur==='tempo'?`<form id="f-dfcid" class="df-cod"><label for="df-cid">Cidade que aparece na previsão</label><div class="row"><input id="df-cid" name="cidade" value="${esc(c.cidade||'')}" placeholder="Sua cidade" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`:''}
 </div>
-<p class="note">${ic('arrow')}<span><b>Para voltar do disfarce para a Kunhã:</b> toque na setinha ‹ no canto de cima${cur==='calculadora'?', ou digite o código e toque em =':', ou toque 3 vezes no título'}.${pin?' Vai pedir a sua senha.':' Dica: crie uma senha, assim ninguém mais entra.'}</span></p>
+<p class="note">${ic('arrow')}<span><b>Para voltar do disfarce para a Kunhã:</b> toque na setinha ‹ no canto de cima${cur==='calculadora'?', ou digite o código e toque em =':', ou toque 3 vezes no título'}.${pin?' Vai pedir o seu código da Kunhã.':' Dica: crie um código da Kunhã, assim ninguém mais entra.'}</span></p>
 ${NAT?`<p class="note">${ic('check')}<span>O ícone muda sozinho em alguns segundos.</span></p>`:dfTrocaIcone(cur)}`}`}
 function dfTrocaIcone(cur){const link=location.origin+location.pathname+'?d='+cur,inst=ehInstalado(),ios=navInfo().ios;
   return `<div class="card df-inst"><b>${inst?'O ícone na tela ainda não mudou?':'Agora coloque na tela com o ícone novo.'}</b>
@@ -155,7 +155,7 @@ L.ir=ir;
 function navHTML(){
   return `<a class="brand nav-brand" href="#/inicio" aria-label="Kunhã, início"><span class="word">Kunh<em>ã</em></span><span class="mark" aria-hidden="true"></span></a>`+NAV.map(([k,t,i])=>{
     const on=rota===k||(k==='casos'&&rota==='caso');
-    return `<a href="#/${k}" class="${on?'on':''} ${k==='sos'?'n-sos':''}" ${on?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`}).join('')+`<p class="nav-foot">Tudo o que você registra fica neste celular.</p>`;
+    return `<a href="#/${k}" class="${on?'on':''} ${k==='sos'?'n-sos':''}" ${on?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`}).join('')+`<p class="nav-foot">Tudo o que você registra fica neste celular. <a href="#/dados">Seus dados</a></p>`;
 }
 /* Botão "Ouvir esta tela": aparece no topo de todas as telas e usa a leitura em voz alta da central de acessibilidade */
 const ouvir=()=>`<div class="ouvir-row"><button class="ouvir" data-ouvir aria-label="Ouvir esta tela em voz alta">${ic('vol')}<span>Ouvir esta tela</span></button></div>`;
@@ -174,7 +174,7 @@ function render(){
   render.foco=true;
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança',dados:'Seus dados'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -266,9 +266,9 @@ const PROC_DEMO={hits:{hits:[{_source:{classe:{nome:'Ação Penal · Procediment
 
 /* ---------- telas ---------- */
 const V={};
-V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunh<em>ã</em></span><span class="mark"></span></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos com senha neste celular.</p>
-<form id="f-unlock"><label for="pin">Sua senha de números</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12"><p id="pin-erro" class="erro" role="alert" hidden>Senha errada. Tente de novo.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
-<a class="btn danger" href="#/sos" style="margin-bottom:10px">${ic('siren')} Estou em perigo</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci a senha (apagar tudo)</button></div>`;
+V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunh<em>ã</em></span><span class="mark"></span></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos neste celular com o seu código da Kunhã.</p>
+<form id="f-unlock"><label for="pin">Seu código da Kunhã</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12" aria-describedby="pin-aviso"><p id="pin-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><p id="pin-erro" class="erro" role="alert" hidden>Código errado. Tente de novo.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
+<a class="btn danger" href="#/sos" style="margin-bottom:10px">${ic('siren')} Estou em perigo</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci o código (apagar tudo)</button></div>`;
 
 /* Colocar a Kunhã na tela do celular: no Android (Chrome, Edge, Samsung) o botão abre o pedido do próprio celular.
    No iPhone a Apple não deixa um site fazer isso sozinho: mostramos o caminho com desenhos e uma seta. */
@@ -321,7 +321,7 @@ const prazoTxt=h=>h===1?'1 hora':h+' horas';
 const oQueDeve=t=>t.h===2?'tirar o conteúdo do ar':'apagar ou explicar por que vai manter';
 const prazoBox=t=>t?`<div class="prazo" id="prazo-box"><span>Prazo de referência para resposta da plataforma</span><b>${prazoTxt(t.h)}</b><small>Conta a partir do seu pedido. Nesse prazo, a plataforma deve ${oQueDeve(t)}.</small></div>`:'<div id="prazo-box"></div>';
 const temDitado=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-V.agir=()=>{if(!F.arquivos)F={arquivos:[]};const tr=`<div class="step"><div class="trail" aria-label="Passo ${passo} de 4">${[1,2,3,4].map(i=>`<i class="${i<=passo?'on':''}"></i>`).join('')}</div><span class="mut" aria-hidden="true">Passo ${passo} de 4</span></div>`;
+V.agir=()=>{if(!F.arquivos)F={arquivos:[]};const tr=`<div class="step"><div class="trail" role="img" aria-label="Passo ${passo} de 4">${[1,2,3,4].map(i=>`<i class="${i<=passo?'on':''}"></i>`).join('')}</div><span class="mut" aria-hidden="true">Passo ${passo} de 4</span></div>`;
 const erro='<p id="f-erro" class="erro" role="alert" tabindex="-1" hidden></p>';
 if(passo===1)return tr+`<h1>Primeiro, <em>sua segurança.</em></h1><p class="lead">Você está correndo perigo agora?</p>
 <button class="btn big danger" data-risco="1">Sim, ou tenho medo</button><button class="btn sec big" data-risco="0">Não, posso continuar</button>`;
@@ -537,12 +537,31 @@ ${Object.keys(S.golpes).length?`<button class="btn sec" data-act="golpes-reset">
 V.ajuda=()=>`<span class="eyebrow">Ajuda</span><h1>Ajuda <em>agora.</em></h1><p class="lead">Atendimento grátis, a qualquer hora. Você não precisa ter certeza de nada para ligar.</p><a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">${ic('siren')}</span><span><b>Estou em perigo</b><small>Pedir socorro agora</small></span>${ic('arrow')}</a>
 <ul class="help">${L.AJUDA.map(a=>`<li class="${a.cor==='acc'?'urgent':''}"><div><h3>${esc(a.nome)}</h3><p class="mut">${esc(a.info)}</p></div>${a.tel?`<a class="btn ${a.cor==='acc'?'danger':'sec'} inline" href="tel:${a.tel}">${ic('phone')} Ligar ${a.tel}</a>`:a.wa?`<a class="btn sec inline" href="https://wa.me/${a.wa}" target="_blank" rel="noopener noreferrer">${ic('chat')} Abrir WhatsApp</a>`:ext(a.url,'Abrir','btn sec inline')}</li>`).join('')}</ul>
 <h2>Onde mais procurar</h2><ul class="list"><li>${ic('building')}<span><b>Delegacia da Mulher</b> ou delegacia pela internet do seu estado: para registrar o que aconteceu e pedir medida protetiva.</span></li><li>${ic('gavel')}<span><b>Defensoria Pública</b>: ajuda de advogado, grátis.</span></li><li>${ic('users')}<span><b>Casa da Mulher Brasileira</b> e Centros de Referência, onde houver.</span></li><li>${ic('file')}<span><b>Ata notarial</b> no cartório deixa a prova mais forte.</span></li></ul>
+<a class="card dados-link" href="#/dados">${ic('lock')}<span><b>Seus dados</b><small>O que fica no celular, o que sai e como apagar</small></span>${ic('chev')}</a>
 <div class="card glow section"><h3>Cuide de você</h3><p class="mut">Peça a alguém de confiança para ler as mensagens com você. Você não precisa fazer isso sozinha.</p></div>`;
+
+/* Seus dados: tudo o que a Kunhã faz com os dados, num lugar só (checklist de segurança, itens 1 e 2) */
+V.dados=()=>`<a href="#/config" class="back">${ic('left')} Configurações</a><span class="eyebrow">Seus dados</span><h1>O que a Kunhã faz <em>com seus dados.</em></h1>
+<p class="lead">Sem cadastro e sem login. A Kunhã não tem um servidor que guarde seus dados, e nunca pede senha ou código de outro app.</p>
+<section class="card glow dados-b"><h2>${ic('lock')} Fica só no seu celular</h2><ul class="steps"><li>O que você conta em "Me atacaram", as marcas das provas e as anotações. <b>Os arquivos de prova nunca saem do celular.</b></li><li>O que você marca no Antes do Match, nas aulas e nos treinos.</li><li>Os contatos e a mensagem do Socorro. Eles ficam sem o código da Kunhã, para o Socorro funcionar na hora do perigo.</li></ul>
+<p class="mut">${S.guardar?'"Guardar neste celular" está ligado: seus dados ficam guardados.':'"Guardar neste celular" está desligado: seus registros somem quando você fecha o app. Ficam só os contatos do Socorro e as suas preferências (tema, acessibilidade e disfarce).'} Com o código da Kunhã ligado, os dados guardados ficam trancados (criptografados).</p></section>
+<section class="card dados-b"><h2>${ic('share')} Sai do celular só quando você toca</h2><ul class="steps">
+<li><b>Consultar o nome dele:</b> o nome vai para a consulta pública da Justiça (CNJ). Não fica salvo.</li>
+<li><b>Número de processo:</b> vai para a base pública do CNJ. A Kunhã só repassa a consulta e não guarda nada.</li>
+<li><b>CNPJ e DDD:</b> vão para a BrasilAPI, que consulta dados públicos (a Receita Federal, no caso do CNPJ).</li>
+<li><b>Socorro:</b> sua localização vai por SMS, só para as pessoas que você escolheu.</li>
+<li><b>Pedido para o site apagar:</b> a Kunhã não envia nada. Você copia o texto e manda.</li>
+<li><b>Botões "Abrir" e links:</b> levam você ao site escolhido, que tem as regras dele.</li></ul>
+<p class="mut">Como todo site, a Kunhã é hospedada na internet (Netlify), e as letras do app vêm do Google Fonts. Esses serviços recebem o endereço de internet (IP) de quem abre o app. Libras e o controle pela cabeça baixam programas de fora quando você liga. A imagem da câmera não sai do celular.</p></section>
+<section class="card dados-b"><h2>${ic('trash')} Como apagar</h2><ul class="steps"><li>Tudo: Configurações, "Apagar todos os dados agora".</li><li>Só o Socorro: na tela do Socorro, "Apagar dados do SOS".</li><li>Para sair rápido de uma tela: o botão "Sair rápido", no topo.</li></ul></section>
+<a class="btn sec" href="#/config">${ic('left')} Voltar para Configurações</a>`;
+V.dados.hidden=true;
 
 /* Configurações */
 V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configurações</span><h1>Configu<wbr>rações</h1>
+<a class="card dados-link" href="#/dados">${ic('lock')}<span><b>Seus dados</b><small>O que fica no celular, o que sai e como apagar</small></span>${ic('chev')}</a>
 <h2>Guardar neste celular</h2><div class="checks"><label class="opt"><input type="checkbox" id="guardar" ${S.guardar?'checked':''}><span><b>Guardar neste celular</b><br><span class="mut">Deixe desligado se outra pessoa mexe no seu celular. Desligado, tudo some ao fechar.</span></span></label></div>
-<h2>Senha</h2>${S.pin?`<p class="note">${ic('lock')}<span>Seus dados estão protegidos com senha.</span></p><button class="btn sec" data-act="tirarpin">Tirar a senha</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Proteger com senha: crie uma senha de 4 a 12 números</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password"><button class="btn" style="margin-top:12px">${ic('lock')} Ativar senha</button></form>`}
+<h2>Código da Kunhã</h2>${S.pin?`<p class="note">${ic('lock')}<span>Seus dados estão protegidos com o seu código da Kunhã.</span></p><button class="btn sec" data-act="tirarpin">Tirar o código</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Proteger com um código: crie um código de 4 a 12 números, só para a Kunhã</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password" aria-describedby="np1-aviso"><p id="np1-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><button class="btn" style="margin-top:12px">${ic('lock')} Ativar código</button></form>`}
 <h2>Apagar tudo</h2><button class="btn sec destr" data-act="tudo">${ic('trash')} Apagar todos os dados agora</button>
 <h2>Sair rápido</h2><p class="mut">Toque em Sair rápido, no topo, ou aperte Esc duas vezes. O que aparece no lugar:</p><div class="seg"><button data-saida="tempo" class="${S.saida==='tempo'?'on':''}" aria-pressed="${S.saida==='tempo'}">Previsão do tempo</button><button data-saida="disfarce" class="${S.saida==='disfarce'?'on':''}" aria-pressed="${S.saida==='disfarce'}">Lista de compras</button></div><p class="mut" style="margin-top:12px;font-size:.86rem">A lista de compras esconde o app. Toque 3 vezes no título da lista para voltar.</p>
 ${dfPicker()}
@@ -617,7 +636,7 @@ const A={
   tudo:b=>confirma(b,()=>{S=structuredClone(BASE);KEY=null;try{localStorage.removeItem('lumina');localStorage.removeItem('lumina.enc')}catch(e){}caches?.keys().then(k=>k.forEach(n=>n.includes('dados')&&caches.delete(n)));toast('Tudo apagado deste celular.');ir('inicio')}),
   semdados:()=>{locked=false;S=structuredClone(BASE);render()},
   esqueci:b=>confirma(b,()=>{localStorage.removeItem('lumina.enc');locked=false;S=structuredClone(BASE);render()}),
-  tirarpin:async()=>{S.pin=false;KEY=null;await salvar();toast('Senha tirada');render()},
+  tirarpin:async()=>{S.pin=false;KEY=null;await salvar();toast('Código tirado');render()},
   instalar:async()=>{if(deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){toast('Pronto! A Kunhã está na tela do seu celular.',3500);try{localStorage.setItem('lumina.instalado','1')}catch(e){}}}catch(e){ir('instalar');return}render();return}ir('instalar');scrollTo(0,0)},
   'inst-fechar':()=>{try{localStorage.setItem('lumina.dica-instalar',String(Date.now()))}catch(e){}render()},
   'inst-copiar':b=>copiar(location.origin+location.pathname,b),
@@ -718,7 +737,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   case 'f-plano':{const via=btn?.value||'wa';const loc=v.loc?await posicao():'';const txt=`Meu plano de encontro (Kunhã):\nCom: ${v.pc||'-'}\nOnde: ${v.pl||'-'}\nQuando: ${v.ph?dt(v.ph):'-'}${loc?'\nMinha localização agora: '+loc:''}\nSe eu não der notícia, me ligue. Se eu disser a palavra combinada, chame ajuda.`;if(v.ct&&!contatosConf().length)L.sos?.add({nome:'Pessoa de confiança',tel:v.ct});enviarMsg(txt,via,v.ct);break}
   case 'f-dfcod':if(!/^\d{4,8}$/.test(v.cod)){toast('Use de 4 a 8 números.');break}{const c=dfCfg();c.cod=v.cod;dfGravar(c);dfMostrarCod=false;toast('Código salvo.');render.foco=false;render()}break;
   case 'f-dfcid':{const c=dfCfg();c.cidade=(v.cidade||'').trim().slice(0,40);dfGravar(c);toast('Cidade salva.')}break;
-  case 'f-pin':if(!/^\d{4,12}$/.test(v.pin)){toast('Use de 4 a 12 números.');break}await definirPin(v.pin);toast('Senha ativada. Seus dados estão protegidos.');render();break;
+  case 'f-pin':if(!/^\d{4,12}$/.test(v.pin)){toast('Use de 4 a 12 números.');break}await definirPin(v.pin);toast('Código ativado. Seus dados estão protegidos.');render();break;
   }
 });
 
@@ -856,7 +875,7 @@ ${tem?`<p class="note">${ic('check')}<span>Pronto. No Socorro, o SOS já vai par
 <li>Escolha os contatos e ligue <b>Compartilhar localização</b>.</li>
 <li>Ative com <b>5 toques no botão lateral</b>. O celular envia SMS com a localização sozinho.</li>
 <li>Atalho rápido: toque e segure o ícone da Kunhã na tela inicial > <b>SOS</b>.</li></ol></details></details>
-<p class="note" style="margin-top:18px">${ic('lock')}<span>Os contatos e a mensagem ficam só neste celular, fora da senha, para o SOS funcionar mesmo com o app bloqueado. <button class="link" data-act="sos-limpar">Apagar dados do SOS</button></span></p>`};
+<p class="note" style="margin-top:18px">${ic('lock')}<span>Os contatos e a mensagem ficam só neste celular, sem o código da Kunhã, para o SOS funcionar mesmo com o app bloqueado. <button class="link" data-act="sos-limpar">Apagar dados do SOS</button></span></p>`};
 
 Object.assign(A,{
   sos:()=>disparar(),
@@ -944,9 +963,11 @@ const FERR={
    2º: pela função /pessoa, como reserva. Se as duas falharem, a tela mostra os links para consulta manual.
    O nome vai só para a consulta pública e não fica salvo em lugar nenhum. */
 const normNome=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+// O Comunica PJe filtra por tribunal (parâmetro siglaTribunal, conferido na API em 05/12/2026). Estado = Tribunal de Justiça do estado.
+const tjSigla=uf=>uf?(uf==='DF'?'TJDFT':'TJ'+uf):'';
 function comunicaItens(j,nome,uf){const alvo=normNome(nome),vistos=new Set(),itens=[];
   for(const it of Array.isArray(j&&j.items)?j.items:[]){const proc=String(it.numeroprocessocommascara||it.numero_processo||''),trib=String(it.siglaTribunal||'');
-    if(uf&&trib&&!trib.toUpperCase().endsWith(uf))continue;
+    if(uf&&trib&&trib.toUpperCase()!==tjSigla(uf))continue;
     const dest=(Array.isArray(it.destinatarios)?it.destinatarios:[]).map(d=>({nome:String(d.nome||''),polo:String(d.polo||'')})),dele=dest.find(d=>normNome(d.nome)===alvo),chave=proc||String(it.id);
     if(vistos.has(chave))continue;vistos.add(chave);
     itens.push({processo:proc,tribunal:trib,orgao:String(it.nomeOrgao||''),classe:String(it.nomeClasse||''),tipo:String(it.tipoComunicacao||it.tipoDocumento||''),data:String(it.data_disponibilizacao||it.datadisponibilizacao||''),link:String(it.link||''),exato:!!dele,polo:dele?dele.polo:''})}
@@ -954,9 +975,10 @@ function comunicaItens(j,nome,uf){const alvo=normNome(nome),vistos=new Set(),ite
   return {ok:true,total:Number(j&&j.count)||itens.length,itens:itens.slice(0,20)}}
 async function consultaNome(nome,uf){
   const tempo=ms=>{try{return AbortSignal.timeout(ms)}catch(e){return undefined}};
-  try{const u=`https://comunicaapi.pje.jus.br/api/v1/comunicacao?nomeParte=${encodeURIComponent(nome)}&pagina=1&itensPorPagina=50`;
+  try{const u=`https://comunicaapi.pje.jus.br/api/v1/comunicacao?nomeParte=${encodeURIComponent(nome)}${uf?'&siglaTribunal='+tjSigla(uf):''}&pagina=1&itensPorPagina=50`;
     const r=await fetch(u,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:tempo(15000)});
-    if(r.ok)return {nome,uf,comunica:comunicaItens(await r.json(),nome,uf)}}catch(x){}
+    if(r.ok)return {nome,uf,comunica:comunicaItens(await r.json(),nome,uf)};
+    if(r.status===429)return {nome,uf,comunica:{ok:false,status:429}}}catch(x){}
   try{if(/^https?:$/.test(location.protocol)){const r=await fetch(`${location.origin}/pessoa?nome=${encodeURIComponent(nome)}&uf=${encodeURIComponent(uf)}`,{cache:'no-store',signal:tempo(20000)});const j=await r.json();if(j&&j.comunica&&j.comunica.ok)return j}}catch(x){}
   return {nome,uf,comunica:{ok:false}}}
 const POLO={P:'Uma pessoa com esse nome aparece como parte ré. Pode ser homônimo. Ser réu em processo cível não significa ser acusado de crime.',A:'Uma pessoa com esse nome aparece como quem entrou com a ação.',T:'Uma pessoa com esse nome aparece como terceiro no processo.'};
@@ -967,7 +989,7 @@ function pessoaHTML(j,nome,uf){const q=encodeURIComponent('"'+nome+'"'),c=j&&j.c
     h+=ex.length?`<div class="card alert m-res"><b>O nome "${esc(nome)}" aparece em ${ex.length} publicação(ões) da Justiça${uf?' em '+esc(uf):''}.</b><p>Confira se é mesmo ele: veja a cidade, a data e o tipo de processo.</p></div><ul class="m-procs">${ex.map(li).join('')}</ul>`
       :`<div class="card m-res"><b>Nenhuma publicação da Justiça com o nome exato "${esc(nome)}"${uf?' em '+esc(uf):''}.</b><p class="mut">Isso não quer dizer que ele é seguro. Processos de violência doméstica e de família correm em segredo.</p></div>`;
     if(pa.length)h+=`<details class="mais"><summary>Nomes parecidos (${pa.length})</summary><ul class="m-procs">${pa.map(li).join('')}</ul></details>`}
-  else h+=`<div class="card warn m-res"><b>A consulta automática da Justiça não respondeu agora.</b><p class="mut">Isso acontece quando o site do CNJ está fora do ar ou limita as consultas. Faça a mesma busca à mão no site oficial do CNJ. O botão abaixo já abre com o nome pesquisado.</p>${links([['Fazer a busca no Comunica PJe (CNJ)',`https://comunica.pje.jus.br/consulta?nomeParte=${encodeURIComponent(nome)}`]])}</div>`;
+  else h+=`<div class="card warn m-res"><b>${c&&c.status===429?'Muitas consultas seguidas. Espere um minuto e tente de novo.':'A consulta automática da Justiça não respondeu agora.'}</b><p class="mut">Isso acontece quando o site do CNJ está fora do ar ou limita as consultas. Faça a mesma busca à mão no site oficial do CNJ. O botão abaixo já abre com o nome pesquisado.</p>${links([['Fazer a busca no Comunica PJe (CNJ)',`https://comunica.pje.jus.br/consulta?nomeParte=${encodeURIComponent(nome)}`]])}</div>`;
   h+=`<h3>Ver em outros sites</h3><p class="mut">Abrem com o nome dele já pesquisado.</p>${links([['Escavador: processos e empresas ligados ao nome',`https://www.escavador.com/busca?q=${q}`],['Jusbrasil: processos e diários oficiais',`https://www.jusbrasil.com.br/busca?q=${q}`],['Comunica PJe (CNJ): publicações da Justiça',`https://comunica.pje.jus.br/consulta?nomeParte=${encodeURIComponent(nome)}`]])}
 <h3>Empresas dele</h3><p class="mut">Procure o nome dele como sócio. Achou o CNPJ? Consulte logo abaixo, em "A empresa dele".</p>${links([['Empresas em que ele é sócio (Google)',`https://www.google.com/search?q=${q}+s%C3%B3cio+CNPJ`],['Escavador: empresas',`https://www.escavador.com/busca?q=${q}&qo=e`]])}`;
   return h}
@@ -1022,7 +1044,7 @@ ${links([['CVV: apoio emocional, telefone 188 (não é terapia)','https://cvv.or
  if(arg==='consulta'){if(!consent)return volta()+`<span class="eyebrow">Antes do Match</span><h1>Consultar o nome <em>dele.</em></h1>`+gate();
   return volta()+`<span class="eyebrow">Antes do Match · Consultar</span><h1>Consultar o nome <em>dele.</em></h1><p class="lead">Veja se o nome dele aparece na Justiça e confira a empresa que ele diz ter.</p>
 <div class="card warn aviso-top m-aviso"><b>Nome igual pode ser outra pessoa.</b> <span>Não achar nada não quer dizer que ele é seguro: casos de violência doméstica correm em segredo de justiça.</span></div>
-<section class="card glow m-ferr"><h2>${ic('gavel')} Processos com o nome dele</h2><form id="f-pessoa"><label for="ps-n">Nome completo dele</label><input id="ps-n" name="n" required autocomplete="off" placeholder="Nome e sobrenome"><label for="ps-uf">Estado (se souber)</label><select id="ps-uf" name="uf"><option value="">Todos</option>${L.UFS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn big" style="margin-top:14px">${ic('search')} Consultar</button><p class="mut">A Kunhã pergunta à base pública da Justiça (CNJ). O nome vai só para essa consulta pública e não fica salvo.</p><div id="r-pessoa" aria-live="polite"></div></form></section>
+<section class="card glow m-ferr"><h2>${ic('gavel')} Processos com o nome dele</h2><form id="f-pessoa"><label for="ps-n">Nome completo dele</label><input id="ps-n" name="n" required autocomplete="off" placeholder="Nome e sobrenome"><label for="ps-uf">Estado (se souber): busca no Tribunal de Justiça do estado</label><select id="ps-uf" name="uf"><option value="">Todos</option>${L.UFS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn big" style="margin-top:14px">${ic('search')} Consultar</button><p class="mut">A Kunhã pergunta à base pública da Justiça (CNJ). O nome vai só para essa consulta pública e não fica salvo.</p><div id="r-pessoa" aria-live="polite"></div></form></section>
 <section class="m-ferr"><h2>${ic('building')} A empresa dele</h2><p class="mut">Tem o número da empresa (CNPJ)? A Kunhã consulta na Receita e mostra se ele é sócio.</p>${FERR.empresa().replace('<div class="m-ferr"><h2>'+ic('building')+' Consultar a empresa</h2>','<div>')}<p class="mut">Sem o CNPJ? Depois de consultar o nome acima, aparecem os botões para procurar empresas dele.</p></section>
 <h2>${ic('alert')} Mandado de prisão</h2><p class="mut">O site oficial pede para provar que não é robô. Por isso, a busca é feita lá.</p>${links([['BNMP: mandados de prisão (CNJ)','https://portalbnmp.cnj.jus.br/#/pesquisa-peca']])}
 ${rodape}`}

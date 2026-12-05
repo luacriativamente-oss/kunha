@@ -18,6 +18,8 @@ const UA = { "User-Agent": "Mozilla/5.0 (compatible; KunhaApp/1.0)", Accept: "ap
 async function comunica(nome: string, uf: string) {
   const u = new URL("https://comunicaapi.pje.jus.br/api/v1/comunicacao")
   u.searchParams.set("nomeParte", nome)
+  const sig = uf ? (uf === "DF" ? "TJDFT" : "TJ" + uf) : ""
+  if (sig) u.searchParams.set("siglaTribunal", sig)
   u.searchParams.set("pagina", "1")
   u.searchParams.set("itensPorPagina", "50")
   const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000) })
@@ -29,7 +31,7 @@ async function comunica(nome: string, uf: string) {
   for (const it of Array.isArray(j?.items) ? j.items : []) {
     const proc = String(it.numeroprocessocommascara || it.numero_processo || "")
     const trib = String(it.siglaTribunal || "")
-    if (uf && trib && !trib.toUpperCase().endsWith(uf)) continue
+    if (sig && trib && trib.toUpperCase() !== sig) continue
     const dest = (Array.isArray(it.destinatarios) ? it.destinatarios : []).map((d: any) => ({ nome: String(d.nome || ""), polo: String(d.polo || "") }))
     const dele = dest.find((d: any) => norm(d.nome) === alvo)
     const chave = proc || String(it.id)
