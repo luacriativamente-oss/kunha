@@ -107,6 +107,13 @@ L.AJUDA = [
   {nome:'SaferNet Helpline', url:'https://new.safernet.org.br/helpline', info:'Orientação gratuita e sigilosa sobre segurança na internet.', cor:'mut'}
 ];
 
+// Apoio gratuito: advogada e psicóloga (tela Ajuda)
+L.APOIO = [
+  {nome:'Justiceiras', tipo:'Assessoria jurídica', ic:'gavel', url:'https://justiceiras.org.br/', bt:'Pedir ajuda jurídica', info:'Advogadas voluntárias orientam de graça, pela internet, mulheres em situação de violência.'},
+  {nome:'Acolhe Mais (SUS)', tipo:'Ajuda psicológica', ic:'handheart', url:'https://miniapps.saude.gov.br/acolhe-mais/', bt:'Falar com uma psicóloga', info:'Atendimento on-line e gratuito com psicóloga, para mulheres que vivem ou viveram violência.', obs:'Se o link não abrir: no aplicativo Meu SUS Digital, entre com a conta gov.br, toque em Miniapps e depois em Acolhe Mais.'},
+  {nome:'CVV', tipo:'Apoio emocional', ic:'phone', tel:'188', info:'Conversa sigilosa e gratuita, 24 horas, para quando estiver muito difícil. Não é terapia.'}
+];
+
 // Tribunais por segmento e código (numeração única CNJ: NNNNNNN-DD.AAAA.J.TR.OOOO)
 L.UFS = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SE','SP','TO'];
 L.TJ_POR_CODIGO = {'01':'tjac','02':'tjal','03':'tjap','04':'tjam','05':'tjba','06':'tjce','07':'tjdft','08':'tjes','09':'tjgo','10':'tjma','11':'tjmt','12':'tjms','13':'tjmg','14':'tjpa','15':'tjpb','16':'tjpr','17':'tjpe','18':'tjpi','19':'tjrj','20':'tjrn','21':'tjrs','22':'tjro','23':'tjrr','24':'tjsc','25':'tjse','26':'tjsp','27':'tjto'};

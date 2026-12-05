@@ -1243,3 +1243,15 @@ html[data-theme=dark] .brand .logo-claro{display:none}
 html[data-theme=dark] .brand .logo-escuro{display:block}
 .lock .brand .logo{height:72px}
 .nav-brand .logo{height:40px}
+
+/* Ajuda: advogada e psicóloga, de graça */
+.apoio{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:12px}
+.apoio-c{display:flex;gap:14px;align-items:flex-start;margin:0}
+.apoio-c>div{min-width:0;display:flex;flex-direction:column;height:100%}
+.apoio-ic{width:46px;height:46px;border-radius:14px;background:var(--co-soft);color:var(--co-text);display:grid;place-items:center;flex:none}
+.apoio-ic svg{width:24px;height:24px}
+.apoio-t{font-weight:700;color:var(--co-text);text-transform:uppercase;letter-spacing:.04em;font-size:.75rem}
+.apoio-c h3{margin:2px 0 6px}
+.apoio-c .mut{margin:0 0 10px}
+.apoio-obs{font-size:.86rem}
+.apoio-c .btn{margin-top:auto;align-self:flex-start}
