@@ -1187,3 +1187,51 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .dos-lista{margin-top:10px}
 .dos-lista svg{width:20px;height:20px;flex:none}
 #dos-msg:empty{display:none}
+
+/* Início: o desenho vem antes do texto, para entender olhando (12/2026) */
+.acts-home .act-ilu{order:-1;flex:none}
+.acts-home button{padding:12px 12px 12px 12px;gap:14px}
+.acts-home .destaque button{padding:18px 18px 18px 10px}
+.acts-home .destaque .act-ilu{margin-right:0;margin-left:-4px;width:120px;height:96px}
+@media (min-width:640px){.acts-home .destaque .act-ilu{width:170px;height:128px}}
+.acts-home .destaque button>span:first-child{min-width:0}
+
+/* Comunidade anônima */
+.com-regras li svg{width:22px;height:22px;flex:none;color:var(--co-text)}
+.com-eu{display:flex;align-items:center;gap:12px;margin:14px 0}
+.com-eu>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.com-eu .btn{width:auto;min-height:44px;padding:0 16px;margin:0}
+.com-av{width:42px;height:42px;border-radius:50%;background:var(--co-soft);color:var(--co-text);display:grid;place-items:center;flex:none}
+.com-av svg{width:22px;height:22px}
+.com-av.sm{width:32px;height:32px}.com-av.sm svg{width:17px;height:17px}
+.com-nova{margin:8px 0 16px}
+.com-temas{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 6px}
+.com-tema{display:inline-flex;margin:0}
+.com-tema input{position:absolute;opacity:0;pointer-events:none}
+.com-tema span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--surface);border:1.5px solid var(--line);font-weight:600;font-size:.92rem;cursor:pointer}
+.com-tema span svg{width:16px;height:16px}
+.com-tema input:checked+span{background:var(--co-soft);border-color:var(--co);color:var(--co-text)}
+.com-tema input:focus-visible+span{outline:2.5px solid var(--focus);outline-offset:2px}
+.com-aviso{display:flex;align-items:center;gap:6px;font-size:.86rem;margin:10px 0}
+.com-aviso svg{width:15px;height:15px}
+.com-filtro{margin:6px 0 14px;overflow-x:auto;flex-wrap:nowrap}
+.com-filtro button{white-space:nowrap}
+.com-lista{list-style:none;padding:0;margin:0 0 14px}
+.com-lista>li{margin:0 0 12px}
+.com-quem{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.com-quem>span:nth-child(2){flex:1;display:flex;flex-direction:column;min-width:0}
+.com-quem .chip svg{width:13px;height:13px}
+.com-txt{margin:12px 0 10px;white-space:normal;overflow-wrap:anywhere}
+.com-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.com-b{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:.92rem;cursor:pointer}
+.com-b svg{width:18px;height:18px}
+.com-b.on{background:var(--co-soft);border-color:var(--co);color:var(--co-text)}
+.com-b.on svg{fill:currentColor}
+.com-den{margin-left:auto;color:var(--mut);padding:0 12px}
+.com-den.confirmar{color:var(--acc);border-color:var(--acc)}
+.com-resps{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.com-r{padding:10px 0 4px 14px;border-left:3px solid var(--co-soft);margin:8px 0}
+.com-r .com-den{min-height:36px}
+.f-com-resp textarea{margin-top:6px}
+.f-com-resp .btn{margin-top:10px}
+.com-vazio{text-align:center}

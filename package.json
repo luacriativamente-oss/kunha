@@ -1,0 +1,11 @@
+{
+  "name": "kunha",
+  "private": true,
+  "description": "Kunhã: app (PWA estático) e funções da Netlify",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^6.1.2"
+  }
+}

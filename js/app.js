@@ -216,7 +216,7 @@ function render(){
   if(rota==='config'&&!locked)L.bioMostrar?.();
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança',confere:'Isso é golpe?',radar:'Fique por Dentro',dados:'Seus dados'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança',confere:'Isso é golpe?',comunidade:'Comunidade',radar:'Fique por Dentro',dados:'Seus dados'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -402,6 +402,7 @@ const ops=[
  ['confere','confere','Isso é golpe? Confira aqui','E-mail, número ou empresa: descubra antes de responder'],
  ['match','coracao','Não caia no golpe do “amor”','Confira antes de confiar'],
  ['radar','radar','Fique por Dentro','Golpes que estão acontecendo agora e como se proteger'],
+ ['comunidade','comunidade','Conversar com outras mulheres','Comunidade anônima: ninguém sabe quem você é'],
  ['protecao','escudo','Quero me proteger','12 passos fáceis e treino contra golpes'],
  ['vigilancia','olho','Acho que estão me vigiando','Checar meu celular passo a passo'],
  ['agir','balao','Me atacaram na internet','Guardar provas e pedir para apagar']];
@@ -780,6 +781,48 @@ V.radar=()=>`<span class="eyebrow">Fique por Dentro</span><h1>Radar de <em>golpe
 <ul class="acts rd-confira">${CONFIRA.map(([n,u,d])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(n)}</b><small>${esc(d)}</small></span>${ic('ext')}</a></li>`).join('')}</ul>
 <a class="card dados-link" href="#/confere">${ic('search')}<span><b>Isso é golpe?</b><small>Confira um e-mail, número ou empresa</small></span>${ic('chev')}</a>`;
 
+/* ---------- Comunidade anônima ----------
+   Conversa entre mulheres sobre golpes e situações constrangedoras. Sem cadastro: o apelido é sorteado aqui.
+   O apelido e as conversas que ela apoiou ficam no estado da Kunhã (trancado pelo código, se houver). */
+const COM_TEMAS={amor:['Golpe do “amor”','heart'],mensagem:['Golpe por mensagem','msgwarn'],constrangida:['Me senti constrangida','eyeoff'],desabafo:['Desabafo','chat'],dicas:['Dicas','sparkles']};
+const COM_NOMES=['Girassol','Lua','Orquídea','Jasmim','Estrela','Brisa','Violeta','Aurora','Margarida','Pérola','Hortênsia','Gaivota','Ipê','Acácia','Sereia','Coral','Begônia','Dália','Camélia','Tulipa'];
+const comApelido=()=>COM_NOMES[crypto.getRandomValues(new Uint32Array(1))[0]%COM_NOMES.length]+' '+(1+crypto.getRandomValues(new Uint32Array(1))[0]%99);
+const comEu=()=>{S.comunidade=S.comunidade||{};if(!S.comunidade.apelido)S.comunidade.apelido=comApelido();S.comunidade.abracei=S.comunidade.abracei||[];return S.comunidade};
+let COM={lista:null,erro:'',filtro:'',aberta:''};
+const quando=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('pt-BR')};
+const PERIGO=/(me matar|suic[ií]d|tirar minha vida|n[aã]o quero mais viver|vou morrer|ele vai me matar|me bateu|estou em perigo)/i;
+async function comApi(b){const r=await fetch('comunidade',b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'omit',referrerPolicy:'no-referrer'}:{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Não deu certo agora. Tente de novo.');return j}
+async function comCarregar(){try{COM.lista=(await comApi()).conversas||[];COM.erro=''}catch(e){COM.erro='Não deu para abrir as conversas agora. Confira sua internet.';COM.lista=COM.lista||[]}if(rota==='comunidade'){const y=scrollY;render.foco=false;render();scrollTo(0,y)}}
+function comConversa(c){const eu=comEu(),[tn,ti]=COM_TEMAS[c.tema]||COM_TEMAS.desabafo,ab=COM.aberta===c.id,apoiei=eu.abracei.includes(c.id);
+  return `<li><article class="card com-c" id="c-${esc(c.id)}"><div class="com-quem"><span class="com-av" aria-hidden="true">${ic('handheart')}</span><span><b>${esc(c.apelido)}</b><small class="mut">${quando(c.em)}</small></span><span class="chip">${ic(ti)} ${esc(tn)}</span></div>
+<p class="com-txt">${esc(c.texto).replace(/\n/g,'<br>')}</p>
+<div class="com-acoes"><button class="com-b ${apoiei?'on':''}" data-act="com-abraco" data-id="${esc(c.id)}" aria-pressed="${apoiei}">${ic('heart')} Te entendo${c.abracos?` · ${c.abracos}`:''}</button><button class="com-b" data-act="com-abrir" data-id="${esc(c.id)}" aria-expanded="${ab}">${ic('chat')} Responder${c.respostas.length?` · ${c.respostas.length}`:''}</button><button class="com-b com-den" data-act="com-den" data-id="${esc(c.id)}" aria-label="Denunciar esta conversa">${ic('flag')}</button></div>
+${ab?`<div class="com-resps">${c.respostas.map(r=>`<div class="com-r"><div class="com-quem"><span class="com-av sm" aria-hidden="true">${ic('handheart')}</span><span><b>${esc(r.apelido)}</b><small class="mut">${quando(r.em)}</small></span><button class="com-b com-den" data-act="com-den" data-id="${esc(c.id)}" data-r="${esc(r.id)}" aria-label="Denunciar esta resposta">${ic('flag')}</button></div><p class="com-txt">${esc(r.texto).replace(/\n/g,'<br>')}</p></div>`).join('')}
+<form class="f-com-resp" data-id="${esc(c.id)}"><label for="cr-${esc(c.id)}" class="sr">Sua resposta</label><textarea id="cr-${esc(c.id)}" name="texto" rows="2" maxlength="600" required placeholder="Escreva com carinho…"></textarea><p class="erro" role="alert" hidden></p><button class="btn sec">${ic('chat')} Responder como ${esc(eu.apelido)}</button></form></div>`:''}</article></li>`}
+V.comunidade=()=>{const eu=comEu();
+  if(!S.comunidade.ok)return `<span class="eyebrow">Comunidade</span><h1>Conversar com <em>outras mulheres</em></h1><p class="lead">Um lugar para contar o que aconteceu, desabafar e ajudar quem passou pela mesma coisa. Ninguém sabe quem você é.</p>
+<ul class="list com-regras"><li>${ic('eyeoff')}<span><b>Tudo é anônimo.</b> Não tem cadastro. Você aparece com um apelido sorteado, como <b>${esc(eu.apelido)}</b>.</span></li>
+<li>${ic('lock')}<span><b>Não se exponha.</b> Não escreva seu nome, telefone, endereço, @ ou link. A Kunhã bloqueia telefone, e-mail, link e @ para proteger você.</span></li>
+<li>${ic('userx')}<span><b>Não exponha ninguém.</b> Não escreva o nome de quem te fez mal. Isso protege você.</span></li>
+<li>${ic('handheart')}<span><b>Acolha.</b> Aqui ninguém julga. Quem cai em golpe não tem culpa.</span></li>
+<li>${ic('flag')}<span><b>Denuncie o que for ruim.</b> Com 3 denúncias, a mensagem some.</span></li></ul>
+<p class="note">${ic('alert')}<span>Isto é uma conversa entre pessoas, não é atendimento. Em perigo, use o <a href="#/sos">Socorro</a> ou ligue 190. Para conversar com quem é preparado: Ligue 180.</span></p>
+<button class="btn" data-act="com-entrar">${ic('users')} Entrar na comunidade</button>`;
+  if(COM.lista===null&&!COM.carregando){COM.carregando=true;comCarregar().finally(()=>COM.carregando=false)}
+  const lista=(COM.lista||[]).filter(c=>!COM.filtro||c.tema===COM.filtro);
+  return `<span class="eyebrow">Comunidade anônima</span><h1>Conversar com <em>outras mulheres</em></h1>
+<div class="card com-eu"><span class="com-av" aria-hidden="true">${ic('handheart')}</span><span>Você aparece como <b>${esc(eu.apelido)}</b><small class="mut">Ninguém sabe quem você é.</small></span><button class="btn ghost" data-act="com-trocar">Trocar</button></div>
+<form id="f-com" class="card glow com-nova"><label for="com-t" style="margin-top:0">Sobre o que você quer falar?</label><div class="com-temas">${Object.entries(COM_TEMAS).map(([k,[t,i]],n)=>`<label class="com-tema"><input type="radio" name="tema" value="${k}" ${n===0?'checked':''}><span>${ic(i)} ${t}</span></label>`).join('')}</div>
+<label for="com-t">Conte o que quiser</label><textarea id="com-t" name="texto" rows="4" maxlength="800" required placeholder="Ex.: conheci alguém pela internet e ele começou a pedir dinheiro…"></textarea><p id="com-erro" class="erro" role="alert" hidden></p>
+<p class="mut com-aviso">${ic('lock')} Sem nome, telefone, endereço, @ ou link.</p><button class="btn">${ic('chat')} Publicar como ${esc(eu.apelido)}</button></form>
+<div id="com-perigo"></div>
+<div class="seg com-filtro"><button data-act="com-f" data-f="" class="${!COM.filtro?'on':''}" aria-pressed="${!COM.filtro}">Todas</button>${Object.entries(COM_TEMAS).map(([k,[t]])=>`<button data-act="com-f" data-f="${k}" class="${COM.filtro===k?'on':''}" aria-pressed="${COM.filtro===k}">${t}</button>`).join('')}</div>
+${COM.erro?`<div class="card warn">${esc(COM.erro)} <button class="btn sec" data-act="com-recarregar" style="margin-top:10px">Tentar de novo</button></div>`:''}
+${COM.lista===null?'<p class="mut">Abrindo as conversas…</p>':lista.length?`<ul class="com-lista">${lista.map(comConversa).join('')}</ul>`:'<div class="card com-vazio"><p class="mut">Ainda não tem conversa aqui. Que tal começar?</p></div>'}
+<button class="btn ghost" data-act="com-recarregar">${ic('down')} Ver conversas novas</button>`};
+function comPerigo(txt){const el=$('#com-perigo');if(el)el.innerHTML=PERIGO.test(txt)?`<div class="card alert"><b>Você não está sozinha.</b><p class="mut">Se você está em perigo, peça ajuda agora.</p><div class="sos"><a href="#/sos">${ic('siren')} Pedir socorro</a><a href="tel:190">${ic('phone')} Ligar 190</a><a class="alt" href="tel:180">${ic('phone')} Ligar 180</a><a class="alt" href="tel:188">${ic('phone')} CVV 188</a></div></div>`:''}
+
 /* Configurações */
 V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configurações</span><h1>Configu<wbr>rações</h1>
 <a class="card dados-link" href="#/dados">${ic('lock')}<span><b>Seus dados</b><small>O que fica no celular, o que sai e como apagar</small></span>${ic('chev')}</a>
@@ -863,6 +906,14 @@ const A={
   'bio-entrar':async b=>{b.disabled=true;try{await bioEntrar();render.foco=true;render()}catch(e){b.disabled=false;const er=$('#bio-erro');if(er)er.hidden=false}},
   'bio-ativar':b=>{const f=$('#bio-form');if(f){f.hidden=false;$('#bio-pin')?.focus()}},
   'bio-tirar':()=>{bioTirar();toast('A digital não abre mais a Kunhã. O código continua valendo.');render()},
+  'com-entrar':async()=>{comEu().ok=true;await salvar();render();scrollTo(0,0)},
+  'com-trocar':async()=>{comEu().apelido=comApelido();await salvar();render.foco=false;const y=scrollY;render();scrollTo(0,y);toast('Agora você aparece como '+S.comunidade.apelido)},
+  'com-f':b=>{COM.filtro=b.dataset.f||'';const y=scrollY;render.foco=false;render();scrollTo(0,y)},
+  'com-recarregar':b=>{b.disabled=true;comCarregar()},
+  'com-abrir':b=>{COM.aberta=COM.aberta===b.dataset.id?'':b.dataset.id;const y=scrollY;render.foco=false;render();scrollTo(0,y);if(COM.aberta)$('#cr-'+COM.aberta)?.focus({preventScroll:true})},
+  'com-abraco':async b=>{const eu=comEu(),id=b.dataset.id;if(eu.abracei.includes(id))return;eu.abracei.push(id);await salvar();try{const j=await comApi({acao:'abraco',id});const i=COM.lista.findIndex(c=>c.id===id);if(i>=0&&j.conversa)COM.lista[i]=j.conversa}catch(e){}const y=scrollY;render.foco=false;render();scrollTo(0,y)},
+  'com-den':async b=>{if(!b.dataset.ok){b.dataset.ok=1;b.classList.add('confirmar');b.innerHTML=ic('flag')+' Denunciar? Toque de novo';return}
+    try{const j=await comApi({acao:'denunciar',id:b.dataset.id,resposta:b.dataset.r||''});const i=COM.lista.findIndex(c=>c.id===b.dataset.id);if(i>=0){if(j.conversa)COM.lista[i]=j.conversa;else COM.lista.splice(i,1)}toast('Obrigada. A denúncia foi registrada.')}catch(e){toast(e.message)}const y=scrollY;render.foco=false;render();scrollTo(0,y)},
   tirarpin:async()=>{bioTirar();S.pin=false;KEY=null;await salvar();toast('Código tirado');render()},
   instalar:async()=>{if(deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){toast('Pronto! A Kunhã está na tela do seu celular.',3500);try{localStorage.setItem('lumina.instalado','1')}catch(e){}}}catch(e){ir('instalar');return}render();return}ir('instalar');scrollTo(0,0)},
   'inst-fechar':()=>{try{localStorage.setItem('lumina.dica-instalar',String(Date.now()))}catch(e){}render()},
@@ -914,6 +965,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='arq'){for(const f of t.files){const h=await sha(await f.arrayBuffer());FOTOS_MEM.set(h,f);F.arquivos.push({nome:f.name,tamanho:f.size,hash:h,mod:f.lastModified||undefined})}const l=$('#lista');if(l)l.innerHTML=listaArq(F.arquivos)}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter;
+  if(f.classList.contains('f-com-resp')){const er=f.querySelector('.erro'),id=f.dataset.id;if(btn)btn.disabled=true;try{const j=await comApi({acao:'responder',id,texto:v.texto,apelido:comEu().apelido});const i=COM.lista.findIndex(c=>c.id===id);if(i>=0&&j.conversa)COM.lista[i]=j.conversa;comPerigo(v.texto);const y=scrollY;render.foco=false;render();scrollTo(0,y)}catch(x){er.textContent=x.message;er.hidden=false;if(btn)btn.disabled=false}return}
   const res=(id,h)=>{const el=$('#'+id);if(el)el.innerHTML=h};
   switch(f.id){
   case 'bio-form':{const er=$('#bio-pin-erro');try{const o=JSON.parse(localStorage.getItem('lumina.enc'));await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},await derive(v.pin,unb64(o.s)),unb64(o.c))}catch(x){if(er)er.hidden=false;break}
@@ -952,6 +1004,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
        ['Notícias',`https://www.google.com/search?tbm=nws&q=${qq}`,'Reportagens que citam o nome.']]
      .map(([t,u,d],i)=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="n">${String(i+1).padStart(2,'0')}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span>${ic('ext')}</a></li>`).join('')}</ul>
     <p class="mut" style="margin-top:10px">Nome igual não é a mesma pessoa. Confira data de nascimento, cidade e nome da mãe antes de qualquer conclusão.</p>`);break}
+  case 'f-com':{const er=$('#com-erro');er.hidden=true;if(btn)btn.disabled=true;try{const j=await comApi({acao:'publicar',tema:v.tema,texto:v.texto,apelido:comEu().apelido});(COM.lista=COM.lista||[]).unshift(j.conversa);COM.filtro='';render.foco=false;render();comPerigo(v.texto);toast('Publicado. Obrigada por dividir.')}catch(x){er.textContent=x.message;er.hidden=false;if(btn)btn.disabled=false}break}
   case 'f-confere':{const tipo=f.dataset.tipo,val=(v.v||'').trim();if(!val)break;res('r-confere','<p class="mut" style="margin-top:12px">Conferindo…</p>');if(btn)btn.disabled=true;
     let s,extra=null;try{if(tipo==='empresa'){extra=await L.conferir.empresa(val);s=extra.s}else s=await L.conferir[tipo](val)}catch(x){s=[{n:'i',t:'Não deu para conferir agora.',d:'Tente de novo em instantes.'}]}
     if(btn)btn.disabled=false;res('r-confere',confereRes(tipo,val,s,extra));const rr=$('#r-confere .cf-res');if(rr){rr.scrollIntoView({behavior:'smooth',block:'start'});rr.focus({preventScroll:true})}break}
