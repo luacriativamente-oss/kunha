@@ -792,8 +792,8 @@ let COM={lista:null,erro:'',filtro:'',aberta:''};
 const quando=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'agora':m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('pt-BR')};
 const PERIGO=/(me matar|suic[ií]d|tirar minha vida|n[aã]o quero mais viver|vou morrer|ele vai me matar|me bateu|estou em perigo)/i;
 async function comApi(b){const r=await fetch('comunidade',b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),credentials:'omit',referrerPolicy:'no-referrer'}:{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Não deu certo agora. Tente de novo.');return j}
-async function comCarregar(){try{COM.lista=(await comApi()).conversas||[];COM.erro=''}catch(e){COM.erro='Não deu para abrir as conversas agora. Confira sua internet.';COM.lista=COM.lista||[]}if(rota==='comunidade'){const y=scrollY;render.foco=false;render();scrollTo(0,y)}}
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.erro||'Não deu certo agora. Tente de novo.');e.srv=!!j.erro;throw e}return j}
+async function comCarregar(){try{COM.lista=(await comApi()).conversas||[];COM.erro=''}catch(e){COM.erro=e.srv?e.message:'Não deu para abrir as conversas agora. Confira sua internet.';COM.lista=COM.lista||[]}if(rota==='comunidade'){const y=scrollY;render.foco=false;render();scrollTo(0,y)}}
 function comConversa(c){const eu=comEu(),[tn,ti]=COM_TEMAS[c.tema]||COM_TEMAS.desabafo,ab=COM.aberta===c.id,apoiei=eu.abracei.includes(c.id);
   return `<li><article class="card com-c" id="c-${esc(c.id)}"><div class="com-quem"><span class="com-av" aria-hidden="true">${ic('handheart')}</span><span><b>${esc(c.apelido)}</b><small class="mut">${quando(c.em)}</small></span><span class="chip">${ic(ti)} ${esc(tn)}</span></div>
 <p class="com-txt">${esc(c.texto).replace(/\n/g,'<br>')}</p>
