@@ -1,8 +1,12 @@
 // Kunhã service worker: funciona sem internet depois do primeiro acesso.
-const V='kunha-v2';
-const CORE=['./','index.html','css/app.css','js/config.js','js/data.js','js/app.js','js/a11y.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
+const V='kunha-v3';
+const FONTES='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap';
+const CORE=['./','index.html','landing.html','img/tela-inicio.webp','img/tela-agir.webp','img/tela-caso.webp','css/app.css','js/config.js','js/data.js','js/app.js','js/a11y.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE))
+  // fontes da identidade Clareira: tenta guardar já na instalação, sem impedir a instalação se estiver sem internet
+  .then(()=>caches.open(V+'-fontes').then(c=>c.add(FONTES)).catch(()=>{}))
+  .then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V&&n!==V+'-fontes').map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET')return;

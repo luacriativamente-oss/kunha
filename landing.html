@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kunhã · Proteção digital para mulheres</title>
+<meta name="description" content="Guarde a prova, notifique a plataforma e acompanhe o prazo legal de remoção. Gratuito, sem cadastro, tudo fica no seu celular.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff;--bg2:#F3F5F9;--ink:#0B1020;--mut:#566074;--line:#E3E7EE;--co:#1640FF;--cos:#EAEEFF;--sig:#D0301A;--ok:#087A4C;
+  --d:'Inter Tight','Instrument Sans',system-ui,sans-serif;--f:'Instrument Sans',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--co);outline-offset:3px;border-radius:8px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:600}
+.skip:focus-visible{top:12px}
+.wrap{max-width:1328px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+/* cabeçalho */
+.hd{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:border-color .2s}
+.hd.on{border-bottom-color:var(--line)}
+.hd .wrap{display:flex;align-items:center;gap:28px;min-height:76px}
+.brand{font:800 28px/1 var(--d);letter-spacing:-.045em;text-decoration:none;color:var(--ink)}
+.brand em{font-style:normal;color:var(--co)}
+.lk{display:flex;gap:30px;margin:0 auto;font:600 15px var(--d);color:var(--mut)}
+.lk a{text-decoration:none}.lk a:hover{color:var(--ink)}
+.acts{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 15px;border:0;border-radius:99px;font:700 15px var(--d);letter-spacing:-.01em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s var(--ease),filter .15s}
+.pill:active{transform:scale(.97)}.pill:hover{filter:brightness(1.12)}
+.pill svg{width:17px;height:17px}
+.pill.ink{background:var(--ink);color:#fff}
+.pill.co{background:var(--co);color:#fff;padding:0 20px}
+@media (max-width:900px){.lk{display:none}.hd .acts .co{display:none}.hd .wrap{justify-content:space-between}}
+/* hero */
+.hero{position:relative;padding:40px 0 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start}
+h1{font:800 clamp(56px,6.9vw,100px)/.92 var(--d);letter-spacing:-.052em;word-spacing:.04em;margin:18px 0 0}
+h1 .w{display:inline-block;opacity:0;transform:translateY(.35em);animation:up .7s var(--ease) forwards;animation-delay:calc(var(--i)*70ms + 80ms)}
+h1 .b{color:var(--co)}
+@keyframes up{to{opacity:1;transform:none}}
+.eb{display:inline-flex;align-items:center;gap:8px;font:700 14px var(--d);color:var(--co)}
+.eb::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.lead{font-size:clamp(17px,1.4vw,19px);color:var(--mut);max-width:30em;margin:24px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 28px;border-radius:99px;background:var(--co);color:#fff;font:700 17px var(--d);letter-spacing:-.01em;text-decoration:none;box-shadow:0 16px 30px -16px rgba(22,64,255,.75);transition:transform .15s var(--ease),filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--bg2);color:var(--ink);box-shadow:none}
+.btn svg{width:19px;height:19px}
+.nums{display:flex;gap:clamp(24px,3vw,44px);margin-top:36px}
+.nums b{display:block;font:800 clamp(34px,3.4vw,46px)/1 var(--d);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.nums span{font-size:14px;color:var(--mut)}
+/* leque de telas */
+.fan{position:relative;height:760px;--p:0}
+.fan::before{content:"";position:absolute;left:50%;top:70px;width:min(620px,92%);aspect-ratio:1;border-radius:50%;background:var(--cos);transform:translateX(-50%) scale(calc(.85 + var(--p)*.15))}
+.ph{position:absolute;left:50%;top:0;width:330px;aspect-ratio:390/844;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 0 0 9px var(--ink),0 50px 90px -30px rgba(11,16,32,.45);transform-origin:50% 90%}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph.c{z-index:2;transform:translateX(-50%) translateY(calc(40px - var(--p)*40px)) scale(.98)}
+.ph.l{transform:translateX(calc(-50% - var(--p)*230px)) translateY(calc(70px + var(--p)*30px)) rotate(calc(var(--p)*-9deg)) scale(.86)}
+.ph.r{transform:translateX(calc(-50% + var(--p)*230px)) translateY(calc(70px + var(--p)*30px)) rotate(calc(var(--p)*8deg)) scale(.86)}
+.chipf{position:absolute;z-index:3;display:flex;gap:10px;align-items:center;padding:12px 16px;border-radius:20px;background:#fff;box-shadow:0 24px 40px -20px rgba(11,16,32,.4),0 0 0 1px var(--line);font:600 14px/1.3 var(--d);opacity:calc(var(--p)*4 - 1.4);transform:translateY(calc((1 - var(--p))*16px))}
+.chipf small{display:block;font:500 12.5px var(--f);color:var(--mut)}
+.chipf i{width:10px;height:10px;border-radius:50%;background:var(--co);flex:none}
+.chipf.a{left:-4%;top:560px}.chipf.b{right:-2%;top:96px}.chipf.b i{background:var(--ok)}
+@media (max-width:1100px){.hero .wrap{grid-template-columns:1fr}.fan{height:640px;margin-top:10px}.ph{width:270px}.ph.l{transform:translateX(calc(-50% - var(--p)*150px)) translateY(calc(70px + var(--p)*30px)) rotate(calc(var(--p)*-9deg)) scale(.84)}.ph.r{transform:translateX(calc(-50% + var(--p)*150px)) translateY(calc(70px + var(--p)*30px)) rotate(calc(var(--p)*8deg)) scale(.84)}.chipf.a{left:0;top:440px}.chipf.b{right:0;top:110px}}
+@media (max-width:560px){h1{font-size:15vw}.fan{height:520px}.ph{width:220px;border-radius:34px;box-shadow:0 0 0 7px var(--ink),0 40px 70px -30px rgba(11,16,32,.45)}.ph.l{transform:translateX(calc(-50% - var(--p)*104px)) translateY(calc(60px + var(--p)*24px)) rotate(calc(var(--p)*-9deg)) scale(.8)}.ph.r{transform:translateX(calc(-50% + var(--p)*104px)) translateY(calc(60px + var(--p)*24px)) rotate(calc(var(--p)*8deg)) scale(.8)}.chipf{font-size:13px;padding:10px 12px}.chipf.a{top:380px}.chipf.b{top:60px}.nums{margin-top:32px}.btn{width:100%}}
+/* seções */
+section.s{padding:clamp(72px,10vw,140px) 0 0}
+.k2{font:800 clamp(38px,5vw,68px)/1 var(--d);letter-spacing:-.05em;margin:12px 0 0;max-width:14em}
+.k2 em{font-style:normal;color:var(--co)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px}
+.st{background:var(--bg2);border-radius:30px;padding:28px;min-height:280px;display:flex;flex-direction:column}
+.st .n{font:800 15px var(--d);color:var(--co)}
+.st h3{font:800 28px/1.05 var(--d);letter-spacing:-.04em;margin:auto 0 10px}
+.st p{margin:0;color:var(--mut)}
+.st.dk{background:var(--ink);color:#fff}.st.dk p{color:#AEB5C4}.st.dk .n{color:#8FA6FF}
+@media (max-width:900px){.steps{grid-template-columns:1fr}.st{min-height:0}.st h3{margin-top:40px}}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.rv.in{opacity:1;transform:none}
+/* prazo */
+.clockc{margin-top:44px;background:var(--ink);color:#fff;border-radius:36px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:end}
+.clockc .t{font:600 15px var(--d);color:#AEB5C4;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.clockc .t b{background:var(--co);color:#fff;padding:6px 12px;border-radius:99px}
+.clockc .big{font:800 clamp(72px,11vw,150px)/.9 var(--d);letter-spacing:-.06em;margin:22px 0 10px;font-variant-numeric:tabular-nums}
+.clockc .big small{font-size:.38em;color:#8FA6FF;letter-spacing:-.03em;margin-left:6px}
+.segs{display:grid;grid-template-columns:repeat(24,1fr);gap:4px;margin-top:22px}
+.segs i{height:34px;border-radius:5px;background:#232A3D;transition:background .25s}
+.segs i.on{background:var(--co)}
+.segs i.now{background:#fff}
+.sc{display:flex;justify-content:space-between;font:600 13px var(--d);color:#7F889C;margin-top:10px}
+.tl{display:grid;gap:10px}
+.tl div{display:flex;align-items:baseline;gap:16px;padding:18px 20px;border-radius:22px;background:#151B2E}
+.tl b{font:800 44px/1 var(--d);letter-spacing:-.05em;min-width:2.4em;font-variant-numeric:tabular-nums}
+.tl span{color:#C9CED9;font-size:15px;line-height:1.35}
+.tl .law{font-size:12.5px;color:#7F889C;display:block;margin-top:3px}
+@media (max-width:900px){.clockc{grid-template-columns:1fr}}
+@media (max-width:560px){.tl b{font-size:34px;min-width:2.1em}.tl div{padding:16px}}
+/* privacidade e apoio */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px}
+.facts div{border-radius:26px;background:var(--bg2);padding:26px}
+.facts b{display:block;font:800 22px/1.1 var(--d);letter-spacing:-.035em;margin-bottom:8px}
+.facts p{margin:0;color:var(--mut)}
+@media (max-width:900px){.facts{grid-template-columns:1fr}}
+.help{margin:clamp(72px,10vw,140px) 0 0;background:var(--co);color:#fff;border-radius:40px;padding:clamp(28px,5vw,64px);position:relative;overflow:hidden}
+.help::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:2px solid rgba(255,255,255,.18);box-shadow:0 0 0 60px rgba(255,255,255,.05),0 0 0 120px rgba(255,255,255,.035);pointer-events:none}
+.help .k2 em{color:#fff;opacity:.75}
+.calls{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px;position:relative;z-index:1}
+.calls a{display:flex;align-items:center;gap:12px;min-height:72px;padding:0 24px;border-radius:24px;background:#fff;color:var(--ink);text-decoration:none}
+.calls a b{font:800 30px var(--d);letter-spacing:-.05em}
+.calls a span{font-size:14px;color:var(--mut);line-height:1.2}
+.calls a i{width:10px;height:10px;border-radius:50%;background:var(--co)}
+.calls a:first-child i{background:var(--sig)}.calls a:last-child i{background:var(--ok)}
+.help .btn{background:#fff;color:var(--co);box-shadow:none;margin-top:28px;position:relative;z-index:1}
+footer{padding:48px 0 60px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}h1 .w,.rv{opacity:1;transform:none}}
+#disfarce{position:fixed;inset:0;background:#fff;z-index:200}
+</style>
+</head>
+<body>
+<a class="skip" href="#topo">Pular para o conteúdo</a>
+<header class="hd" id="hd"><div class="wrap">
+  <a class="brand" href="index.html#/inicio" aria-label="Kunhã, abrir o app">Kunh<em>ã</em></a>
+  <nav class="lk" aria-label="Seções"><a href="#como">Como funciona</a><a href="#prazos">Prazos da lei</a><a href="#privacidade">Privacidade</a><a href="#apoio">Rede de apoio</a></nav>
+  <div class="acts">
+    <button class="pill ink" id="sair" aria-label="Saída rápida: esconde esta página imediatamente. Atalho: tecla Esc duas vezes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>Saída rápida</button>
+    <a class="pill co" href="index.html#/inicio">Abrir a Kunhã</a>
+  </div>
+</div></header>
+
+<main id="topo">
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="eb">Proteção digital para mulheres · gratuito · sem cadastro</span>
+    <h1 aria-label="Aja agora. A lei está do seu lado."><span aria-hidden="true"><span class="w" style="--i:0">Aja</span> <span class="w" style="--i:1">agora.</span><br><span class="w b" style="--i:2">A</span> <span class="w b" style="--i:3">lei</span> <span class="w b" style="--i:4">está</span><br><span class="w b" style="--i:5">do</span> <span class="w b" style="--i:6">seu</span> <span class="w b" style="--i:7">lado.</span></span></h1>
+    <p class="lead">Prova com código de integridade, notificação pronta para a plataforma e o prazo legal contando na tela. Tudo fica no seu celular.</p>
+    <div class="cta"><a class="btn" href="index.html#/agir">Estou sendo atacada agora <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a><a class="btn sec" href="tel:180">Ligar 180</a></div>
+    <div class="nums" aria-label="Prazos legais de remoção: 2 horas para imagem íntima, 6 horas para ameaça e perseguição, 24 horas para os demais casos">
+      <div aria-hidden="true"><b data-count="2">2h</b><span>imagem íntima</span></div>
+      <div aria-hidden="true"><b data-count="6">6h</b><span>ameaça e stalking</span></div>
+      <div aria-hidden="true"><b data-count="24">24h</b><span>demais casos</span></div>
+    </div>
+  </div>
+  <div class="fan" id="fan" aria-hidden="true">
+    <div class="ph l"><img src="img/tela-agir.webp" alt="" width="390" height="844" loading="eager" decoding="async"></div>
+    <div class="ph r"><img src="img/tela-inicio.webp" alt="" width="390" height="844" loading="eager" decoding="async"></div>
+    <div class="ph c"><img src="img/tela-caso.webp" alt="" width="390" height="844" loading="eager" decoding="async"></div>
+    <div class="chipf a"><i></i><span>Prova guardada<small>SHA-256 calculado no aparelho</small></span></div>
+    <div class="chipf b"><i></i><span>Notificação pronta<small>Decreto nº 12.976/2026</small></span></div>
+  </div>
+</div></section>
+
+<section class="s" id="como"><div class="wrap">
+  <span class="eb">Como funciona</span>
+  <h2 class="k2">Três passos. <em>Um de cada vez.</em></h2>
+  <div class="steps">
+    <article class="st rv" style="--i:0"><span class="n">01</span><h3>Guarde a prova</h3><p>Prints, áudios e vídeos recebem um código de integridade (SHA-256), calculado no seu aparelho. O arquivo não sai dele.</p></article>
+    <article class="st rv" style="--i:1"><span class="n">02</span><h3>Notifique a plataforma</h3><p>A Kunhã escreve a notificação com base no Decreto nº 12.976/2026. Você copia e envia pelo canal oficial.</p></article>
+    <article class="st dk rv" style="--i:2"><span class="n">03</span><h3>Acompanhe o prazo</h3><p>O relógio mostra quanto tempo a plataforma ainda tem. Se vencer, você recebe os próximos passos e o dossiê.</p></article>
+  </div>
+</div></section>
+
+<section class="s" id="prazos"><div class="wrap">
+  <span class="eb">Prazos da lei</span>
+  <h2 class="k2">A lei dá horas, <em>não semanas.</em></h2>
+  <div class="clockc" id="relogio">
+    <div>
+      <div class="t"><span>A plataforma tem até 16:20</span><b>Prazo 2h</b></div>
+      <div class="big" aria-hidden="true"><span id="hh">1:12</span><small id="ss">:48</small></div>
+      <p class="sr">Exemplo: faltam 1 hora e 12 minutos para a plataforma remover o conteúdo.</p>
+      <div class="segs" id="segs" aria-hidden="true"></div>
+      <div class="sc" aria-hidden="true"><span>Enviada 14:20</span><span>art. 7º, § 1º · Dec. 12.976/2026</span></div>
+    </div>
+    <div class="tl">
+      <div class="rv" style="--i:0"><b data-count="2">2h</b><span>Foto, vídeo ou montagem íntima sem consentimento, inclusive feita com IA<span class="law">art. 7º, § 1º</span></span></div>
+      <div class="rv" style="--i:1"><b data-count="6">6h</b><span>Ameaça, chantagem, perseguição, violência psicológica ou política<span class="law">art. 12 · conteúdo manifestamente ilegal</span></span></div>
+      <div class="rv" style="--i:2"><b data-count="24">24h</b><span>Doxing, perfil falso, invasão de conta e outros ataques<span class="law">art. 12 · demais casos</span></span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="s" id="privacidade"><div class="wrap">
+  <span class="eb">Privacidade</span>
+  <h2 class="k2">Feita para quem <em>pode estar sendo vigiada.</em></h2>
+  <div class="facts">
+    <div class="rv" style="--i:0"><b>Nada sai do seu celular</b><p>Sem conta, sem servidor com seus dados. Você escolhe se guarda algo, e pode cifrar tudo com PIN.</p></div>
+    <div class="rv" style="--i:1"><b>Saída rápida</b><p>Um toque, ou Esc duas vezes, e a tela vira previsão do tempo ou uma lista de compras.</p></div>
+    <div class="rv" style="--i:2"><b>Acessível de verdade</b><p>Leitura em voz alta, Libras (VLibras), braille, alto contraste, modo calmo e controle pela cabeça.</p></div>
+  </div>
+</div></section>
+
+<div class="wrap" id="apoio">
+  <section class="help">
+    <h2 class="k2" style="margin:0">Em perigo agora? <em>Ligue.</em></h2>
+    <div class="calls"><a href="tel:190"><i aria-hidden="true"></i><b>190</b><span>Polícia<br>emergência</span></a><a href="tel:180"><i aria-hidden="true"></i><b>180</b><span>Central de Atendimento<br>à Mulher, 24 horas</span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><b>180</b><span>pelo WhatsApp,<br>por escrito</span></a></div>
+    <a class="btn" href="index.html#/inicio">Abrir a Kunhã</a>
+  </section>
+</div>
+</main>
+<footer><div class="wrap"><span>Kunhã · projeto independente, sem vínculo com órgãos públicos. Não substitui orientação jurídica.</span><span>Base legal: Decreto nº 12.976/2026, Lei Maria da Penha, Código Penal.</span></div></footer>
+<div id="disfarce" hidden></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* saída rápida: troca a página pela previsão do tempo, sem deixar esta no histórico */
+function sair(){document.body.innerHTML='';document.title='Previsão do tempo';location.replace('https://www.google.com/search?q=previs%C3%A3o+do+tempo')}
+$('#sair').addEventListener('click',sair);
+let esc1=0;addEventListener('keydown',e=>{if(e.key==='Escape'){const n=Date.now();if(n-esc1<800)sair();esc1=n}});
+/* cabeçalho com linha ao rolar */
+const hd=$('#hd');
+/* leque de telas: abre conforme a rolagem */
+const fan=$('#fan');
+/* barra de prazo: 24 segmentos que se preenchem ao entrar na tela */
+const segs=$('#segs');segs.innerHTML='<i></i>'.repeat(24);const si=[...segs.children];const rel=$('#relogio');let maxq=0;
+function frame(){
+  hd.classList.toggle('on',scrollY>8);
+  const vh=innerHeight;
+  const r=fan.getBoundingClientRect();
+  const p=calmo?1:Math.min(1,Math.max(0,.55+(vh*.5-r.top)/(vh*.9)*.45+(scrollY>0?0:0)));
+  fan.style.setProperty('--p',p.toFixed(3));
+  const c=rel.getBoundingClientRect();
+  const q=calmo?1:(maxq=Math.max(maxq,Math.min(1,Math.max(0,(vh-c.top)/(vh*.9)))));
+  const on=Math.round(q*.4*24);si.forEach((x,i)=>x.className=i<on?'on':i===on?'now':'');
+}
+let pend=false;addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;frame()})}},{passive:true});addEventListener('resize',frame);
+/* abertura inicial do leque, suave, sem depender da rolagem */
+if(!calmo){fan.style.setProperty('--p','0');let t0=null;const intro=t=>{t0??=t;const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);const alvo=Math.min(1,Math.max(0,.55+(innerHeight*.5-fan.getBoundingClientRect().top)/(innerHeight*.9)*.45));fan.style.setProperty('--p',(alvo*e).toFixed(3));if(k<1)requestAnimationFrame(intro);else frame()};requestAnimationFrame(intro)}else frame();
+/* contagem 0 → valor dos números de prazo */
+function conta(el){const fim=+el.dataset.count;if(calmo){el.textContent=fim+'h';return}let t0=null;const d=700;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/d);el.textContent=Math.round(fim*(1-Math.pow(1-k,3)))+'h';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);if(el.dataset.count)conta(el);else el.classList.add('in')}),{threshold:.25});
+$$('[data-count],.rv').forEach(el=>{if(calmo)el.classList.add('in');io.observe(el)});
+/* relógio de exemplo, segundo a segundo */
+let s=72*60+48;setInterval(()=>{s=s>0?s-1:72*60+48;$('#hh').textContent=Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0');$('#ss').textContent=':'+String(s%60).padStart(2,'0')},1000);
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>

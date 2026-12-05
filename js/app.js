@@ -94,7 +94,7 @@ function lerRota(){const h=location.hash.replace(/^#\/?/,'').split('/');rota=h[0
 function ir(r){if(location.hash==='#/'+r)render();else location.hash='#/'+r}
 L.ir=ir;
 function navHTML(){
-  return `<a class="brand nav-brand" href="#/inicio" aria-label="Kunhã, início"><span class="word">Kunhã</span><span class="mark" aria-hidden="true"></span></a>`+NAV.map(([k,t,i])=>{
+  return `<a class="brand nav-brand" href="#/inicio" aria-label="Kunhã, início"><span class="word">Kunh<em>ã</em></span><span class="mark" aria-hidden="true"></span></a>`+NAV.map(([k,t,i])=>{
     const on=rota===k||(k==='casos'&&rota==='caso')||(k==='agir'&&rota==='agir');
     return `<a href="#/${k}" class="${on?'on':''} ${MOBILE.includes(k)?'':'desk'}" ${on?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`}).join('')+`<p class="nav-foot">Tudo o que você registra fica neste aparelho.</p>`;
 }
@@ -187,52 +187,54 @@ async function datajud(p){
   if(r.status===404||r.status===405)throw new Error('SEM_PROXY');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
 }
 const L_CFG=()=>window.LUMINA_CONFIG||{};
-function procHTML(j,p){
+function procHTML(j,p,demo){
   const hits=j?.hits?.hits||[];
   if(!hits.length)return `<div class="card warn"><b>Nenhum processo público com esse número no ${p.alias.toUpperCase()}.</b><p class="mut">Processos em segredo de justiça (comuns em violência doméstica) não aparecem na API pública. Isso não significa que o processo não existe.</p></div>`;
   return hits.map(h=>{const s=h._source||{};const mov=(s.movimentos||[]).slice().sort((a,b)=>(b.dataHora||'').localeCompare(a.dataHora||'')).slice(0,6);
-   return `<div class="card glow"><span class="chip live">Dados oficiais · DataJud/CNJ</span><h3 style="margin-top:10px">${esc(s.classe?.nome||'Classe não informada')}</h3>
-   <dl class="kv"><dt>Processo</dt><dd>${esc(p.fmt)}</dd><dt>Tribunal</dt><dd>${esc(s.tribunal||p.alias.toUpperCase())} · ${esc(s.grau||'')}</dd><dt>Órgão</dt><dd>${esc(s.orgaoJulgador?.nome||'-')}</dd><dt>Ajuizado em</dt><dd>${s.dataAjuizamento?esc(new Date(s.dataAjuizamento).toLocaleDateString('pt-BR')):'-'}</dd><dt>Assuntos</dt><dd>${esc((s.assuntos||[]).flat().map(a=>a?.nome).filter(Boolean).join(', ')||'-')}</dd><dt>Sigilo</dt><dd>${s.nivelSigilo?'nível '+esc(s.nivelSigilo):'público'}</dd><dt>Atualizado</dt><dd>${esc(s.dataHoraUltimaAtualizacao?new Date(s.dataHoraUltimaAtualizacao).toLocaleString('pt-BR'):'-')}</dd></dl>
-   ${mov.length?`<h3 style="margin-top:14px">Últimas movimentações</h3><ul class="list">${mov.map(m=>`<li><span class="mut" style="min-width:86px">${m.dataHora?esc(new Date(m.dataHora).toLocaleDateString('pt-BR')):''}</span><span>${esc(m.nome)}</span></li>`).join('')}</ul>`:''}
-   <p class="mut" style="margin-top:10px">A API pública do CNJ não informa o nome das partes. Para ver quem são as partes, abra o processo no site do tribunal.</p></div>`}).join('')+`<p class="nav-foot">Tudo o que você registra fica neste aparelho.</p>`;
+   return `<article class="rec"><div class="rh"><span>DataJud · Conselho Nacional de Justiça</span>${demo?'<span class="stamp">EXEMPLO</span>':'<span class="chip live">Dados oficiais</span>'}</div><div class="rb">
+   <h3>${esc(s.classe?.nome||'Classe não informada')}</h3>${demo?'<p class="mut" style="margin:6px 0 0">Dados fictícios, só para mostrar como o resultado aparece.</p>':''}
+   <dl class="kv"><div class="wide"><dt>Processo</dt><dd style="font-variant-numeric:tabular-nums">${esc(p.fmt)}</dd></div><div><dt>Tribunal</dt><dd>${esc(s.tribunal||p.alias.toUpperCase())} · ${esc(s.grau||'')}</dd></div><div><dt>Ajuizado em</dt><dd>${s.dataAjuizamento?esc(new Date(s.dataAjuizamento).toLocaleDateString('pt-BR')):'-'}</dd></div><div><dt>Órgão julgador</dt><dd>${esc(s.orgaoJulgador?.nome||'-')}</dd></div><div><dt>Assuntos</dt><dd>${esc((s.assuntos||[]).flat().map(a=>a?.nome).filter(Boolean).join(', ')||'-')}</dd></div><div><dt>Sigilo</dt><dd>${s.nivelSigilo?'nível '+esc(s.nivelSigilo):'público'}</dd></div><div><dt>Atualizado</dt><dd>${esc(s.dataHoraUltimaAtualizacao?new Date(s.dataHoraUltimaAtualizacao).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'-')}</dd></div></dl>
+   ${mov.length?`<div class="mv"><span class="label" style="margin:8px 0 0">Últimas movimentações</span><ul class="list">${mov.map(m=>`<li><span class="mut">${m.dataHora?esc(new Date(m.dataHora).toLocaleDateString('pt-BR')):''}</span><span>${esc(m.nome)}</span></li>`).join('')}</ul></div>`:''}
+   <p class="mut" style="margin:10px 0 0;font-size:.85rem">A API pública do CNJ não informa o nome das partes. Para ver quem são as partes, abra o processo no site do tribunal.</p></div></article>`}).join('')+`<p class="note">${ic('alert')}<span>Nome igual pode ser outra pessoa, e não encontrar nada não significa que é seguro.</span></p>`;
 }
+const PROC_DEMO={hits:{hits:[{_source:{classe:{nome:'Ação Penal · Procedimento Sumário'},tribunal:'TJMA',grau:'1º grau',orgaoJulgador:{nome:'2ª Vara Criminal de São Luís (fictícia)'},dataAjuizamento:'2024-03-14T12:00:00',assuntos:[{nome:'Ameaça (art. 147 do Código Penal)'}],nivelSigilo:0,dataHoraUltimaAtualizacao:'2025-10-02T15:40:00',movimentos:[{dataHora:'2025-10-02T15:40:00',nome:'Audiência de instrução designada'},{dataHora:'2024-06-11T10:00:00',nome:'Denúncia recebida'},{dataHora:'2024-03-14T12:00:00',nome:'Distribuído'}]}}]}};
 
 /* ---------- telas ---------- */
 const V={};
-V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunhã</span><span class="mark"></span></div><h1 style="font-size:2.2rem">Bem-vinda de volta</h1><p class="mut">Seus dados estão protegidos por PIN e criptografia neste aparelho.</p>
+V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunh<em>ã</em></span><span class="mark"></span></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos por PIN e criptografia neste aparelho.</p>
 <form id="f-unlock"><label for="pin" class="sr">PIN</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12"><p id="pin-erro" class="mut" style="color:var(--acc)" hidden>PIN incorreto.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
 <button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci o PIN (apagar tudo)</button></div>`;
 
 V.inicio=()=>{const ativos=S.casos.filter(c=>c.status!=='conteúdo removido').length,n=S.check.length;
 const dias=S.vig.ultimo?Math.floor((Date.now()-S.vig.ultimo)/864e5):null;
 const mod=[
- ['vigilancia','Estou sendo vigiada?','Diagnóstico de espionagem no celular, nas contas e por rastreadores.'],
- ['verificar','Antes de confiar nele','Processos, mandados, empresa e fotos em fontes públicas oficiais.'],
- ['encontro','Encontro seguro','Plano compartilhado e check-in com alerta para quem você confia.'],
- ['protecao','Blindagem digital','Check-up de segurança das suas contas, em missões curtas.'],
- ['treino','Treino antigolpe','Reconheça manipulação, sextorsão e golpes em conversas simuladas.'],
- ['casos','Meus casos',S.casos.length?`${S.casos.length} registrado(s), ${ativos} em acompanhamento.`:'Nenhum caso registrado ainda.'],
- ['ajuda','Rede de apoio','190, 180, Disque 100 e orientação especializada.']];
+ ['vigilancia','radar','Estou sendo vigiada?','Celular, contas e rastreadores'],
+ ['verificar','search','Antes de confiar nele','Processos e mandados em fontes oficiais'],
+ ['encontro','map','Encontro seguro','Plano e check-in com alerta'],
+ ['protecao','shield','Blindagem digital','Missões curtas para suas contas'],
+ ['treino','brain','Treino antigolpe','Conversas simuladas'],
+ ['casos','folder','Meus casos',S.casos.length?`${S.casos.length} registrado(s)`:'Nenhum caso ainda'],
+ ['ajuda','life','Rede de apoio','190, 180, Disque 100']];
 return `<span class="eyebrow">Proteção digital para mulheres</span>
-<h1>Você não está sozinha. <em>Aqui você age com segurança.</em></h1>
-<p class="lead">Registre provas, notifique plataformas, verifique com quem você se relaciona e descubra se seu celular está sendo vigiado. Tudo fica no seu aparelho.</p>
-<button class="tile hero" data-go="agir"><span class="k">Agir agora</span><b>Estou sendo atacada agora</b><small>Guarde a prova com código de integridade, gere a notificação para a plataforma e acompanhe o prazo legal de remoção.</small><span class="go" aria-hidden="true">Começar ${ic('arrow')}</span></button>
-<nav class="lines" aria-label="Telefones de emergência"><a href="tel:190"><b>190</b><span>Polícia</span></a><a href="tel:180"><b>180</b><span>Central da Mulher</span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer"><b>180</b><span>por WhatsApp</span></a></nav>
-<div class="section"><span class="label">O que você pode fazer</span>
-<ul class="index">${mod.map(([k,t,d],i)=>`<li><button data-go="${k}"><span class="n">${String(i+1).padStart(2,'0')}</span><span><b>${t}${k==='casos'&&ativos?`<span class="meta">${ativos} em aberto</span>`:''}</b><small>${d}</small></span>${ic('chev')}</button></li>`).join('')}</ul></div>
-<div class="section" data-extra><span class="label">Seu painel</span>
-<div class="digest"><div><span class="k">Blindagem</span><span class="v">${n}<span class="mut" style="font-size:.9rem">/${L.CHECK.length}</span></span><span class="s">proteções ativas</span></div>
+<h1>Você não está sozinha. <em>Respire.</em></h1>
+<p class="lead">A gente mostra o próximo passo, um de cada vez. Tudo fica no seu aparelho.</p>
+<button class="tile hero" data-go="agir"><span class="k">Agir agora</span><b>Estou sendo atacada agora</b><small>Guardar a prova, notificar a plataforma e contar o prazo legal de remoção.</small><span class="go" aria-hidden="true">${ic('arrow')}</span></button>
+<nav class="lines" aria-label="Telefones de emergência"><a href="tel:190"><i aria-hidden="true"></i><span><b>190</b><span>Polícia</span></span></a><a href="tel:180" aria-label="180, Central de Atendimento à Mulher"><i aria-hidden="true"></i><span><b>180</b><span>Mulher</span></span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer" aria-label="180 por WhatsApp"><i aria-hidden="true"></i><span><b>180</b><span>WhatsApp</span></span></a></nav>
+<div class="sh"><h2>O que mais você pode fazer</h2></div>
+<ul class="mods">${mod.map(([k,i,t,d])=>`<li><button data-go="${k}">${ic(i)}<span><b>${t}</b><small>${d}</small>${k==='casos'&&ativos?`<span class="meta">${ativos} em aberto</span>`:''}</span></button></li>`).join('')}</ul>
+<div class="section" data-extra><div class="sh" style="margin-top:0"><h2>Seu painel</h2></div>
+<div class="digest"><div><span class="k">Blindagem</span><span class="v">${n}<span class="mut" style="font-size:.9rem;letter-spacing:0">/${L.CHECK.length}</span></span><span class="s">proteções ativas</span></div>
 <div><span class="k">Celular</span><span class="v">${dias===null?'—':dias+'d'}</span><span class="s">${dias===null?'nunca verificado':dias>30?'verifique de novo':'verificado'}</span></div>
 <div><span class="k">Privacidade</span><span class="v">${S.pin?'Cifrado':S.guardar?'Local':'Off'}</span><span class="s">${S.pin?'com PIN':S.guardar?'sem PIN':'nada é salvo'} · <a href="#/config">ajustar</a></span></div></div></div>
-${!S.casos.length?`<button class="btn ghost" data-act="demo" style="margin-top:22px">Carregar caso fictício para demonstração</button>`:''}`};
+${!S.casos.length?`<button class="btn ghost" data-act="demo" style="margin-top:18px">Carregar caso fictício para demonstração</button>`:''}`};
 
 /* Agir agora — assistente em 4 passos */
-V.agir=()=>{if(!F.arquivos)F={arquivos:[]};const tr=`<div class="step"><div class="trail" aria-label="Passo ${passo} de 4">${[1,2,3,4].map(i=>`<i class="${i<=passo?'on':''}"></i>`).join('')}</div><span class="mut">Passo ${passo} de 4</span></div>`;
+V.agir=()=>{if(!F.arquivos)F={arquivos:[]};const tr=`<div class="step"><div class="trail" aria-label="Passo ${passo} de 4">${[1,2,3,4].map(i=>`<i class="${i<=passo?'on':''}"></i>`).join('')}</div><span class="mut" aria-hidden="true">${passo} de 4</span></div>`;
 if(passo===1)return tr+`<h1>Primeiro, <em>sua segurança.</em></h1><p class="lead">Você está em perigo físico agora?</p>
 <button class="btn big danger" data-risco="1">Sim, ou tenho medo de que aconteça</button><button class="btn sec big" data-risco="0">Não no momento, posso continuar</button>
 <button class="btn ghost" data-act="menor" style="margin-top:14px">A pessoa nas imagens tem menos de 18 anos</button>`;
 const aviso=F.risco?`<div class="card alert" style="margin-top:18px"><b>Sua segurança vem antes do registro.</b><div class="sos"><a href="tel:190">${ic('phone')} Ligar 190</a><a class="alt" href="tel:180">${ic('phone')} Ligue 180</a></div><span class="mut">Avise alguém de confiança. Você pode continuar o registro depois.</span></div>`:'';
-if(passo===2)return tr+aviso+`<h1>O que está acontecendo?</h1><p class="lead">Escolha o que mais se parece com o seu caso. Isso define o prazo legal de remoção.</p><form id="f-agir">${Object.entries(L.TIPOS).map(([k,t])=>`<label class="opt"><input type="radio" name="tipo" value="${k}" required ${F.tipo===k?'checked':''}><span>${t.n}<br><span class="mut">Prazo de referência: ${t.h} horas</span></span></label>`).join('')}<button class="btn" style="margin-top:20px">Continuar</button></form>`;
+if(passo===2)return tr+aviso+`<h1>O que está acontecendo?</h1><p class="lead">Escolha o que mais se parece com o seu caso. Cada tipo tem um prazo na lei para a plataforma remover.</p><form id="f-agir"><div class="tipos-head" aria-hidden="true"><span>Tipo de violência</span><span>Prazo legal</span></div>${Object.entries(L.TIPOS).map(([k,t])=>`<label class="opt tipo"><input type="radio" name="tipo" value="${k}" required ${F.tipo===k?'checked':''}><span class="t">${t.n}<span class="sr">. Prazo de referência: ${t.h} horas</span></span><b class="h" aria-hidden="true">${t.h}<small>h</small></b></label>`).join('')}<button class="btn" style="margin-top:16px">Continuar ${ic('arrow')}</button></form>`;
 if(passo===3)return tr+`<h1>Guarde a prova</h1><p class="lead">Não apague o original. Registre a conversa inteira, inclusive suas respostas.</p>${L.PASSOS_TIPO[F.tipo]?`<div class="card glow"><span class="label">Para este caso</span><ol class="steps">${L.PASSOS_TIPO[F.tipo].map(p=>`<li>${p}</li>`).join('')}</ol></div>`:''}
 <form id="f-agir" style="margin-top:8px">
 <label for="plataforma">Plataforma</label><input id="plataforma" name="plataforma" required placeholder="Instagram, WhatsApp, X, TikTok..." value="${esc(F.plataforma)}">
@@ -255,19 +257,30 @@ ${S.casos.length?`<ul class="index cases" style="margin-top:26px">${S.casos.map(
 <button class="btn ghost" data-act="tudo" style="margin-top:24px">Apagar todos os dados</button>`:`<div class="empty"><p class="lead" style="margin-bottom:18px">Nenhum caso registrado. Quando você registrar um ataque, ele aparece aqui com o prazo e a linha do tempo.</p><button class="btn" data-go="agir">${ic('plus')} Registrar um caso</button></div>`}`;
 
 V.caso=()=>{const c=caso();if(!c)return `<h1>Caso não encontrado</h1><button class="btn" data-go="casos">Voltar</button>`;const t=L.TIPOS[c.tipo];
-return `<a href="#/casos" class="back">${ic('left')} Meus casos</a><h1 class="h-case">${esc(t.n)}</h1><p class="mut">${esc(c.plataforma)} · registrado em ${dt(c.criado)}</p>
+const fim=c.enviado?c.enviado+t.h*36e5:0;
+return `<a href="#/casos" class="back">${ic('left')} Meus casos</a>
+<p class="label" style="margin:6px 0 4px">${c.enviado?`Notificação enviada · ${hora(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}`:'Notificação ainda não enviada'}</p>
+<h1 class="h-case">${esc(t.n)}</h1><p class="mut">${esc(c.plataforma)} · registrado em ${dt(c.criado)}</p>
 ${c.risco?`<div class="card alert">Você indicou risco físico. <b>190</b> em emergência, <b>180</b> para orientação.</div>`:''}
-<div class="digest" style="margin-top:22px"><div><span class="k">Prazo de referência</span><span class="v">${t.h} horas</span></div><div><span class="k">Provas registradas</span><span class="v">${(c.arquivos||[]).length}</span><span class="s">arquivo(s) com SHA-256</span></div><div><span class="k">Linha do tempo</span><span class="v">${(c.registros||[]).length}</span><span class="s">anotação(ões)</span></div></div>
+${c.enviado?`<section class="timer" id="rel" aria-label="Prazo legal de remoção">
+ <div class="tt"><span>A plataforma tem até ${hora(fim)}</span><b>Prazo ${t.h}h</b></div>
+ <div class="clock" id="clock" role="timer" aria-live="off" aria-atomic="true">--:--</div>
+ <p id="msg"></p>
+ <div class="segs" id="segs" aria-hidden="true">${'<i></i>'.repeat(24)}</div>
+ <div class="sc" aria-hidden="true"><span>Enviada ${hora(c.enviado)}</span><span>${t.b.replace(' do Decreto nº',' · Dec.').replace(/\s*\(.*\)$/,'')}</span></div></section>`
+:`<section class="timer" aria-label="Prazo legal de remoção"><div class="tt"><span>Prazo legal de remoção</span><b>Ainda não começou</b></div><div class="clock" aria-hidden="true">${t.h}<small>horas</small></div><p>contam a partir do envio da notificação. Envie e informe o horário no passo 2.</p></section>`}
 <p class="mut" style="margin-top:10px;font-size:.84rem">${t.b}. O enquadramento é indicativo e deve ser confirmado.</p>
-<h2><span class="num">1</span>Envie a notificação</h2><p class="mut">Cole no canal oficial de denúncia da plataforma. A Kunhã não envia nada por você.</p><pre id="texto">${esc(notificacao(c))}</pre>
+<nav class="tabs" aria-label="Seções do caso"><button data-act="secao" data-sec="s1">Notificação</button><button data-act="secao" data-sec="s2">Prazo</button><button data-act="secao" data-sec="s3">Linha do tempo</button><button data-act="secao" data-sec="s4">Dossiê</button></nav>
+<div class="digest" style="margin-top:16px"><div><span class="k">Prazo de referência</span><span class="v">${t.h}h</span></div><div><span class="k">Provas</span><span class="v">${(c.arquivos||[]).length}</span><span class="s">com SHA-256</span></div><div><span class="k">Linha do tempo</span><span class="v">${(c.registros||[]).length}</span><span class="s">anotação(ões)</span></div></div>
+<h2 id="s1"><span class="num">1</span>Envie a notificação</h2><p class="mut">Cole no canal oficial de denúncia da plataforma. A Kunhã não envia nada por você.</p><pre id="texto">${esc(notificacao(c))}</pre>
 <div class="row"><button class="btn" data-act="copiar">${ic('copy')} Copiar notificação</button><button class="btn sec" data-act="partilhar">${ic('share')} Compartilhar</button></div>
-<h2><span class="num">2</span>Acompanhe o prazo</h2>${c.enviado?relogio(c):`<form id="f-envio"><p class="mut">Informe quando enviou para começar a contar o prazo legal.</p><div class="row"><div><label for="env">Quando você enviou</label><input id="env" name="env" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="prot">Protocolo (se houver)</label><input id="prot" name="prot"></div></div><button class="btn" style="margin-top:14px">${ic('clock')} Iniciar contagem</button></form>`}
-<h2><span class="num">3</span>Linha do tempo</h2>${(c.registros||[]).length?`<ul class="list timeline">${c.registros.map(r=>`<li><span class="mut" style="min-width:112px;font-variant-numeric:tabular-nums">${dt(r.data)}</span><span>${esc(r.desc)}${r.link?`<br><span class="hash">${esc(r.link)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">Anote cada novo episódio: nova mensagem, repostagem, resposta da plataforma.</p>'}
+<h2 id="s2"><span class="num">2</span>Acompanhe o prazo</h2>${c.enviado?relogio(c):`<form id="f-envio" class="card glow"><p class="mut">Informe quando enviou para começar a contar o prazo legal.</p><div class="row"><div><label for="env">Quando você enviou</label><input id="env" name="env" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="prot">Protocolo (se houver)</label><input id="prot" name="prot"></div></div><button class="btn" style="margin-top:14px">${ic('clock')} Iniciar contagem</button></form>`}
+<h2 id="s3"><span class="num">3</span>Linha do tempo</h2>${(c.registros||[]).length?`<ul class="list timeline">${c.registros.map(r=>`<li><span class="mut" style="min-width:112px;font-variant-numeric:tabular-nums">${dt(r.data)}</span><span>${esc(r.desc)}${r.link?`<br><span class="hash">${esc(r.link)}</span>`:''}</span></li>`).join('')}</ul>`:'<p class="mut">Anote cada novo episódio: nova mensagem, repostagem, resposta da plataforma.</p>'}
 <form id="f-reg" class="card glow" style="margin-top:14px"><div class="row"><div><label for="rd" style="margin-top:0">Quando</label><input id="rd" name="data" type="datetime-local" required value="${local(Date.now())}"></div><div><label for="rl" style="margin-top:0">Link (opcional)</label><input id="rl" name="link"></div></div><label for="rx">O que aconteceu</label><input id="rx" name="desc" required><button class="btn sec" style="margin-top:14px">${ic('plus')} Adicionar à linha do tempo</button></form>
-<h2><span class="num">4</span>Dossiê</h2><p class="mut">Tudo o que está acima, num só documento com código de integridade.</p><button class="btn" data-act="dossie">${ic('down')} Baixar dossiê</button><div class="row"><button class="btn sec" data-act="verdossie">${ic('file')} Ver como texto</button><button class="btn sec" data-act="imprimir">${ic('print')} Imprimir ou PDF</button></div><pre id="dtexto" hidden></pre>
+<h2 id="s4"><span class="num">4</span>Dossiê</h2><p class="mut">Tudo o que está acima, num só documento com código de integridade.</p><button class="btn" data-act="dossie">${ic('down')} Baixar dossiê</button><div class="row"><button class="btn sec" data-act="verdossie">${ic('file')} Ver como texto</button><button class="btn sec" data-act="imprimir">${ic('print')} Imprimir ou PDF</button></div><pre id="dtexto" hidden></pre>
 <button class="btn ghost" data-act="apagar" style="margin-top:28px">${ic('trash')} Apagar este caso</button>`};
-function relogio(c){return `<div class="card" id="rel" style="text-align:center"><span class="label" style="margin:0">Prazo de referência</span><div class="clock" id="clock" role="timer" aria-live="off">--:--:--</div><p id="msg" class="mut" style="text-align:center"></p></div>
-<p class="mut" style="margin-top:12px">Enviada em ${dt(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}${c.status?' · '+esc(c.status):''}</p>
+function hora(t){const d=new Date(t),hoje=new Date();return d.toDateString()===hoje.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):dt(t)}
+function relogio(c){return `<p class="mut">Enviada em ${dt(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}${c.status?' · <b>'+esc(c.status)+'</b>':''}</p>
 <div class="row"><button class="btn sec" data-st="conteúdo removido">${ic('check')} O conteúdo saiu do ar</button><button class="btn sec" data-st="plataforma justificou manter">A plataforma vai manter</button></div>
 <button class="btn ghost" data-act="pular">Modo demonstração: simular prazo vencido</button>
 <div id="proximos" class="card alert" hidden><b>Próximos passos</b><ol class="steps"><li>Faça um novo print mostrando que o conteúdo continua no ar, com data e hora.</li><li>Baixe o dossiê.</li><li>Ligue 180 para orientação.</li><li>Registre ocorrência na delegacia (da mulher, se houver) ou na delegacia virtual do seu estado.</li><li>Procure a Defensoria Pública ou uma advogada. Pergunte sobre medida protetiva.</li></ol></div>`}
@@ -281,7 +294,7 @@ return `<span class="eyebrow">Antes de confiar</span><h1>Verificação em fontes
 <div class="card warn"><b>Não encontrar nada não significa que é seguro.</b> <span class="mut">Muitos agressores nunca foram denunciados, e processos de violência doméstica costumam correr em segredo de justiça. Se algo assusta você, isso já basta para pedir ajuda.</span></div>
 
 <h2>Processo pelo número <span class="chip live">DataJud · CNJ</span></h2>
-<form id="f-proc"><p class="mut">Ele disse que "o processo já acabou"? Viu um número de processo? Consulte direto na base oficial do Conselho Nacional de Justiça.</p><label for="np">Número do processo (CNJ)</label><input id="np" name="np" required placeholder="0000000-00.0000.0.00.0000" inputmode="numeric"><button class="btn" style="margin-top:12px">${ic('search')} Consultar no CNJ</button><div id="r-proc" aria-live="polite"></div></form>
+<form id="f-proc"><p class="mut">Ele disse que "o processo já acabou"? Viu um número de processo? Consulte direto na base oficial do Conselho Nacional de Justiça.</p><label for="np">Número do processo (CNJ)</label><input id="np" name="np" required placeholder="0000000-00.0000.0.00.0000" inputmode="numeric"><button class="btn" style="margin-top:12px">${ic('search')} Consultar no CNJ</button><button type="button" class="btn ghost" data-act="proc-demo">Ver um exemplo de resultado</button><div id="r-proc" aria-live="polite"></div></form>
 
 <h2>Processos e registros pelo nome</h2>
 <form id="f-nome"><p class="mut">A API pública do CNJ não permite busca por nome (protege as partes). A Kunhã abre as consultas públicas oficiais já preenchidas.</p><div class="row"><div><label for="nm">Nome completo</label><input id="nm" name="nm" required></div><div style="flex:0 1 110px"><label for="uf">Estado</label><select id="uf" name="uf">${L.UFS.map(u=>`<option ${u==='MA'?'selected':''}>${u}</option>`).join('')}</select></div></div><button class="btn sec" style="margin-top:12px">Montar consultas</button><div id="r-nome"></div></form>
@@ -382,10 +395,14 @@ ${S.pin?`<p class="note">${ic('lock')}<span>Protegido com PIN e criptografia AES
 /* ---------- relógios ---------- */
 function tick(){
   if(rota==='caso'){const c=caso(),el=$('#clock');if(c&&c.enviado&&el){
-    if(c.status==='conteúdo removido'){el.textContent='Resolvido';el.style.color='var(--ok)';$('#msg').textContent='Guarde o dossiê mesmo assim.';$('#proximos').hidden=true}
-    else{const r=c.enviado+L.TIPOS[c.tipo].h*36e5-Date.now(),s=Math.abs(Math.floor(r/1000)),p=n=>String(n).padStart(2,'0');
-      el.textContent=(r<0?'+':'')+p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60);el.style.color=r<0?'var(--acc)':'';
-      $('#msg').textContent=r<0?'Prazo de referência vencido.':'Tempo restante para a plataforma agir.';$('#proximos').hidden=!(r<0||c.status)}}}
+    const tot=L.TIPOS[c.tipo].h*36e5,r=c.enviado+tot-Date.now(),rel=$('#rel'),segs=$$('#segs i'),p=n=>String(n).padStart(2,'0');
+    if(c.status==='conteúdo removido'){el.textContent='Resolvido';el.setAttribute('aria-label','Prazo encerrado: conteúdo removido');rel?.classList.add('done');$('#msg').textContent='O conteúdo saiu do ar. Guarde o dossiê mesmo assim.';$('#proximos').hidden=true}
+    else{const s=Math.abs(Math.floor(r/1000)),hh=Math.floor(s/3600),mm=Math.floor(s/60)%60,ss=s%60;
+      el.innerHTML=(r<0?'+':'')+p(hh)+':'+p(mm)+'<small>:'+p(ss)+'</small>';
+      el.setAttribute('aria-label',(r<0?'Prazo vencido há ':'Faltam ')+hh+' hora(s) e '+mm+' minuto(s)');
+      rel?.classList.toggle('late',r<0);
+      const on=Math.min(24,Math.floor((1-Math.max(0,r)/tot)*24));segs.forEach((x,i)=>{x.className=i<on?'on':i===on&&r>0?'now':''});
+      $('#msg').textContent=r<0?'Prazo de referência vencido. Veja os próximos passos.':'restam para a plataforma remover o conteúdo';$('#proximos').hidden=!(r<0||c.status)}}}
   if(checkin){const r=checkin.fim-Date.now(),el=$('#ck-clock');
     if(el){const s=Math.max(0,Math.floor(r/1000));el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
     if(r<=0&&!checkin.disparado){checkin.disparado=true;alertaCheckin()}}
@@ -408,6 +425,8 @@ async function enviarMsg(txt,via,tel){
 const A={
   demo:async()=>{const id=Date.now();S.casos.unshift({id,criado:id,tipo:'intimo',risco:false,plataforma:'Rede Exemplo (fictícia)',link:'https://exemplo.test/post/123',perfil:'@perfil_ficticio',quando:local(id-36e5),relato:'Caso fictício: montagem íntima falsa publicada sem consentimento.',arquivos:[{nome:'print-ficticio.png',hash:await sha(new TextEncoder().encode('demo'))}],registros:[{data:id-30*6e4,desc:'Amiga avisou que a montagem estava circulando',link:''}],nome:'Maria Exemplo',contato:'maria@exemplo.test',qualidade:'a própria vítima'});await salvar();ir('caso/'+id)},
   menor:()=>{location.hash='#/menor'},
+  'proc-demo':()=>{const el=$('#r-proc');if(el)el.innerHTML=procHTML(PROC_DEMO,{fmt:'0801234-56.2024.8.10.0001 (fictício)',alias:'tjma'},true)},
+  secao:b=>{const h=document.getElementById(b.dataset.sec);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-motion')?'auto':'smooth',block:'start'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},
   copiar:b=>copiar($('#texto').textContent,b),
   partilhar:async()=>{const t=$('#texto').textContent;if(navigator.share){try{await navigator.share({title:'Notificação',text:t})}catch(e){}}else copiar(t)},
   pular:async()=>{const c=caso();c.enviado=Date.now()-L.TIPOS[c.tipo].h*36e5-60000;c.simulado=true;delete c.status;await salvar();render()},
@@ -454,7 +473,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   case 'f-agir':Object.assign(F,v);if(passo<4){passo++;render();scrollTo(0,0)}else{const id=Date.now();S.casos.unshift({...F,id,criado:id,registros:[]});F={};passo=1;await salvar();ir('caso/'+id)}break;
   case 'f-envio':{const c=caso();c.enviado=new Date(v.env).getTime();c.protocolo=v.prot;delete c.simulado;await salvar();render();break}
   case 'f-reg':{const c=caso();(c.registros=c.registros||[]).push({data:new Date(v.data).getTime(),desc:v.desc,link:v.link});c.registros.sort((a,b)=>a.data-b.data);await salvar();render.foco=false;render();break}
-  case 'f-consent':consent=true;render();break;
+  case 'f-consent':consent=true;render();scrollTo(0,0);break;
   case 'f-proc':{const p=cnjParse(v.np);if(p.erro){res('r-proc',`<div class="card alert" style="margin-top:12px">${esc(p.erro)}</div>`);break}
     res('r-proc',`<p class="mut" style="margin-top:12px">Consultando ${esc(p.nome)} · ${esc(p.alias.toUpperCase())} no DataJud…</p>`);
     try{const j=await datajud(p);res('r-proc',procHTML(j,p))}catch(x){
@@ -477,9 +496,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(r.status===404){res('r-cnpj','<div class="card alert" style="margin-top:12px"><b>CNPJ não encontrado na Receita.</b> Se ele te passou esse número, desconfie.</div>');break}if(!r.ok)throw 0;const j=await r.json();
       const alvo=(v.cs||'').trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const socios=j.qsa||[];
       const bate=alvo?socios.filter(s=>{const n=(s.nome_socio||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'');return alvo.split(/\s+/).filter(w=>w.length>2).every(w=>n.includes(w))}):[];
-      res('r-cnpj',`<div class="card glow" style="margin-top:12px"><span class="chip live">Dados oficiais · Receita Federal</span><h3 style="margin-top:10px">${esc(j.razao_social)}</h3><dl class="kv"><dt>Nome fantasia</dt><dd>${esc(j.nome_fantasia||'-')}</dd><dt>Situação</dt><dd><b style="color:${j.descricao_situacao_cadastral==='ATIVA'?'var(--ok)':'var(--acc)'}">${esc(j.descricao_situacao_cadastral)}</b></dd><dt>Abertura</dt><dd>${esc(j.data_inicio_atividade?new Date(j.data_inicio_atividade+'T12:00').toLocaleDateString('pt-BR'):'-')}</dd><dt>Atividade</dt><dd>${esc(j.cnae_fiscal_descricao||'-')}</dd><dt>Cidade</dt><dd>${esc(j.municipio)}/${esc(j.uf)}</dd><dt>Porte</dt><dd>${esc(j.porte||'-')}</dd></dl>
-      <h3 style="margin-top:14px">Quadro de sócios</h3>${socios.length?`<ul class="list">${socios.map(s=>`<li>${bate.includes(s)?`<span class="st ok" role="img" aria-label="nome confere">${ic('check')}</span>`:'<span class="st" aria-hidden="true"></span>'} <span><b>${esc(s.nome_socio)}</b><br><span class="mut">${esc(s.qualificacao_socio||'')}</span></span></li>`).join('')}</ul>`:'<p class="mut">Sem sócios listados (empresa individual ou MEI).</p>'}
-      ${alvo?`<div class="res"><b>${bate.length?'O nome informado aparece no quadro de sócios.':'O nome informado NÃO aparece no quadro de sócios.'}</b> ${bate.length?'':'MEI e empresário individual podem não listar sócios.'}</div>`:''}</div>`)}
+      res('r-cnpj',`<article class="rec" style="margin-top:12px"><div class="rh"><span>Receita Federal · via BrasilAPI</span><span class="chip live">Dados oficiais</span></div><div class="rb"><h3>${esc(j.razao_social)}</h3><span class="chip ${j.descricao_situacao_cadastral==='ATIVA'?'ok':'bad'} pst">${esc(j.descricao_situacao_cadastral)}</span><dl class="kv"><div><dt>Nome fantasia</dt><dd>${esc(j.nome_fantasia||'-')}</dd></div><div><dt>Abertura</dt><dd>${esc(j.data_inicio_atividade?new Date(j.data_inicio_atividade+'T12:00').toLocaleDateString('pt-BR'):'-')}</dd></div><div class="wide"><dt>Atividade</dt><dd>${esc(j.cnae_fiscal_descricao||'-')}</dd></div><div><dt>Cidade</dt><dd>${esc(j.municipio)}/${esc(j.uf)}</dd></div><div><dt>Porte</dt><dd>${esc(j.porte||'-')}</dd></div></dl>
+      <span class="label" style="margin:16px 0 0">Quadro de sócios</span>${socios.length?`<ul class="list">${socios.map(s=>`<li>${bate.includes(s)?`<span class="st ok" role="img" aria-label="nome confere">${ic('check')}</span>`:'<span class="st" aria-hidden="true"></span>'} <span><b>${esc(s.nome_socio)}</b><br><span class="mut">${esc(s.qualificacao_socio||'')}</span></span></li>`).join('')}</ul>`:'<p class="mut">Sem sócios listados (empresa individual ou MEI).</p>'}
+      ${alvo?`<div class="res"><b>${bate.length?'O nome informado aparece no quadro de sócios.':'O nome informado NÃO aparece no quadro de sócios.'}</b> ${bate.length?'':'MEI e empresário individual podem não listar sócios.'}</div>`:''}</div></article>`)}
     catch(x){res('r-cnpj','<div class="card warn" style="margin-top:12px">Não foi possível consultar agora. Verifique sua internet. Alternativa oficial: site da Receita Federal (Comprovante de Inscrição do CNPJ).</div>')}break}
   case 'f-cpf':res('r-cpf',cpfValido(v.cp)?'<div class="res" style="border-color:var(--ok)"><b>CPF matematicamente válido.</b> <span class="mut">Isso não confirma a quem pertence.</span></div>':'<div class="res" style="border-color:var(--acc)"><b>CPF inválido.</b> <span class="mut">Esse número não existe. Se foi ele quem passou, desconfie.</span></div>');break;
   case 'f-ddd':{let d=v.dd.replace(/\D/g,'');if(d.startsWith('55')&&d.length>11)d=d.slice(2);d=d.replace(/^0/,'').slice(0,2);if(d.length<2){res('r-ddd','<p class="mut">Digite ao menos o DDD.</p>');break}
@@ -504,7 +523,7 @@ L.sair=sair;
 let esc1=0;addEventListener('keydown',e=>{if(e.key==='Escape'){const n=Date.now();if(n-esc1<800)sair();esc1=n}});
 let toques=0;$('#voltar').addEventListener('click',()=>{if(++toques>=3){toques=0;$('#disfarce').hidden=true;document.title='Kunhã'}setTimeout(()=>toques=0,1500)});
 function tema(){const h=document.documentElement,t=h.dataset.theme==='light'?'dark':'light';h.dataset.theme=t;try{localStorage.setItem('lumina.tema',t)}catch(e){}pintarTema()}
-function pintarTema(){const l=document.documentElement.dataset.theme==='light';$('#tema').innerHTML=ic(l?'moon':'sun');$('meta[name=theme-color]').content=l?'#F7F3EE':'#111317'}
+function pintarTema(){const l=document.documentElement.dataset.theme==='light';$('#tema').innerHTML=ic(l?'moon':'sun');$('meta[name=theme-color]').content=l?'#FFFFFF':'#0B1020'}
 L.tema=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem('lumina.tema',t)}catch(e){}pintarTema()};
 try{const t=localStorage.getItem('lumina.tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('scroll',()=>document.documentElement.classList.toggle('scrolled',scrollY>8),{passive:true});

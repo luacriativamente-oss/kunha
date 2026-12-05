@@ -41,14 +41,16 @@ Abra http://localhost:8000. A consulta ao CNJ precisa do proxy (abaixo); o resto
 ## Instalar no celular
 Android (Chrome): menu ⋮ > Instalar app. iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
 
-## Identidade visual
-- **Paleta:** papel `#F7F3EE`, tinta `#1A1A1F`, jenipapo `#1C232C`, acento urucum `#A63D2A` (usado só na ação principal, na saída rápida e em alertas). Tema escuro: `#111317`, texto `#ECE6DD`, urucum `#B4472F`/`#E8896F`. Alto contraste preto/branco/amarelo.
-- **Tipografia:** Newsreader (títulos) e Geist (interface), pelo Google Fonts. Atkinson Hyperlegible e OpenDyslexic ficam disponíveis na central de acessibilidade.
-- **Ícones:** [Lucide](https://lucide.dev) (licença ISC), traço de 1,5 px.
-- **Marca:** a palavra "Kunhã" em Newsreader, com um ponto de urucum. O ícone do app é um "K." discreto sobre jenipapo (`icons/`, gerado com Pillow).
+## Identidade visual: "Clareira"
+Luz do dia, clareza total: cada passo é óbvio, cada número é grande.
+- **Paleta:** Branco `#FFFFFF`, Nuvem `#F3F5F9` (superfícies), Tinta `#0B1020` (texto, saída rápida, cartão do prazo), Grafite `#566074` (texto secundário), Cobalto `#1640FF` (único acento: ação principal, seleção, progresso), Cobalto claro `#EAEEFF`. Sinal `#D0301A` só para 190 e alertas de risco (texto em `#C42B12`). Tema escuro: Tinta `#0B1020`, superfícies `#151B2E`, cobalto `#3D63FF` para preenchimento e `#8FA6FF` para texto (contraste AA). Alto contraste preto/branco/amarelo (e azul/preto no tema claro) continua disponível.
+- **Tipografia:** Inter Tight (títulos, números, botões) e Instrument Sans (texto), pelo Google Fonts. Atkinson Hyperlegible e OpenDyslexic ficam disponíveis na central de acessibilidade.
+- **Ícones:** [Lucide](https://lucide.dev) (licença ISC), sem fundos em quadrado. O símbolo internacional de acessibilidade é desenhado no mesmo traço.
+- **Marca:** a palavra "Kunhã" em Inter Tight ExtraBold, com o "ã" em cobalto. O ícone do app é um "ã" branco sobre cobalto (`icons/`, gerado com Pillow).
+- **Movimento:** no app, transições de no máximo 180 ms; nada se move com "Reduzir movimento" do sistema, com o recurso "Sem animações" ou no modo calmo. Na página de apresentação (`landing.html`): título entra palavra por palavra, as telas se abrem em leque com a rolagem, a barra de prazo se preenche e os números 2h/6h/24h contam do zero.
 - As chaves internas de armazenamento (`lumina`, `lumina.enc`, `lumina.tema`, `lumina.a11y`) e os eventos `lumina:*` mantêm o nome antigo para não perder dados já salvos.
 
 ## Estrutura
-`index.html` · `css/app.css` · `js/data.js` (conteúdo) · `js/app.js` (telas, cofre cifrado, APIs) · `js/a11y.js` (acessibilidade) · `sw.js` · `manifest.webmanifest` · `netlify/functions/datajud.mts` · `worker/` · `tools/`
+`index.html` · `landing.html` (apresentação) · `img/` · `css/app.css` · `js/data.js` (conteúdo) · `js/app.js` (telas, cofre cifrado, APIs) · `js/a11y.js` (acessibilidade) · `sw.js` · `manifest.webmanifest` · `netlify/functions/datajud.mts` · `worker/` · `tools/`
 
 Projeto independente, sem vínculo com órgãos públicos. Não substitui orientação jurídica.
