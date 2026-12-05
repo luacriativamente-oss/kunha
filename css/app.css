@@ -1255,3 +1255,5 @@ html[data-theme=dark] .brand .logo-escuro{display:block}
 .apoio-c .mut{margin:0 0 10px}
 .apoio-obs{font-size:.86rem}
 .apoio-c .btn{margin-top:auto;align-self:flex-start}
+.btn.btn-wa{background:#1B7A43;color:#fff;border-color:#1B7A43}
+html[data-theme=dark] .btn.btn-wa{background:#1F8F4E;border-color:#1F8F4E}

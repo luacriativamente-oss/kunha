@@ -109,6 +109,7 @@ L.AJUDA = [
 
 // Apoio gratuito: advogada e psicóloga (tela Ajuda)
 L.APOIO = [
+  {nome:'Atendimento pelo WhatsApp', tipo:'Conversa por mensagem', ic:'chat', wa:'5511991937542', numero:'(11) 99193-7542', bt:'Conversar no WhatsApp', info:'Fale por mensagem, sem precisar ligar. Número: (11) 99193-7542.'},
   {nome:'Justiceiras', tipo:'Assessoria jurídica', ic:'gavel', url:'https://justiceiras.org.br/', bt:'Pedir ajuda jurídica', info:'Advogadas voluntárias orientam de graça, pela internet, mulheres em situação de violência.'},
   {nome:'Tamo Juntas', tipo:'Jurídico e psicológico', ic:'users', url:'https://tamojuntas.org.br/contato/', bt:'Pedir apoio', info:'Rede de mulheres voluntárias que oferece apoio jurídico e psicológico gratuito a mulheres em situação de violência.'},
   {nome:'Era golpe, não amor', tipo:'Jurídico e psicológico', ic:'heart', url:'https://www.eragolpenaoamor.com.br/site/', bt:'Pedir apoio', info:'Apoio jurídico e psicológico gratuito para quem caiu no golpe do amor. Você não tem culpa.'},
