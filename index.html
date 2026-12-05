@@ -22,7 +22,8 @@
 var D={receitas:['Receitas','#F28C28'],calculadora:['Calculadora','#2B2B2B'],tempo:['Tempo','#3B9EFF'],maquiagem:['Beleza','#E8A0B4'],notas:['Notas','#F6C945']};
 var c={};try{c=JSON.parse(localStorage.getItem('lumina.disfarce')||'{}')||{}}catch(e){}
 var q=(location.search.match(/[?&]d=([a-z]+)/)||[])[1];
-var n=c.n?(D[c.n]?c.n:''):(D[q]?q:'');if(!n)return;
+if(D[q]&&c.n!==q){c.n=q;try{localStorage.setItem('lumina.disfarce',JSON.stringify(c))}catch(e){}}
+var n=D[c.n]?c.n:'';if(!n)return;
 var h=document.head,set=function(s,a,v){var e=h.querySelector(s);if(e)e.setAttribute(a,v)};
 set('link[rel=manifest]','href','manifest-'+n+'.webmanifest');set('link[rel=apple-touch-icon]','href','icons/disfarce/'+n+'-180.png');
 set('link[rel=icon]','href','icons/disfarce/'+n+'-192.png');set('meta[name=apple-mobile-web-app-title]','content',D[n][0]);
