@@ -4,3 +4,4 @@ dist
 kunha.zip
 cloudflare/public/
 kunha-cloudflare.zip
+.wrangler/
