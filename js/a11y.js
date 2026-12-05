@@ -82,7 +82,10 @@ const PERFIS={
 const fab=document.createElement('button');fab.className='a11y-fab';fab.setAttribute('aria-label','Abrir central de acessibilidade');fab.setAttribute('aria-expanded','false');fab.setAttribute('aria-controls','a11y-panel');fab.innerHTML=I('a11y');
 const pan=document.createElement('aside');pan.className='a11y-panel';pan.id='a11y-panel';pan.setAttribute('role','dialog');pan.setAttribute('aria-modal','false');pan.setAttribute('aria-labelledby','a11y-t');pan.hidden=true;
 const status=document.createElement('div');status.className='a11y-status';status.setAttribute('aria-live','polite');
-document.body.append(fab,pan,status);
+/* O botão fica no topo, ao lado do tema e da engrenagem. Sem topo (outras páginas), fica flutuando. */
+const topo=document.querySelector('header.top'),tema=document.getElementById('tema');
+if(topo){fab.classList.add('no-topo');topo.insertBefore(fab,tema||null)}
+document.body.append(...(topo?[]:[fab]),pan,status);
 
 let mais=false;
 function painel(){
