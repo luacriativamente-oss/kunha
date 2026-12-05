@@ -110,6 +110,8 @@ L.AJUDA = [
 // Apoio gratuito: advogada e psicóloga (tela Ajuda)
 L.APOIO = [
   {nome:'Justiceiras', tipo:'Assessoria jurídica', ic:'gavel', url:'https://justiceiras.org.br/', bt:'Pedir ajuda jurídica', info:'Advogadas voluntárias orientam de graça, pela internet, mulheres em situação de violência.'},
+  {nome:'Tamo Juntas', tipo:'Jurídico e psicológico', ic:'users', url:'https://tamojuntas.org.br/contato/', bt:'Pedir apoio', info:'Rede de mulheres voluntárias que oferece apoio jurídico e psicológico gratuito a mulheres em situação de violência.'},
+  {nome:'Era golpe, não amor', tipo:'Jurídico e psicológico', ic:'heart', url:'https://www.eragolpenaoamor.com.br/site/', bt:'Pedir apoio', info:'Apoio jurídico e psicológico gratuito para quem caiu no golpe do amor. Você não tem culpa.'},
   {nome:'Acolhe Mais (SUS)', tipo:'Ajuda psicológica', ic:'handheart', url:'https://miniapps.saude.gov.br/acolhe-mais/', bt:'Falar com uma psicóloga', info:'Atendimento on-line e gratuito com psicóloga, para mulheres que vivem ou viveram violência.', obs:'Se o link não abrir: no aplicativo Meu SUS Digital, entre com a conta gov.br, toque em Miniapps e depois em Acolhe Mais.'},
   {nome:'CVV', tipo:'Apoio emocional', ic:'phone', tel:'188', info:'Conversa sigilosa e gratuita, 24 horas, para quando estiver muito difícil. Não é terapia.'}
 ];
