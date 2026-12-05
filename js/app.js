@@ -166,7 +166,7 @@ function render(){
   render.foco=true;
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -259,6 +259,32 @@ V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class=
 <form id="f-unlock"><label for="pin">Sua senha de números</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12"><p id="pin-erro" class="erro" role="alert" hidden>Senha errada. Tente de novo.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
 <a class="btn danger" href="#/sos" style="margin-bottom:10px">${ic('siren')} Estou em perigo</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci a senha (apagar tudo)</button></div>`;
 
+/* Colocar a Kunhã na tela do celular: no Android (Chrome, Edge, Samsung) o botão abre o pedido do próprio celular.
+   No iPhone a Apple não deixa um site fazer isso sozinho: mostramos o caminho com desenhos e uma seta. */
+const ehInstalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||!!window.KunhaNative;
+function navInfo(){const u=navigator.userAgent;const ios=/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const dentro=/FBAN|FBAV|Instagram|Line\/|Twitter|TikTok|; wv\)|GSA\//.test(u);
+  return {ios,android:/Android/.test(u),dentro,safari:ios&&/Safari/.test(u)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(u)&&!dentro,samsung:/SamsungBrowser/.test(u),chromeIOS:/CriOS/.test(u)}}
+function instCard(){if(ehInstalado())return '';const f=+localStorage.getItem('lumina.dica-instalar')||0;if(f&&Date.now()-f<7*864e5)return '';
+  return `<div class="card inst-card"><button class="x" data-act="inst-fechar" aria-label="Fechar">${ic('x')}</button><img src="${dfNome()?dfImg(dfNome()):'icons/icon-192.png'}" alt="" width="52" height="52"><div><b>Coloque a Kunhã na tela do celular</b><p class="mut">Abre com um toque, como um app, e funciona sem internet.</p><button class="btn" data-act="instalar">${ic('plus')} Colocar na tela</button></div></div>`}
+V.instalar=()=>{const n=navInfo(),link=location.origin+location.pathname,nome=dfNome()?DF[dfNome()][0]:'Kunhã';
+ if(ehInstalado())return `<h1>Já está na <em>tela.</em></h1><p class="lead">Você abriu a ${esc(nome)} pelo ícone. Está tudo certo.</p><button class="btn" data-go="inicio">${ic('arrow')} Voltar ao início</button>`;
+ const topo=`<span class="eyebrow">Colocar na tela</span><h1>A ${esc(nome)} na tela do <em>seu celular.</em></h1>`;
+ const copiarLink=`<div class="inst-link"><code>${esc(link)}</code><button class="btn sec inline" data-act="inst-copiar">${ic('copy')} Copiar o link</button></div>`;
+ if(deferredInstall)return topo+`<p class="lead">É só um toque. O celular vai perguntar se pode adicionar.</p><button class="btn big" data-act="instalar">${ic('plus')} Colocar na tela agora</button>`;
+ if(n.dentro)return topo+`<div class="card warn"><b>Você abriu a Kunhã dentro de outro app</b> (como Instagram ou Facebook). Daqui não dá para colocar na tela.</div>
+<ol class="inst-passos"><li><b>Copie o link</b>${copiarLink}</li><li><b>Abra o ${n.ios?'Safari':'Chrome'}</b> e cole o link na barra de endereço.</li><li>Na Kunhã, toque de novo em <b>Colocar na tela</b>.</li></ol>`;
+ if(n.ios&&!n.safari&&!n.chromeIOS)return topo+`<p class="lead">No iPhone, use o <b>Safari</b> (a bússola azul).</p><ol class="inst-passos"><li><b>Copie o link</b>${copiarLink}</li><li>Abra o <b>Safari</b> e cole o link.</li><li>Na Kunhã, toque de novo em <b>Colocar na tela</b>.</li></ol>`;
+ if(n.ios)return topo+`<p class="lead">No iPhone, a Apple não deixa um site fazer isso sozinho. São só 3 toques:</p>
+<ol class="inst-passos"><li><span class="inst-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H6a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/></svg></span><span>Toque em <b>Compartilhar</b>: o quadrado com a seta para cima, ${n.chromeIOS?'no alto da tela, ao lado do endereço':'na barra de baixo do Safari'}. Não achou? Toque nos três pontinhos <b>⋯</b> e depois em Compartilhar.</span></li>
+<li><span class="inst-ic">${ic('plus')}</span><span>Role a lista e toque em <b>Adicionar à Tela de Início</b>.</span></li>
+<li><span class="inst-ic">${ic('check')}</span><span>Toque em <b>Adicionar</b>, no canto de cima.</span></li></ol>
+<p class="mut">Pronto: o ícone ${dfNome()?'disfarçado ':''}aparece junto dos seus apps.</p>${n.chromeIOS?'':`<div class="inst-espaco"></div><div class="inst-seta" aria-hidden="true">${ic('arrow')}<span>Compartilhar fica aqui embaixo</span>${ic('arrow')}</div>`}`;
+ return topo+`<p class="lead">Seu navegador não mostrou o botão automático. Faça assim:</p>
+<ol class="inst-passos"><li><span class="inst-ic">${ic('grid')}</span><span>Toque no <b>menu</b> ${n.samsung?'(três tracinhos ≡, embaixo)':'(três pontinhos ⋮, no alto)'}.</span></li>
+<li><span class="inst-ic">${ic('plus')}</span><span>Toque em <b>${n.samsung?'Adicionar página a › Tela inicial':'Instalar app'}</b> ou <b>Adicionar à tela inicial</b>.</span></li>
+<li><span class="inst-ic">${ic('check')}</span><span>Confirme em <b>Instalar</b> ou <b>Adicionar</b>.</span></li></ol>
+<p class="mut">Não apareceu? Abra a Kunhã no <b>Chrome</b>: lá o botão funciona com um toque.</p>${copiarLink}`};
 V.inicio=()=>{const ativos=S.casos.filter(c=>c.status!=='conteúdo removido').length;
 const ilu=n=>L.ilu?L.ilu(n,'act-ilu'):'';
 const ops=[
@@ -275,7 +301,7 @@ ${ops.map(([k,i,t,d])=>`<li><button data-go="${k}"><span><b>${t}</b><small>${d}<
 </ul>
 <nav class="lines" aria-label="Telefones de ajuda"><a href="tel:190"><i aria-hidden="true"></i><span><b>Ligar 190</b><span>Polícia</span></span></a><a href="tel:180"><i aria-hidden="true"></i><span><b>Ligar 180</b><span>Ajuda à mulher</span></span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><b>WhatsApp 180</b><span>Por mensagem</span></span></a></nav>
 ${S.casos.length?`<a class="mini-link" href="#/casos">${ic('folder')} Meus registros: ${S.casos.length}${ativos?` (${ativos} em aberto)`:''}</a>`:''}
-${dfNome()?'':continuarCard().replace('cont-card','cont-card mini')}
+${instCard()}${dfNome()?'':continuarCard().replace('cont-card','cont-card mini')}
 ${!dfCfg().n&&!localStorage.getItem('lumina.dica-disfarce')?`<div class="card dica-df"><button class="x" data-act="df-dica-fechar" aria-label="Fechar esta dica">${ic('x')}</button><b>Esconder o app no celular</b><p class="mut">Troque o ícone por uma calculadora, receitas ou outro app.</p><button class="btn sec" data-act="df-ver">${ic('eyeoff')} Escolher um disfarce</button></div>`:''}`};
 
 /* Me atacaram — assistente em 4 passos */
@@ -507,7 +533,7 @@ ${dfPicker()}
 <h2>Pessoa de confiança</h2>${cs.length?`<ul class="list">${cs.map(c=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span></li>`).join('')}</ul>`:'<p class="mut">Nenhuma pessoa cadastrada ainda.</p>'}<a class="btn sec" href="#/sos">${ic('users')} ${cs.length?'Mudar contatos':'Escolher pessoa de confiança'}</a><p class="mut" style="font-size:.86rem;margin-top:8px">É a mesma lista do Socorro e do "Avisar que estou bem".</p>
 <h2>Demonstração</h2><p class="mut">Cria um registro de mentira, para mostrar o app a alguém.</p><button class="btn ghost" data-act="demo">Carregar caso fictício para demonstração</button>
 <details class="mais"><summary>Ver mais</summary>
-<h3>Instalar o app</h3>${deferredInstall?`<button class="btn" data-act="instalar">${ic('down')} Instalar a Kunhã</button>`:`<p class="mut">No Android (Chrome): menu ⋮ e depois Instalar app. No iPhone (Safari): Compartilhar e depois Adicionar à Tela de Início.</p>`}<p class="mut">Depois do primeiro acesso, funciona sem internet.</p>
+<h3>Instalar o app</h3>${ehInstalado()?`<p class="mut">A Kunhã já está na tela do seu celular.</p>`:`<button class="btn" data-act="instalar">${ic('plus')} Colocar na tela do celular</button>`}<p class="mut">Depois do primeiro acesso, funciona sem internet.</p>
 <h3>Sobre</h3><p class="mut">Projeto independente, sem vínculo com órgãos públicos. Não substitui orientação jurídica. Base legal citada: Decreto nº 12.976/2026, Lei nº 15.409/2026, Lei Maria da Penha e Código Penal. Inspirado em guias de segurança digital da Chayn, PEN America e Coalition Against Stalkerware, com texto próprio.</p></details>`};
 
 /* ---------- relógios ---------- */
@@ -574,7 +600,9 @@ const A={
   semdados:()=>{locked=false;S=structuredClone(BASE);render()},
   esqueci:b=>confirma(b,()=>{localStorage.removeItem('lumina.enc');locked=false;S=structuredClone(BASE);render()}),
   tirarpin:async()=>{S.pin=false;KEY=null;await salvar();toast('Senha tirada');render()},
-  instalar:async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render()}},
+  instalar:async()=>{if(deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){toast('Pronto! A Kunhã está na tela do seu celular.',3500);try{localStorage.setItem('lumina.instalado','1')}catch(e){}}}catch(e){ir('instalar');return}render();return}ir('instalar');scrollTo(0,0)},
+  'inst-fechar':()=>{try{localStorage.setItem('lumina.dica-instalar',String(Date.now()))}catch(e){}render()},
+  'inst-copiar':b=>copiar(location.origin+location.pathname,b),
   'ck-ok':()=>{checkin=null;toast('Que bom que você está bem.');render()},
   'ck-alerta':()=>{ir('sos');if(contatosConf().length)setTimeout(()=>L.sos.disparar(),200)},
   'golpes-reset':async()=>{S.golpes={};await salvar();render()},
@@ -696,7 +724,8 @@ addEventListener('scroll',()=>document.documentElement.classList.toggle('scrolle
 
 $('#sair').innerHTML=ic('exit')+'<span>Sair rápido</span>';$('#cfg').innerHTML=ic('cog');pintarTema();
 document.addEventListener('lumina:render',()=>{if(rota==='vigilancia'&&$('#raiox'))raiox();if(rota==='vigilancia'&&arg==='verificando'){if(NAT)vigEscanear();else ir('vigilancia')}});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(rota==='inicio'||rota==='instalar'){const y=scrollY;render.foco=false;render();scrollTo(0,y)}});
+addEventListener('appinstalled',()=>{deferredInstall=null;try{localStorage.setItem('lumina.instalado','1')}catch(e){}toast('Pronto! A Kunhã está na tela do seu celular.',3500);if(rota==='inicio'||rota==='instalar')render()});
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 /* Kunhã · Botão SOS

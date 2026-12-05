@@ -1026,3 +1026,16 @@ ul.m-procs{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
 .sem-mini svg{width:20px;height:20px;flex:none}
 .sem-dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
 .sem-dot.sem-vermelho{background:#E5432A}.sem-dot.sem-amarelo{background:#F2B705}.sem-dot.sem-verde{background:#2FA36B}
+.inst-card{position:relative;display:flex;gap:14px;align-items:flex-start;margin:18px 0;padding-right:52px;border:2px solid var(--co-soft)}
+.inst-card img{border-radius:14px;flex:none}.inst-card p{margin:4px 0 12px}.inst-card .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;color:var(--mut);display:grid;place-items:center;border-radius:99px}.inst-card .x svg{width:20px;height:20px}
+ol.inst-passos{list-style:none;counter-reset:ip;padding:0;margin:18px 0;display:grid;gap:12px}
+ol.inst-passos li{counter-increment:ip;display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--bg2);font-size:1.05rem}
+ol.inst-passos li::before{content:counter(ip);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--co);color:var(--on-co);font-weight:700}
+ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
+.inst-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--co-soft);color:var(--co-text)}.inst-ic svg{width:24px;height:24px}
+.inst-link{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;margin-top:8px}.inst-link code{flex:1 1 180px;overflow-wrap:anywhere;font-size:.9rem}
+.inst-espaco{height:70px}
+.inst-seta{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.9rem;padding:8px 14px;border-radius:14px;background:var(--co);color:var(--on-co);font-weight:700;animation:instBob 1.2s ease-in-out infinite}
+.inst-seta svg{width:20px;height:20px;transform:rotate(90deg)}
+@keyframes instBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+@media (prefers-reduced-motion: reduce){.inst-seta{animation:none}}
