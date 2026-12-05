@@ -239,11 +239,11 @@ Perfil responsável (se conhecido): ${c.perfil||'não identificado'}
 Publicado ou recebido em: ${dt(c.quando)}
 
 3. POR QUE É ILÍCITO
-Tipo indicado: ${t.n}.
+Tipo${tiposDe(c).length>1?'s':''} indicado${tiposDe(c).length>1?'s':''}: ${tiposTxt(c,'n')}.
 Relato: ${c.relato}
 
 4. PEDIDO
-Solicito a indisponibilização do conteúdo no prazo de referência de ${t.h} horas contadas desta notificação (${t.b}).${c.tipo==='intimo'?' Solicito também a marcação digital para impedir o reenvio do mesmo conteúdo (art. 7º, § 4º).':' Caso entendam por manter o conteúdo, solicito o fundamento e o meio de contestação.'}
+Solicito a indisponibilização do conteúdo no prazo de referência de ${t.h} horas contadas desta notificação (${t.b}).${tiposDe(c).includes('intimo')?' Solicito também a marcação digital para impedir o reenvio do mesmo conteúdo (art. 7º, § 4º).':' Caso entendam por manter o conteúdo, solicito o fundamento e o meio de contestação.'}
 Solicito ainda a preservação dos registros que permitam identificar autoria e materialidade, e a confirmação de recebimento com número de protocolo.
 
 5. EVIDÊNCIAS GUARDADAS PELA NOTIFICANTE
@@ -361,7 +361,11 @@ ${!dfCfg().n&&!localStorage.getItem('lumina.dica-disfarce')?`<div class="card di
 const prazoTxt=h=>h===1?'1 hora':h+' horas';
 // Decreto nº 12.976/2026: art. 7º, § 1º (íntimo: tirar do ar em até 2 h); art. 12, I e II (apagar OU explicar por que mantém, em 6 h ou 24 h).
 const oQueDeve=t=>t.h===2?'tirar o conteúdo do ar':'apagar ou explicar por que vai manter';
-const prazoBox=t=>t?`<div class="prazo" id="prazo-box"><span>Prazo de referência para resposta da plataforma</span><b>${prazoTxt(t.h)}</b><small>Conta a partir do seu pedido. Nesse prazo, a plataforma deve ${oQueDeve(t)}.</small></div>`:'<div id="prazo-box"></div>';
+/* Pode marcar mais de um tipo. O prazo e o pedido seguem o tipo mais urgente (o de prazo mais curto). */
+const tiposDe=c=>{const a=(Array.isArray(c?.tipos)&&c.tipos.length?c.tipos:[c?.tipo]).filter(k=>L.TIPOS[k]);return a.length?a:['outro']};
+const principal=ks=>ks.slice().sort((a,b)=>L.TIPOS[a].h-L.TIPOS[b].h)[0];
+const tiposTxt=(c,f='s')=>tiposDe(c).map(k=>L.TIPOS[k][f]).join(f==='s'?' · ':'; ');
+const prazoBox=(t,varios)=>t?`<div class="prazo" id="prazo-box"><span>Prazo de referência para resposta da plataforma</span><b>${prazoTxt(t.h)}</b><small>Conta a partir do seu pedido. Nesse prazo, a plataforma deve ${oQueDeve(t)}.${varios?' Você marcou mais de uma opção: vale o prazo mais curto.':''}</small></div>`:'<div id="prazo-box"></div>';
 const temDitado=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 V.agir=()=>{if(!F.arquivos)F={arquivos:[]};const tr=`<div class="step"><div class="trail" role="img" aria-label="Passo ${passo} de 4">${[1,2,3,4].map(i=>`<i class="${i<=passo?'on':''}"></i>`).join('')}</div><span class="mut" aria-hidden="true">Passo ${passo} de 4</span></div>`;
 const erro='<p id="f-erro" class="erro" role="alert" tabindex="-1" hidden></p>';
@@ -370,8 +374,8 @@ if(passo===1)return tr+`<h1>Primeiro, <em>sua segurança.</em></h1><p class="lea
 const aviso=F.risco?`<div class="card alert" style="margin-top:18px"><b>Sua segurança vem primeiro.</b><div class="sos"><a href="#/sos">${ic('siren')} Pedir socorro</a><a href="tel:190">${ic('phone')} Ligar 190</a><a class="alt" href="tel:180">${ic('phone')} Ligar 180</a></div><span class="mut">Você pode continuar depois.</span></div>`:'';
 if(passo===2&&F.perguntaIdade)return tr+`<h1>A pessoa nas imagens tem <em>menos de 18 anos?</em></h1><p class="lead">Isso muda o que é seguro fazer.</p>
 <button class="btn big danger" data-act="menor">Sim, tem menos de 18</button><button class="btn sec big" data-act="maior">Não, é adulta</button><button class="btn ghost" data-act="idade-voltar">${ic('left')} Voltar</button>`;
-if(passo===2)return tr+aviso+`<h1>O que fizeram <em>com você?</em></h1><p class="lead">Escolha o que mais parece com o seu caso.</p><form id="f-agir" novalidate>${erro}${Object.entries(L.TIPOS).map(([k,t])=>`<label class="opt tipo"><input type="radio" name="tipo" value="${k}" ${F.tipo===k?'checked':''}><span class="t">${t.s}</span></label>`).join('')}${prazoBox(L.TIPOS[F.tipo])}<button class="btn" style="margin-top:16px">Continuar ${ic('arrow')}</button></form>`;
-if(passo===3)return tr+`<h1>Guarde <em>a prova.</em></h1><p class="lead">Não apague nada. Guarde a conversa inteira.</p>${prazoBox(L.TIPOS[F.tipo])}${L.PASSOS_TIPO[F.tipo]?`<details class="card glow mais"><summary>Dicas para este caso</summary><ol class="steps">${L.PASSOS_TIPO[F.tipo].map(p=>`<li>${p}</li>`).join('')}</ol></details>`:''}
+if(passo===2)return tr+aviso+`<h1>O que fizeram <em>com você?</em></h1><p class="lead">Marque tudo o que aconteceu. Pode marcar mais de uma opção.</p><form id="f-agir" novalidate>${erro}${Object.entries(L.TIPOS).map(([k,t])=>`<label class="opt tipo"><input type="checkbox" name="tipo" value="${k}" ${(F.tipos||[]).includes(k)?'checked':''}><span class="t">${t.s}</span></label>`).join('')}${prazoBox(L.TIPOS[F.tipo],(F.tipos||[]).length>1)}<button class="btn" style="margin-top:16px">Continuar ${ic('arrow')}</button></form>`;
+if(passo===3)return tr+`<h1>Guarde <em>a prova.</em></h1><p class="lead">Não apague nada. Guarde a conversa inteira.</p>${prazoBox(L.TIPOS[F.tipo],tiposDe(F).length>1)}${(()=>{const d=[...new Set(tiposDe(F).flatMap(k=>L.PASSOS_TIPO[k]||[]))];return d.length?`<details class="card glow mais"><summary>Dicas para este caso</summary><ol class="steps">${d.map(p=>`<li>${p}</li>`).join('')}</ol></details>`:''})()}
 <form id="f-agir" style="margin-top:8px" novalidate>${erro}
 <div class="lab-row"><label for="relato">O que aconteceu</label>${temDitado?`<button type="button" class="mic" data-act="ditar" data-alvo="relato" aria-label="Falar em vez de digitar">${ic('mic')}<span>Falar</span></button>`:''}</div><textarea id="relato" name="relato" rows="4" required data-nome="O que aconteceu">${esc(F.relato)}</textarea>
 <div class="card glow obrig-box"><p class="mut" style="margin:0"><b>Os dois campos abaixo são obrigatórios para criar o pedido.</b> Sem saber o site e onde está o conteúdo, a plataforma não consegue achar a publicação para apagar. Ainda não sabe? Salve como rascunho e complete depois.</p>
@@ -382,7 +386,7 @@ if(passo===3)return tr+`<h1>Guarde <em>a prova.</em></h1><p class="lead">Não ap
 <label for="arq">Fotos da tela, áudios ou vídeos (se tiver)</label><input id="arq" type="file" multiple><div id="lista">${listaArq(F.arquivos)}</div>
 <p class="note">${ic('lock')}<span>O arquivo não sai do seu celular. A Kunhã cria uma marca que mostra que a prova não foi mudada. Guarde o arquivo original.</span></p><button class="btn">Continuar ${ic('arrow')}</button><button type="button" class="btn ghost" data-act="rascunho">${ic('file')} Salvar como rascunho e completar depois</button></form>`;
 return tr+`<h1>Quem está <em>pedindo?</em></h1><p class="lead">Estes dados vão no pedido para o site apagar. A Kunhã não envia nada sozinha.</p><form id="f-agir" novalidate>${erro}<label for="nome">Seu nome completo</label><input id="nome" name="nome" required autocomplete="name" data-nome="Seu nome completo" value="${esc(F.nome)}"><label for="contato">E-mail ou telefone seguro</label><input id="contato" name="contato" required data-nome="E-mail ou telefone" value="${esc(F.contato)}">
-<label for="qualidade">Você é</label><select id="qualidade" name="qualidade"><option>a própria vítima</option><option>representante legitimado da vítima</option>${F.tipo==='intimo'?'':'<option>terceira pessoa que presenciou</option>'}</select><button class="btn" style="margin-top:24px">${ic('file')} Criar pedido para o site apagar</button></form>`};
+<label for="qualidade">Você é</label><select id="qualidade" name="qualidade"><option>a própria vítima</option><option>representante legitimado da vítima</option>${tiposDe(F).includes('intimo')?'':'<option>terceira pessoa que presenciou</option>'}</select><button class="btn" style="margin-top:24px">${ic('file')} Criar pedido para o site apagar</button></form>`};
 V.menor=()=>`<a href="#/agir" class="back">${ic('left')} Voltar</a><h1>Não salve nem envie <em>a imagem.</em></h1><div class="card alert">Se a pessoa tem menos de 18 anos, guardar ou repassar a imagem é crime. Mesmo para denunciar. A Kunhã não guarda esse tipo de arquivo.</div>
 <h2>O que fazer agora</h2><ul class="list"><li>${ic('phone','')}<span>Ligue para o Disque 100. Atende 24 horas.</span></li><li>${ic('users')}<span>Procure um adulto de confiança, a polícia ou o Conselho Tutelar.</span></li><li>${ic('wifi')}<span>Denuncie o link na SaferNet: new.safernet.org.br/denuncie</span></li></ul>
 <div class="sos"><a href="tel:100">${ic('phone')} Ligar 100</a></div>${ext('https://new.safernet.org.br/denuncie','Denunciar na SaferNet')}`;
@@ -390,14 +394,14 @@ V.menor.hidden=true;
 function listaArq(a){return (a||[]).map(x=>`<div class="file"><b>${esc(x.nome)}</b><div class="hash"><span class="sr">Marca da prova: </span>${esc(x.hash)}</div></div>`).join('')}
 
 V.casos=()=>`<h1>Meus <em>registros</em></h1>${!S.guardar?`<div class="card warn">Seus registros somem quando você fecha o app. Para guardar, ligue "Guardar neste celular" em <a href="#/config">Configurações</a>.</div>`:''}
-${S.casos.length?`<ul class="index cases" style="margin-top:26px">${S.casos.map(c=>`<li><button data-go="caso/${c.id}"><span class="n">${ic('file')}</span><span><b>${esc(L.TIPOS[c.tipo].s)}</b><small>${esc(c.plataforma||'Site não informado')} · ${dt(c.criado)}</small><span class="chip ${faltaPedido(c).length?'warn':c.status==='conteúdo removido'?'ok':c.enviado?'':'bad'}" style="margin-top:8px">${esc(faltaPedido(c).length?'rascunho: falta completar':c.status||(c.enviado?'pedido enviado':'pedido a enviar'))}</span></span>${ic('chev')}</button></li>`).join('')}</ul>
+${S.casos.length?`<ul class="index cases" style="margin-top:26px">${S.casos.map(c=>`<li><button data-go="caso/${c.id}"><span class="n">${ic('file')}</span><span><b>${esc(tiposTxt(c))}</b><small>${esc(c.plataforma||'Site não informado')} · ${dt(c.criado)}</small><span class="chip ${faltaPedido(c).length?'warn':c.status==='conteúdo removido'?'ok':c.enviado?'':'bad'}" style="margin-top:8px">${esc(faltaPedido(c).length?'rascunho: falta completar':c.status||(c.enviado?'pedido enviado':'pedido a enviar'))}</span></span>${ic('chev')}</button></li>`).join('')}</ul>
 <button class="btn ghost" data-act="tudo" style="margin-top:24px">Apagar todos os dados</button>`:`<div class="empty"><p class="lead" style="margin-bottom:18px">Nada registrado ainda. Quando você guardar uma prova, ela aparece aqui.</p><button class="btn" data-go="agir">${ic('plus')} Me atacaram na internet</button></div>`}`;
 
 V.caso=()=>{const c=caso();if(!c)return `<h1>Registro não encontrado</h1><button class="btn" data-go="casos">Voltar</button>`;const t=L.TIPOS[c.tipo],falta=faltaPedido(c);
 const fim=c.enviado?c.enviado+t.h*36e5:0;
 return `<a href="#/casos" class="back">${ic('left')} Meus registros</a>
 <p class="label" style="margin:6px 0 4px">${falta.length?'Rascunho · falta completar':c.enviado?`Pedido enviado · ${hora(c.enviado)}${c.protocolo?' · protocolo '+esc(c.protocolo):''}`:'Pedido ainda não enviado'}</p>
-<h1 class="h-case">${esc(t.s)}</h1><p class="mut">${esc(c.plataforma||'Site não informado')} · registrado em ${dt(c.criado)}</p>
+<h1 class="h-case">${esc(tiposTxt(c))}</h1><p class="mut">${esc(c.plataforma||'Site não informado')} · registrado em ${dt(c.criado)}</p>
 ${c.risco?`<div class="card alert">Você disse que corre perigo. <a href="#/sos"><b>Pedir socorro</b></a>, ligue <b>190</b> ou <b>180</b>.</div>`:''}
 ${c.enviado?`<section class="timer" id="rel" aria-label="Prazo de referência para resposta da plataforma">
  <div class="tt"><span>Prazo de referência: até ${hora(fim)}</span><b>${prazoTxt(t.h)}</b></div>
@@ -734,7 +738,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='guardar'){S.guardar=t.checked;if(!t.checked){S.pin=false;KEY=null;bioTirar()}await salvar();toast(t.checked?'Seus dados vão ficar guardados neste celular.':'Nada será guardado.');render.foco=false;render()}
   if(t.id==='df-abrir'){const c=dfCfg();c.abrir=t.checked;dfGravar(c);toast(t.checked?'Vai abrir disfarçado.':'Vai abrir direto.')}
   if(t.dataset.ck2!==undefined){const i=+t.dataset.ck2;S.check=t.checked?[...new Set([...S.check,i])]:S.check.filter(x=>x!==i);await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y)}
-  if(t.name==='tipo'&&L.TIPOS[t.value]){const bx=$('#prazo-box');if(bx)bx.outerHTML=prazoBox(L.TIPOS[t.value]);F.tipo=t.value;const er=$('#f-erro');if(er)er.hidden=true}
+  if(t.name==='tipo'&&L.TIPOS[t.value]){const ks=[...document.querySelectorAll('input[name=tipo]:checked')].map(x=>x.value);F.tipos=ks;F.tipo=ks.length?principal(ks):undefined;const bx=$('#prazo-box');if(bx)bx.outerHTML=prazoBox(L.TIPOS[F.tipo],ks.length>1);const er=$('#f-erro');if(er)er.hidden=true}
   if(t.id==='arq'){for(const f of t.files)F.arquivos.push({nome:f.name,tamanho:f.size,hash:await sha(await f.arrayBuffer())});const l=$('#lista');if(l)l.innerHTML=listaArq(F.arquivos)}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter;
@@ -744,9 +748,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     try{await bioAtivar(v.pin);toast('Pronto. Agora a Kunhã abre com a sua digital ou o seu rosto.');render()}catch(x){if(er){er.textContent=x?.name==='NotAllowedError'?'Você cancelou ou o celular não reconheceu. Tente de novo.':'Este celular não deixou usar a digital aqui.';er.hidden=false}}break}
   case 'f-unlock':try{await desbloquear(v.pin);render()}catch(x){$('#pin-erro').hidden=false;$('#pin').value=''}break;
   case 'f-agir':{const falta=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());const er=$('#f-erro');
-    if(passo===2&&!v.tipo){er.textContent='Escolha uma opção.';er.hidden=false;er.focus();break}
+    if(passo===2){const ks=new FormData(f).getAll('tipo').filter(k=>L.TIPOS[k]);v.tipos=ks;v.tipo=ks.length?principal(ks):''}
+    if(passo===2&&!v.tipo){er.textContent='Marque pelo menos uma opção.';er.hidden=false;er.focus();break}
     if(falta){er.textContent='Falta preencher: '+(falta.dataset.nome||falta.labels?.[0]?.innerText||'campo')+(passo===3&&(falta.name==='plataforma'||falta.name==='link')?'. Sem isso a plataforma não acha o conteúdo para apagar. Se ainda não sabe, toque em "Salvar como rascunho".':'');er.hidden=false;falta.focus();er.scrollIntoView({block:'center'});break}}
-    Object.assign(F,v);if(passo===2&&F.tipo==='intimo'&&!F.adulta){F.perguntaIdade=true;render();scrollTo(0,0);break}
+    Object.assign(F,v);if(passo===2&&tiposDe(F).includes('intimo')&&!F.adulta){F.perguntaIdade=true;render();scrollTo(0,0);break}
     if(passo<4){passo++;render();scrollTo(0,0)}else{const id=Date.now();const {perguntaIdade,adulta,...dados}=F;S.casos.unshift({...dados,id,criado:id,registros:[]});F={};passo=1;await salvar();ir('caso/'+id)}break;
   case 'f-completar':{const er=$('#c-erro'),falta=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());
     if(falta){er.textContent='Falta preencher: '+falta.dataset.nome;er.hidden=false;falta.focus();break}
