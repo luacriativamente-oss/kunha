@@ -1104,3 +1104,77 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 #sair.exit svg{width:19px;height:19px}
 @media (min-width:960px){#sair.exit{bottom:calc(24px + var(--badge-room));right:24px}}
 @media print{#sair{display:none!important}}
+
+/* Isso é golpe? e Fique por Dentro (12/2026) */
+.cf-abas{margin:16px 0 4px}
+.cf-abas button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cf-abas button svg{width:18px;height:18px}
+.cf-form{margin-top:12px}
+.cf-priv{display:flex;gap:6px;align-items:flex-start;font-size:.86rem;margin:12px 0 0}
+.cf-priv svg{width:16px;height:16px;flex:none;margin-top:3px}
+.cf-res{margin-top:16px;scroll-margin-top:90px}
+.cf-res.cf-vermelho{background:var(--acc-soft)}
+.cf-res.cf-amarelo{background:var(--warn-soft)}
+.cf-res.cf-verde{background:var(--ok-soft)}
+.cf-sinais{list-style:none;padding:0;margin:12px 0}
+.cf-sinais li{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.cf-sinais li:last-child{border-bottom:0}
+.cf-ponto{width:14px;height:14px;border-radius:50%;flex:none;margin-top:5px;background:var(--mut)}
+.cf-r .cf-ponto{background:var(--acc)}.cf-a .cf-ponto{background:var(--warn)}.cf-v .cf-ponto{background:var(--ok)}.cf-i .cf-ponto{background:var(--co)}
+.cf-links{display:grid;gap:8px;margin:8px 0 18px}
+.cf-sempre{margin:22px 0 14px}
+.cf-sempre h2{display:flex;align-items:center;gap:8px;margin-top:0}
+.cf-sempre h2 svg,.rd-prot b svg{width:20px;height:20px}
+.rd-lista{list-style:none;padding:0;margin:18px 0}
+.rd-lista>li{margin:0 0 14px}
+.rd-not{position:relative;padding-top:18px}
+.rd-not .rd-ilu{float:right;width:72px;height:72px;margin:0 0 8px 12px}
+.rd-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rd-topo .mut{font-size:.86rem}
+.rd-not h2{margin:10px 0 6px;font-size:1.2rem;line-height:1.25}
+.rd-not p{margin:0 0 10px}
+.rd-prot{clear:both;background:var(--ok-soft);border-radius:16px;padding:12px 14px;margin:10px 0}
+.rd-prot b{display:flex;align-items:center;gap:8px;color:var(--ok)}
+.rd-prot ul{margin:8px 0 0;padding-left:20px}
+.rd-prot li{margin:4px 0}
+.rd-fonte{font-size:.84rem;margin:6px 0 0!important}
+.rd-confira a{text-decoration:none}
+.rd-confira a{box-sizing:border-box;width:100%;min-height:72px;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:var(--bg2);color:var(--ink)}
+.rd-confira a:hover{background:var(--card-h)}
+.rd-confira a>span{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.rd-confira a>svg{width:20px;height:20px;color:var(--mut);flex:none}
+
+/* Isso é golpe? e Fique por Dentro (12/2026) */
+.cf-abas{margin:16px 0 4px}
+.cf-abas button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cf-abas button svg{width:18px;height:18px}
+.cf-form{margin-top:12px}
+.cf-priv{display:flex;gap:6px;align-items:flex-start;font-size:.86rem;margin:12px 0 0}
+.cf-priv svg{width:16px;height:16px;flex:none;margin-top:3px}
+.cf-res{margin-top:16px;scroll-margin-top:90px}
+.cf-res.cf-vermelho{background:var(--acc-soft)}
+.cf-res.cf-amarelo{background:var(--warn-soft)}
+.cf-res.cf-verde{background:var(--ok-soft)}
+.cf-sinais{list-style:none;padding:0;margin:12px 0}
+.cf-sinais li{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.cf-sinais li:last-child{border-bottom:0}
+.cf-ponto{width:14px;height:14px;border-radius:50%;flex:none;margin-top:5px;background:var(--mut)}
+.cf-r .cf-ponto{background:var(--acc)}.cf-a .cf-ponto{background:var(--warn)}.cf-v .cf-ponto{background:var(--ok)}.cf-i .cf-ponto{background:var(--co)}
+.cf-links{display:grid;gap:8px;margin:8px 0 18px}
+.cf-sempre{margin:22px 0 14px}
+.cf-sempre h2{display:flex;align-items:center;gap:8px;margin-top:0}
+.cf-sempre h2 svg,.rd-prot b svg{width:20px;height:20px}
+.rd-lista{list-style:none;padding:0;margin:18px 0}
+.rd-lista>li{margin:0 0 14px}
+.rd-not{position:relative;padding-top:18px}
+.rd-not .rd-ilu{float:right;width:72px;height:72px;margin:0 0 8px 12px}
+.rd-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rd-topo .mut{font-size:.86rem}
+.rd-not h2{margin:10px 0 6px;font-size:1.2rem;line-height:1.25}
+.rd-not p{margin:0 0 10px}
+.rd-prot{clear:both;background:var(--ok-soft);border-radius:16px;padding:12px 14px;margin:10px 0}
+.rd-prot b{display:flex;align-items:center;gap:8px;color:var(--ok)}
+.rd-prot ul{margin:8px 0 0;padding-left:20px}
+.rd-prot li{margin:4px 0}
+.rd-fonte{font-size:.84rem;margin:6px 0 0!important}
+.rd-confira a{text-decoration:none}

@@ -75,6 +75,7 @@ const P={
  sparkles:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
  flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
  finger:'<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+ mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>',
  link:'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>'
 };
 const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]||''}</svg>`;
@@ -215,7 +216,7 @@ function render(){
   if(rota==='config'&&!locked)L.bioMostrar?.();
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança',dados:'Seus dados'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança',confere:'Isso é golpe?',radar:'Fique por Dentro',dados:'Seus dados'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -341,7 +342,9 @@ V.instalar=()=>{const n=navInfo(),link=location.origin+location.pathname,nome=df
 V.inicio=()=>{const ativos=S.casos.filter(c=>c.status!=='conteúdo removido').length;
 const ilu=n=>L.ilu?L.ilu(n,'act-ilu'):'';
 const ops=[
+ ['confere','confere','Isso é golpe? Confira aqui','E-mail, número ou empresa: descubra antes de responder'],
  ['match','coracao','Não caia no golpe do “amor”','Confira antes de confiar'],
+ ['radar','radar','Fique por Dentro','Golpes que estão acontecendo agora e como se proteger'],
  ['protecao','escudo','Quero me proteger','12 passos fáceis e treino contra golpes'],
  ['vigilancia','olho','Acho que estão me vigiando','Checar meu celular passo a passo'],
  ['agir','balao','Me atacaram na internet','Guardar provas e pedir para apagar']];
@@ -610,6 +613,114 @@ function bioBloco(){
 <button class="btn" data-act="bio-ativar">${ic('finger')} Usar minha digital</button>
 <form id="bio-form" hidden><label for="bio-pin">Para confirmar, digite o seu código da Kunhã</label><input id="bio-pin" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" required autocomplete="off"><p id="bio-pin-erro" class="erro" role="alert" hidden>Código errado.</p><button class="btn">Confirmar e pôr a digital</button></form></div></div>`}
 L.bioMostrar=async()=>{const b=document.getElementById('bio-box');if(b&&await bioPode())b.hidden=false};
+/* ---------- Isso é golpe? Conferir e-mail, número ou empresa ----------
+   Tudo é conferido no celular. Só saem: o domínio do e-mail (para ver se ele recebe e-mail, via DNS público do Google),
+   o DDD (BrasilAPI) e o CNPJ (Receita Federal via BrasilAPI). Nada fica salvo. */
+const MARCAS={'caixa':['caixa.gov.br'],'itau':['itau.com.br'],'bradesco':['bradesco.com.br'],'nubank':['nubank.com.br'],'santander':['santander.com.br'],'inter':['bancointer.com.br','inter.co'],
+ 'bancodobrasil':['bb.com.br'],'bb':['bb.com.br'],'gov':['gov.br'],'receita':['gov.br'],'inss':['gov.br','inss.gov.br'],'correios':['correios.com.br'],'mercadolivre':['mercadolivre.com.br','mercadolivre.com'],
+ 'mercadopago':['mercadopago.com.br','mercadopago.com'],'shopee':['shopee.com.br'],'magalu':['magazineluiza.com.br','magalu.com'],'amazon':['amazon.com.br','amazon.com'],'picpay':['picpay.com'],'serasa':['serasa.com.br'],
+ 'detran':['gov.br'],'pix':['bcb.gov.br'],'bancocentral':['bcb.gov.br'],'netflix':['netflix.com'],'whatsapp':['whatsapp.com'],'instagram':['instagram.com','mail.instagram.com'],'facebook':['facebook.com','facebookmail.com']};
+const GRATIS=['gmail.com','hotmail.com','outlook.com','live.com','yahoo.com','yahoo.com.br','bol.com.br','uol.com.br','icloud.com','proton.me','protonmail.com','terra.com.br','ig.com.br','msn.com','aol.com','gmx.com'];
+const TLD_RUIM=['xyz','top','click','shop','online','site','live','icu','buzz','monster','cyou','rest','sbs','cfd','vip','win','loan','work','info','support'];
+const DDDS='11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' ');
+const PAISES={'1':'Estados Unidos ou Canadá','7':'Rússia','44':'Reino Unido','62':'Indonésia','63':'Filipinas','84':'Vietnã','91':'Índia','92':'Paquistão','212':'Marrocos','234':'Nigéria','233':'Gana','254':'Quênia','27':'África do Sul','86':'China','880':'Bangladesh','351':'Portugal','34':'Espanha','54':'Argentina','595':'Paraguai','591':'Bolívia','51':'Peru','57':'Colômbia','58':'Venezuela','52':'México'};
+const tmo=ms=>{try{return AbortSignal.timeout(ms)}catch(e){return undefined}};
+const semNorm=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const sinal=(n,t,d)=>({n,t,d}); // n: 'r' vermelho, 'a' amarelo, 'v' verde, 'i' informação
+async function dnsTem(dom,tipo){const r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(dom)+'&type='+tipo,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:tmo(8000)});const j=await r.json();return j.Status===0&&(j.Answer||[]).length>0}
+async function conferirEmail(txt){const s=[];const e=String(txt||'').trim().toLowerCase();
+  const m=e.match(/^([^\s@]+)@([a-z0-9.-]+\.[a-z]{2,})$/);if(!m)return [sinal('r','Este e-mail está escrito errado.','Falta o @ ou o final (.com, .com.br). Confira se copiou certo.')];
+  const [,user,dom]=m;const u=semNorm(user),d=semNorm(dom),sld=d.split('.').slice(-3).join('.'),tld=d.split('.').pop();
+  const gratis=GRATIS.includes(d);const marcaNoNome=Object.keys(MARCAS).filter(k=>k.length>2&&(u.replace(/[^a-z]/g,'').includes(k)));
+  const oficialDe=Object.entries(MARCAS).find(([,ds])=>ds.some(o=>d===o||d.endsWith('.'+o)));
+  const marcaNoDom=Object.keys(MARCAS).filter(k=>k.length>2&&d.replace(/[^a-z]/g,'').includes(k));
+  if(gratis&&marcaNoNome.length)s.push(sinal('r','Diz ser de empresa, mas é e-mail gratuito.',`O nome fala em "${marcaNoNome[0]}", mas o e-mail é do ${dom}. Banco, governo e loja de verdade não usam Gmail, Hotmail ou parecidos.`));
+  else if(gratis)s.push(sinal('i','É um e-mail gratuito, de pessoa comum.','Qualquer um cria um desses em minutos. Se a mensagem diz ser de banco, governo ou loja, é golpe.'));
+  if(oficialDe)s.push(sinal('v',`O endereço termina no site oficial (${oficialDe[1][0]}).`,'Mesmo assim, golpista consegue imitar o remetente. Não clique no link: entre pelo app ou digite o site você mesma.'));
+  else if(!gratis&&marcaNoDom.length)s.push(sinal('r','Imita o nome de uma empresa conhecida.',`O endereço usa "${marcaNoDom[0]}", mas não é o site oficial. Isso é típico de golpe.`));
+  if(/[0-9]/.test(d.split('.')[0])&&!oficialDe)s.push(sinal('a','O endereço tem números misturados.','Golpistas trocam letras por números (como 0 no lugar de o) para parecer verdadeiro.'));
+  if((d.match(/-/g)||[]).length>=2)s.push(sinal('a','O endereço tem muitos tracinhos.','Sites oficiais costumam ter nome curto e simples.'));
+  if(TLD_RUIM.includes(tld))s.push(sinal('a',`Termina em ".${tld}".`,'Esse final é barato e muito usado em golpes. Empresas brasileiras costumam usar .com.br ou .gov.br.'));
+  if(!gratis&&!oficialDe){try{const mx=await dnsTem(sld.split('.').length>2&&sld.endsWith('.br')?sld:d,'MX');
+      if(!mx){const a=await dnsTem(d,'A');s.push(a?sinal('a','Este endereço não está pronto para receber e-mail.','Se você responder, a resposta pode não chegar. Empresa de verdade recebe e-mail no próprio endereço.'):sinal('r','Este endereço não existe na internet.','O site do e-mail nem existe. Quem te escreveu disfarçou o endereço ou ele já foi tirado do ar.'))}
+      else s.push(sinal('i','O endereço recebe e-mail.','Isso só mostra que ele existe. Não diz se é de confiança.'))}catch(x){}}
+  return s}
+function conferirNumero(txt){const s=[];let raw=String(txt||'').trim();const mais=raw.startsWith('+')||raw.startsWith('00');let d=raw.replace(/\D/g,'');if(raw.startsWith('00'))d=d.slice(2);
+  if(d.length<8)return [sinal('r','Número muito curto.','Confira se copiou o número inteiro, com o DDD.')];
+  if(/^0?(800)/.test(d))return [sinal('i','Começa com 0800: ligação grátis de empresa.','Empresas usam 0800. Mas golpista pode mandar você ligar para um 0800 falso. Confira o número no site oficial ou atrás do seu cartão.')];
+  if(/^0?(303)/.test(d))return [sinal('a','Começa com 0303: é ligação de venda (telemarketing).','Por regra da Anatel, ligação de venda usa 0303. Você pode bloquear essas ligações no site Não Me Perturbe.')];
+  if(/^(4004|4003|4002|3003|4020|4090|4062)/.test(d)&&d.length===8)return [sinal('i','É número de atendimento de empresa (4004, 3003 e parecidos).','Confira se é o mesmo número do site oficial ou do verso do cartão antes de passar qualquer dado.')];
+  if(mais&&!d.startsWith('55')){const cod=['880','595','591','351','234','233','254','212'].find(c=>d.startsWith(c))||['91','92','84','62','63','44','86','27','34','54','51','57','58','52'].find(c=>d.startsWith(c))||(d.startsWith('1')?'1':d.startsWith('7')?'7':'');
+    s.push(sinal('r',`É um número de fora do Brasil${cod&&PAISES[cod]?` (${PAISES[cod]})`:''}.`,'Muitos golpes por WhatsApp usam números de outros países, com oferta de emprego, curtidas pagas ou investimento. Se você não conhece a pessoa, não responda.'));return s}
+  if(d.startsWith('55')&&d.length>=12)d=d.slice(2);d=d.replace(/^0/,'');if(d.length>11&&/^\d{2}(\d{2})/.test(d))d=d.slice(2);
+  const ddd=d.slice(0,2),resto=d.slice(2);
+  if(d.length<10){s.push(sinal('a','Falta o DDD.','Digite o número com DDD para conferir a região.'));return s}
+  if(!DDDS.includes(ddd))s.push(sinal('r',`O DDD ${ddd} não existe no Brasil.`,'Número com DDD que não existe é falso ou foi digitado errado.'));
+  else s.push(sinal('i',`DDD ${ddd}: número brasileiro.`,'Número de celular pode ser de qualquer pessoa. Ver o número não diz se ela é de confiança.'));
+  if(resto.length===9&&resto[0]!=='9')s.push(sinal('a','Este celular está num formato estranho.','Celular no Brasil começa com 9 depois do DDD.'));
+  if(resto.length===8&&/^[2-5]/.test(resto))s.push(sinal('i','É telefone fixo.','Golpistas também ligam de fixo dizendo ser do banco. Desligue e ligue você para o número do cartão.'));
+  return s}
+function cnpjValido(c){c=String(c).replace(/\D/g,'');if(c.length!==14||/^(\d)\1+$/.test(c))return false;const calc=n=>{let p=n-7,t=0;for(let i=0;i<n;i++){t+=+c[i]*p--;if(p<2)p=9}const r=t%11;return r<2?0:11-r};return calc(12)===+c[12]&&calc(13)===+c[13]}
+async function conferirEmpresa(txt){const s=[];const so=String(txt||'').replace(/\D/g,'');
+  if(so.length===14||(/^[\d.\-\/\s]+$/.test(String(txt).trim())&&so.length>=11)){
+    if(!cnpjValido(so))return {s:[sinal('r','Este CNPJ não existe.','O número está errado ou foi inventado. Empresa de verdade tem CNPJ válido.')]};
+    try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+so,{signal:tmo(12000)});if(r.status===404)return {s:[sinal('r','CNPJ não encontrado na Receita Federal.','Se te passaram esse número como de uma empresa, desconfie.')]};if(!r.ok)throw 0;const j=await r.json();
+      const sit=String(j.descricao_situacao_cadastral||'');const ab=j.data_inicio_atividade?new Date(j.data_inicio_atividade+'T12:00'):null;const meses=ab?(Date.now()-ab)/(30*864e5):99;
+      s.push(sit==='ATIVA'?sinal('v','A empresa está ativa na Receita Federal.','Isso mostra que ela existe. Não garante que a oferta é verdadeira: golpistas usam nome de empresa real.'):sinal('r',`A empresa está ${sit.toLowerCase()||'irregular'} na Receita Federal.`,'Empresa que não está ativa não deveria estar vendendo nem contratando.'));
+      if(meses<6)s.push(sinal('a','A empresa foi aberta há menos de 6 meses.','Muitos golpes usam empresas abertas há pouco tempo. Pesquise reclamações antes de pagar.'));
+      return {s,emp:j}}catch(x){return {s:[sinal('i','Não deu para consultar a Receita agora.','Confira sua internet e tente de novo.')]}}}
+  return {s:[sinal('i','Pesquise o nome da empresa antes de pagar.','Use os botões abaixo para ver reclamações e se ela é autorizada.')],nome:String(txt).trim()}}
+const SEM_TXT={vermelho:['Cuidado: tem cara de golpe','Não responda, não clique em links e não pague nada.'],amarelo:['Atenção: confira antes','Achamos pontos estranhos. Pergunte a alguém de confiança antes de seguir.'],verde:['Não achamos sinais de golpe','Isso não garante que é seguro. Siga os cuidados abaixo.'],'':['Confira com calma','Siga os cuidados abaixo.']};
+function confereRes(tipo,v,s,extra){
+  const cor=s.some(x=>x.n==='r')?'vermelho':s.some(x=>x.n==='a')?'amarelo':s.some(x=>x.n==='v')?'verde':'';const [t,d]=SEM_TXT[cor];
+  const q=encodeURIComponent(`"${v}" golpe`);
+  const links=tipo==='empresa'?[ext('https://www.reclameaqui.com.br/busca/?q='+encodeURIComponent(extra?.emp?.nome_fantasia||extra?.emp?.razao_social||v),'Ver reclamações no Reclame Aqui'),ext('https://www.consumidor.gov.br/','Reclamar no Consumidor.gov.br'),ext('https://www.google.com/search?q='+encodeURIComponent(`"${extra?.emp?.razao_social||v}" golpe`),'Pesquisar "golpe" no Google')]
+    :[ext('https://www.google.com/search?q='+q,'Pesquisar se outras pessoas caíram')];
+  const emp=extra?.emp?`<dl class="kv" style="margin-top:10px"><div class="wide"><dt>Nome na Receita</dt><dd>${esc(extra.emp.razao_social||'-')}</dd></div><div><dt>Nome fantasia</dt><dd>${esc(extra.emp.nome_fantasia||'-')}</dd></div><div><dt>Aberta em</dt><dd>${extra.emp.data_inicio_atividade?esc(new Date(extra.emp.data_inicio_atividade+'T12:00').toLocaleDateString('pt-BR')):'-'}</dd></div><div class="wide"><dt>Cidade</dt><dd>${esc([extra.emp.municipio,extra.emp.uf].filter(Boolean).join(' · ')||'-')}</dd></div></dl>`:'';
+  return `<div class="sem-res cf-res cf-${cor||'nada'}" tabindex="-1">${L.semaforo?L.semaforo(cor):''}<div><span class="sem-t">${t}</span><span class="mut">${d}</span></div></div>
+<ul class="cf-sinais">${s.map(x=>`<li class="cf-${x.n}"><span class="cf-ponto" aria-hidden="true"></span><span><b>${esc(x.t)}</b><br><span class="mut">${esc(x.d)}</span></span></li>`).join('')}</ul>${emp}
+<div class="cf-links">${links.join('')}</div>`}
+const CF_ABAS={email:['E-mail','mail','Cole o e-mail que te escreveu','nome@empresa.com.br','email'],numero:['Número','phone','Número de telefone ou WhatsApp','(98) 99999-0000 ou +55...','tel'],empresa:['Empresa','building','CNPJ ou nome da empresa','00.000.000/0000-00 ou nome','text']};
+V.confere=()=>{const ab=CF_ABAS[arg]?arg:'email';const [,,lab,ph,tp]=CF_ABAS[ab];
+return `<span class="eyebrow">Conferir golpe</span><h1>Isso é <em>golpe?</em></h1><p class="lead">Recebeu mensagem estranha? Confira o e-mail, o número ou a empresa antes de responder.</p>
+<div class="seg cf-abas" role="tablist">${Object.entries(CF_ABAS).map(([k,[t,i]])=>`<button role="tab" data-go="confere/${k}" aria-selected="${k===ab}" class="${k===ab?'on':''}">${ic(i)} ${t}</button>`).join('')}</div>
+<form id="f-confere" class="card glow cf-form" data-tipo="${ab}"><label for="cf-v">${lab}</label><input id="cf-v" name="v" type="${tp==='email'?'email':'text'}" inputmode="${tp==='tel'?'tel':tp==='email'?'email':'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="${ph}">
+<button class="btn" style="margin-top:12px">${ic('search')} Conferir agora</button><p class="mut cf-priv">${ic('lock')} Nada fica salvo. ${ab==='email'?'Só o final do e-mail (depois do @) é consultado na internet.':ab==='numero'?'O número é conferido aqui no celular.':'O CNPJ é consultado na Receita Federal.'}</p></form>
+<div id="r-confere" aria-live="polite"></div>
+<section class="card cf-sempre"><h2>${ic('shield')} Sempre vale</h2><ul class="steps"><li>Banco, governo e loja nunca pedem senha, código que chegou por SMS ou Pix para "liberar" algo.</li><li>Na dúvida, desligue ou feche a mensagem e procure você mesma o contato oficial.</li><li>Pressa e ameaça ("sua conta vai ser bloqueada hoje") são sinais de golpe.</li><li>Caiu? Ligue para o seu banco na hora e registre ocorrência.</li></ul></section>
+<a class="card dados-link" href="#/radar">${ic('radar')}<span><b>Fique por Dentro</b><small>Golpes que estão acontecendo agora</small></span>${ic('chev')}</a>`};
+L.conferir={email:conferirEmail,numero:conferirNumero,empresa:conferirEmpresa,cnpjValido};
+
+/* ---------- Fique por Dentro (Radar de golpes) ----------
+   Conteúdo do módulo Radar de golpes, verificado pela equipe (revisão de 05/12/2026), no visual da Kunhã.
+   Regras: só notícia verificada; sem nomes, lugares, valores ou fotos; toda notícia diz o que fazer. */
+const RADAR_REV='05/12/2026';
+const RADAR=[
+ {d:'02/12/2026',tipo:'golpe',ilu:'r_doente',t:'Dizia estar doente para pedir dinheiro',
+  como:'A pessoa conquista a confiança pela internet e, depois de um tempo, diz que está doente e precisa de dinheiro para o tratamento. Os pedidos voltam sempre.',
+  prot:['Não mande dinheiro para quem você só conhece pela internet, mesmo com uma história triste.','Converse com alguém de confiança antes de decidir.'],fonte:'Mix Vale, 02/12/2026'},
+ {d:'18/11/2026',tipo:'golpe',ilu:'r_rosto',t:'Usou o rosto da namorada para entrar no banco dela',
+  como:'Ele usou o reconhecimento facial da namorada para entrar no aplicativo do banco dela e mexer no dinheiro dela.',
+  prot:['Não deixe outra pessoa mexer no app do seu banco.','Não faça reconhecimento facial no celular de outra pessoa.','Não passe sua senha.','Se aconteceu, avise o banco e registre ocorrência.'],fonte:'Acessa.com, 18/11/2026'},
+ {d:'20/10/2026',tipo:'golpe',ilu:'r_policial',t:'Dizia ser policial e ameaçava quando ela desconfiava',
+  como:'Ele dizia ser policial para ganhar confiança. Quando ela começava a desconfiar, ele ameaçava.',
+  prot:['Profissão contada pela internet pode ser mentira.','Ameaça é crime: guarde as mensagens e procure a polícia.'],fonte:'Jornal Correio, 20/10/2026'},
+ {d:'26/05/2026',tipo:'golpe',ilu:'r_presente',t:'Fingiu ser cantor famoso e cobrou taxa para mandar presente',
+  como:'Ele fingia ser um cantor famoso, prometeu mandar um presente, um celular, e cobrou uma taxa para a entrega.',
+  prot:['Pessoa famosa não pede dinheiro por mensagem.','Presente que exige taxa para chegar é golpe.'],fonte:'Polícia Civil de Goiás, 26/05/2026'},
+ {d:'20/05/2026',tipo:'direito',ilu:'r_lei',t:'Foto íntima publicada sem autorização tem que sair do ar em até 2 horas',
+  como:'Depois de avisada, a plataforma tem até duas horas para tirar do ar a foto ou o vídeo íntimo. Quem avisa é a própria vítima ou quem a representa, sem precisar de ordem da Justiça.',
+  prot:['Use "Me atacaram na internet" na Kunhã para guardar a prova e criar o pedido para a plataforma.'],go:'agir',fonte:'Decreto nº 12.976/2026'}];
+const CONFIRA=[['Projeto Comprova','https://www.projetocomprova.com.br/','Ver checagens e mandar conteúdo suspeito pelo WhatsApp (11) 97045-4984'],['Aos Fatos','https://www.aosfatos.org/','Ver checagens e conversar com a robô Fátima'],['Boatos.org','https://www.boatos.org/','Pesquisar se o boato já foi desmentido'],['Brasil contra Fake','https://www.gov.br/secom/pt-br/fatos/brasil-contra-fake','Ler desmentidos sobre programas e benefícios federais']];
+V.radar=()=>`<span class="eyebrow">Fique por Dentro</span><h1>Radar de <em>golpes</em></h1><p class="lead">Fique por dentro dos golpes que estão acontecendo. Em cada notícia, você vê como o golpe funciona e o que fazer para se proteger.</p>
+<p class="note">${ic('check')}<span>O que aparece aqui é verificado pela equipe antes de ser publicado. Última revisão: ${RADAR_REV}.</span></p>
+<ul class="rd-lista">${RADAR.map(n=>`<li><article class="card rd-not">${L.ilu?L.ilu(n.ilu,'rd-ilu'):''}<div class="rd-topo"><span class="chip ${n.tipo==='direito'?'ok':'bad'}">${n.tipo==='direito'?'Seu direito':'Golpe'}</span><span class="mut">${n.d}</span></div>
+<h2>${esc(n.t)}</h2><p>${esc(n.como)}</p><div class="rd-prot"><b>${ic('shield')} ${n.tipo==='direito'?'O que você pode fazer':'Como se proteger'}</b><ul>${n.prot.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${n.go?`<a class="btn sec" href="#/${n.go}" style="margin-top:10px">Ir para Me atacaram ${ic('arrow')}</a>`:''}</div>
+<p class="mut rd-fonte">Fonte: ${esc(n.fonte)}</p></article></li>`).join('')}</ul>
+<h2>Antes de acreditar, <em>confira</em></h2><p class="mut">Viu uma notícia, áudio ou corrente e ficou na dúvida? Estes sites mostram se é falso.</p>
+<ul class="acts rd-confira">${CONFIRA.map(([n,u,d])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(n)}</b><small>${esc(d)}</small></span>${ic('ext')}</a></li>`).join('')}</ul>
+<a class="card dados-link" href="#/confere">${ic('search')}<span><b>Isso é golpe?</b><small>Confira um e-mail, número ou empresa</small></span>${ic('chev')}</a>`;
+
 /* Configurações */
 V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configurações</span><h1>Configu<wbr>rações</h1>
 <a class="card dados-link" href="#/dados">${ic('lock')}<span><b>Seus dados</b><small>O que fica no celular, o que sai e como apagar</small></span>${ic('chev')}</a>
@@ -780,6 +891,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
        ['Notícias',`https://www.google.com/search?tbm=nws&q=${qq}`,'Reportagens que citam o nome.']]
      .map(([t,u,d],i)=>`<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span class="n">${String(i+1).padStart(2,'0')}</span><span><b>${esc(t)}</b><small>${esc(d)}</small></span>${ic('ext')}</a></li>`).join('')}</ul>
     <p class="mut" style="margin-top:10px">Nome igual não é a mesma pessoa. Confira data de nascimento, cidade e nome da mãe antes de qualquer conclusão.</p>`);break}
+  case 'f-confere':{const tipo=f.dataset.tipo,val=(v.v||'').trim();if(!val)break;res('r-confere','<p class="mut" style="margin-top:12px">Conferindo…</p>');if(btn)btn.disabled=true;
+    let s,extra=null;try{if(tipo==='empresa'){extra=await L.conferir.empresa(val);s=extra.s}else s=await L.conferir[tipo](val)}catch(x){s=[{n:'i',t:'Não deu para conferir agora.',d:'Tente de novo em instantes.'}]}
+    if(btn)btn.disabled=false;res('r-confere',confereRes(tipo,val,s,extra));const rr=$('#r-confere .cf-res');if(rr){rr.scrollIntoView({behavior:'smooth',block:'start'});rr.focus({preventScroll:true})}break}
   case 'f-cnpj':{const c=v.cn.replace(/\D/g,'');if(c.length!==14){res('r-cnpj','<div class="card alert" style="margin-top:12px">O CNPJ tem 14 dígitos.</div>');break}
     res('r-cnpj','<p class="mut" style="margin-top:12px">Consultando a Receita Federal…</p>');
     try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(r.status===404){res('r-cnpj','<div class="card alert" style="margin-top:12px"><b>CNPJ não encontrado na Receita.</b> Se ele te passou esse número, desconfie.</div>');break}if(!r.ok)throw 0;const j=await r.json();
