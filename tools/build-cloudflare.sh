@@ -7,6 +7,7 @@ D=cloudflare/public
 rm -rf "$D" && mkdir -p "$D"
 cp index.html landing.html sw.js manifest*.webmanifest "$D"/
 cp -r css js icons img "$D"/
+cp docs/mapa-do-app.html "$D"/mapa-do-app.html
 cat > "$D/_headers" <<'H'
 /*
   X-Content-Type-Options: nosniff

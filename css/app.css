@@ -1235,3 +1235,11 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .f-com-resp textarea{margin-top:6px}
 .f-com-resp .btn{margin-top:10px}
 .com-vazio{text-align:center}
+
+/* Logo oficial (12/2026): imagem; a versão clara aparece no tema escuro */
+.brand .logo{display:block;height:44px;width:auto}
+.brand .logo-escuro{display:none}
+html[data-theme=dark] .brand .logo-claro{display:none}
+html[data-theme=dark] .brand .logo-escuro{display:block}
+.lock .brand .logo{height:72px}
+.nav-brand .logo{height:40px}

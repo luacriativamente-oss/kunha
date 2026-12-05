@@ -194,7 +194,7 @@ function lerRota(){const h=location.hash.replace(/^#\/?/,'').split('/');rota=h[0
 function ir(r){if(location.hash==='#/'+r)render();else location.hash='#/'+r}
 L.ir=ir;
 function navHTML(){
-  return `<a class="brand nav-brand" href="#/inicio" aria-label="Kunhã, início"><span class="word">Kunh<em>ã</em></span><span class="mark" aria-hidden="true"></span></a>`+NAV.map(([k,t,i])=>{
+  return `<a class="brand nav-brand" href="#/inicio" aria-label="Kunhã, início"><img class="logo logo-claro" src="img/logo-kunha.png" alt="" width="163" height="48"><img class="logo logo-escuro" src="img/logo-kunha-escuro.png" alt="" width="163" height="48"></a>`+NAV.map(([k,t,i])=>{
     const on=rota===k||(k==='casos'&&rota==='caso');
     return `<a href="#/${k}" class="${on?'on':''} ${k==='sos'?'n-sos':''}" ${on?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`}).join('')+`<p class="nav-foot">Tudo o que você registra fica neste celular. <a href="#/dados">Seus dados</a></p>`;
 }
@@ -365,7 +365,7 @@ const PROC_DEMO={hits:{hits:[{_source:{classe:{nome:'Ação Penal · Procediment
 
 /* ---------- telas ---------- */
 const V={};
-V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunh<em>ã</em></span><span class="mark"></span></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos neste celular com o seu código da Kunhã.</p>
+V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><img class="logo logo-claro" src="img/logo-kunha.png" alt="" width="163" height="48"><img class="logo logo-escuro" src="img/logo-kunha-escuro.png" alt="" width="163" height="48"></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos neste celular com o seu código da Kunhã.</p>
 ${bioTem()?`<button class="btn bio-btn" data-act="bio-entrar">${ic('finger')} Entrar com a digital ou o rosto</button><p id="bio-erro" class="erro" role="alert" hidden>Não deu certo. Tente de novo ou use o seu código.</p><p class="mut bio-ou">ou digite o código</p>`:''}
 <form id="f-unlock"><label for="pin">Seu código da Kunhã</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12" aria-describedby="pin-aviso"><p id="pin-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><p id="pin-erro" class="erro" role="alert" hidden>Código errado. Tente de novo.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
 <a class="btn danger" href="#/sos" style="margin-bottom:10px">${ic('siren')} Estou em perigo</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci o código (apagar tudo)</button></div>`;
