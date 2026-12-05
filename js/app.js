@@ -110,6 +110,34 @@ L.toast=toast;
 async function copiar(txt,b){try{await navigator.clipboard.writeText(txt);toast('Copiado');if(b)b.innerHTML=ic('check')+' Copiado'}catch(e){toast('Não foi possível copiar. Selecione o texto e copie manualmente.')}}
 function baixar(nome,data){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 
+/* ---------- disfarce do app (ícone, nome e tela da frente) ----------
+   Fica em localStorage 'lumina.disfarce', fora da senha de propósito: precisa valer antes de destravar. */
+const DF={kunha:['Kunhã'],receitas:['Receitas'],calculadora:['Calculadora'],tempo:['Tempo'],maquiagem:['Beleza'],notas:['Notas']};
+const DF_COR={receitas:'#F28C28',calculadora:'#2B2B2B',tempo:'#3B9EFF',maquiagem:'#E8A0B4',notas:'#F6C945'};
+const dfCfg=()=>{try{return JSON.parse(localStorage.getItem('lumina.disfarce')||'{}')||{}}catch(e){return {}}};
+const dfGravar=c=>{try{localStorage.setItem('lumina.disfarce',JSON.stringify(c))}catch(e){}};
+function dfNome(){const c=dfCfg();if(c.n)return DF[c.n]&&c.n!=='kunha'?c.n:'';const q=(location.search.match(/[?&]d=([a-z]+)/)||[])[1];return DF[q]&&q!=='kunha'?q:''}
+const dfImg=k=>k==='kunha'?'icons/icon-192.png':'icons/disfarce/'+k+'-192.png';
+L.df={cfg:dfCfg,nome:dfNome,rotulo:n=>DF[n]?.[0]||''};
+function dfAplicarHead(n){const h=document.head,set=(s,a,v)=>h.querySelector(s)?.setAttribute(a,v);
+  set('link[rel=manifest]','href',n?'manifest-'+n+'.webmanifest':'manifest.webmanifest');
+  set('link[rel=apple-touch-icon]','href',n?'icons/disfarce/'+n+'-180.png':'icons/apple-touch-icon.png');
+  set('link[rel=icon]','href',n?'icons/disfarce/'+n+'-192.png':'icons/icon-192.png');
+  set('meta[name=apple-mobile-web-app-title]','content',n?DF[n][0]:'Kunhã');
+  if(n)document.documentElement.dataset.disfarce=n;else delete document.documentElement.dataset.disfarce;
+  pintarTema()}
+let dfMostrarCod=false;
+function dfPicker(){const c=dfCfg(),cur=DF[c.n]?c.n:(dfNome()||'kunha'),pin=(()=>{try{return !!localStorage.getItem('lumina.enc')}catch(e){return false}})();
+  return `<h2 id="df-sec">Disfarce do app</h2><p class="mut">Troque o nome e o ícone. Quem pegar o celular vê outro app.</p>
+<div class="df-grid" role="group" aria-label="Escolha o disfarce">${Object.entries(DF).map(([k,[t]])=>`<button data-df="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}"><img src="${dfImg(k)}" alt="" width="60" height="60"><span>${t}</span></button>`).join('')}</div>
+${cur==='kunha'?'':`<div class="card glow df-op">
+<label class="opt"><input type="checkbox" id="df-abrir" ${c.abrir!==false?'checked':''}><span><b>Abrir disfarçado</b><br><span class="mut">Ao abrir, aparece ${DF[cur][0]}. ${cur==='calculadora'?'Para entrar, digite o código e toque em =.':'Para entrar, toque 3 vezes no título. Ou segure 1 segundo.'}</span></span></label>
+${cur==='calculadora'?(pin?`<p class="note">${ic('lock')}<span>O código é a sua senha. Digite a senha e toque em =.</span></p>`:`<form id="f-dfcod" class="df-cod"><label for="df-cod">Código para entrar (4 a 8 números)</label>${dfMostrarCod?`<p class="df-novo">Seu código é <b>${esc(c.cod)}</b>. Guarde na memória.</p>`:''}<div class="row"><input id="df-cod" name="cod" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="Novo código" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`):''}
+${cur==='tempo'?`<form id="f-dfcid" class="df-cod"><label for="df-cid">Cidade que aparece na previsão</label><div class="row"><input id="df-cid" name="cidade" value="${esc(c.cidade||'')}" placeholder="Sua cidade" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`:''}
+</div>
+${NAT?`<p class="note">${ic('check')}<span>O ícone muda sozinho em alguns segundos.</span></p>`:`<div class="card df-inst"><b>Agora instale de novo: apague o app atual e adicione à tela de início.</b>
+<p><b>Android:</b> no Chrome, toque em ⋮ e depois em Instalar app.</p><p><b>iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p><p class="mut">Um app já instalado não muda de ícone sozinho. Por isso precisa instalar de novo.</p></div>`}`}`}
+
 /* ---------- rotas ---------- */
 const NAV=[['inicio','Início','home'],['sos','Socorro','siren'],['casos','Meus registros','folder'],['ajuda','Ajuda','life']];
 let rota='inicio',arg='';
@@ -129,7 +157,7 @@ function render(){
   const app=$('#app');
   app.innerHTML=`<div class="view">${ouvir()}${locked&&rota!=='sos'?V.lock():V[rota]()}</div>`;
   $('#nav').innerHTML=navHTML();$('#nav').hidden=locked&&rota!=='sos';
-  document.title=locked?'Kunhã':(TITULOS[rota]||'Kunhã')+' · Kunhã';
+  document.title=dfNome()?DF[dfNome()][0]:locked?'Kunhã':(TITULOS[rota]||'Kunhã')+' · Kunhã';
   document.documentElement.classList.remove('scrolled');
   $('#cfg')?.classList.toggle('on',rota==='config');if(rota==='config')$('#cfg')?.setAttribute('aria-current','page');else $('#cfg')?.removeAttribute('aria-current');
   try{speechSynthesis.cancel();ditar.rec?.stop()}catch(e){}
@@ -243,7 +271,9 @@ return `<h1>O que está <em>acontecendo?</em></h1>
 <a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">${ic('siren')}</span><span><b>Estou em perigo</b><small>Pedir socorro agora</small></span>${ic('arrow')}</a>
 <ul class="acts">${ops.map(([k,i,t,d])=>`<li><button data-go="${k}"><span class="ai">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span>${ic('chev')}</button></li>`).join('')}</ul>
 <nav class="lines" aria-label="Telefones de ajuda"><a href="tel:190"><i aria-hidden="true"></i><span><b>Ligar 190</b><span>Polícia</span></span></a><a href="tel:180"><i aria-hidden="true"></i><span><b>Ligar 180</b><span>Ajuda à mulher</span></span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><b>WhatsApp 180</b><span>Por mensagem</span></span></a></nav>
-${S.casos.length?`<a class="mini-link" href="#/casos">${ic('folder')} Meus registros: ${S.casos.length}${ativos?` (${ativos} em aberto)`:''}</a>`:''}`};
+${S.casos.length?`<a class="mini-link" href="#/casos">${ic('folder')} Meus registros: ${S.casos.length}${ativos?` (${ativos} em aberto)`:''}</a>`:''}
+${dfNome()?'':continuarCard().replace('cont-card','cont-card mini')}
+${!dfCfg().n&&!localStorage.getItem('lumina.dica-disfarce')?`<div class="card dica-df"><button class="x" data-act="df-dica-fechar" aria-label="Fechar esta dica">${ic('x')}</button><b>Esconder o app no celular</b><p class="mut">Troque o ícone por uma calculadora, receitas ou outro app.</p><button class="btn sec" data-act="df-ver">${ic('eyeoff')} Escolher um disfarce</button></div>`:''}`};
 
 /* Me atacaram — assistente em 4 passos */
 const prazoTxt=h=>h===1?'1 hora':h+' horas';
@@ -353,15 +383,66 @@ ${cs.length?`<label for="ct">Para quem enviar</label><select id="ct" name="ct">$
 /* Vigilância */
 const marca=(v,ok='Verificado',bad='Suspeito')=>v==='ok'?`<span class="st ok" role="img" aria-label="${ok}">${ic('check')}</span>`:v==='achei'?`<span class="st bad" role="img" aria-label="${bad}">!</span>`:`<span class="st" role="img" aria-label="Pendente"></span>`;
 let vq=null,vi=null;
+/* Ponte com o app Android (window.KunhaNative só existe dentro do app). Toda chamada é protegida. */
+const NAT=(()=>{const n=window.KunhaNative;if(!n)return null;
+  const call=(m,...a)=>{try{return typeof n[m]==='function'?n[m](...a):null}catch(e){return null}};
+  const json=s=>{try{return s?JSON.parse(s):null}catch(e){return null}};
+  return {scan:()=>json(call('scan')),abrir:(k,p)=>call('openSettings',k,p||''),setIcon:x=>call('setIcon',x),getIcon:()=>call('getIcon'),
+    setSecure:b=>call('setSecure',!!b),quickExit:()=>call('quickExit'),versao:()=>call('version')}})();
+L.nat=NAT;
 const vigLista=so=>{const l=[...L.VARREDURA[so]||[],...L.VARREDURA.contas];const o={alto:0,medio:1};return l.map((x,i)=>[x,i]).sort((a,b)=>((o[a[0].risco]??2)-(o[b[0].risco]??2))||a[1]-b[1]).map(x=>x[0])};
+const FEITO=v=>v==='ok'||v==='achei';
+// passo a passo: quanto falta (pendente ou pulado)
+function vigFalta(){const so=S.vig.so||detectarSO();const l=vigLista(so);const it=S.vig.itens||{};const comecou=S.vig.auto||l.some(x=>it[x.t]);return {comecou,falta:l.filter(x=>!FEITO(it[x.t])).length,total:l.length}}
+L.vigFalta=vigFalta;
+const haDias=ts=>{const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'hoje':d===1?'ontem':`há ${d} dias`};
+const continuarCard=()=>{const f=vigFalta();if(!f.comecou||!f.falta)return '';return `<button class="cont-card" data-act="vig-continuar"><span class="ai">${ic('phonecel')}</span><span><b>Continuar de onde parei</b><small>Faltam ${f.falta} ${f.falta===1?'passo':'passos'} de ${f.total}</small></span>${ic('chev')}</button>`};
+L.continuarCard=continuarCard;
+const CONTAS_NAT=[['google','Aparelhos na sua conta Google','Veja se tem aparelho que você não conhece.'],['whatsapp','WhatsApp: aparelhos conectados','Computador na lista pode ler suas conversas.']];
+const NIVEL={alto:['Risco alto','acc','Achamos sinais fortes de espionagem. Não apague nada ainda. Ligue 180 antes.'],medio:['Risco médio','warn','Achamos coisas que merecem atenção. Veja cada uma com calma.'],baixo:['Risco baixo','ok','Não achamos sinais fortes. Isso é bom, mas não é garantia.']};
+const arr=x=>Array.isArray(x)?x:[];
+// achados do aparelho em frases simples: [título, explicação, tipo de ajuste, texto do botão, lista]
+function achadosAparelho(sc){const d=sc.device||{},o=[];const nomes=l=>arr(l).map(x=>x&&(x.label||x.pkg)||x).filter(x=>typeof x==='string');
+  if(d.lockSecure===false)o.push(['Seu celular não tem senha de bloqueio','Qualquer pessoa pode abrir e mexer nele.','lock','Pôr uma senha']);
+  if(d.devOptions||d.adb)o.push(['O modo de desenvolvedor está ligado','Ele deixa instalar coisas escondidas pelo computador.','developer','Ver e desligar']);
+  if(d.rootHints&&(d.rootHints===true||arr(d.rootHints).length))o.push(['O sistema do celular foi mexido','Isso facilita programas espiões.','security','Ver segurança']);
+  if(d.vpnActive)o.push(['Uma rede escondida (VPN) está ligada','Se não foi você que ligou, desconfie.','vpn','Ver essa rede']);
+  const us=Array.isArray(d.unknownSourcesApps)?nomes(d.unknownSourcesApps):[];if(us.length||(+d.unknownSourcesApps>0))o.push(['Apps que podem instalar outros apps','Nenhum app deveria ter isso sem você saber.','apps','Ver os apps',us]);
+  const ad=arr(sc.admins).filter(x=>x&&!x.system);if(ad.length)o.push(['Apps que controlam o celular','Eles podem travar ou apagar o aparelho.','admin','Ver esses apps',nomes(ad)]);
+  if(arr(sc.accessibility).length)o.push(['Apps que leem a sua tela','Eles veem tudo o que aparece no celular.','accessibility','Ver esses apps',nomes(sc.accessibility)]);
+  if(arr(sc.notificationListeners).length)o.push(['Apps que leem suas notificações','Eles veem suas mensagens quando chegam.','notifications','Ver esses apps',nomes(sc.notificationListeners)]);
+  return o}
+function vigResultado(sc){const sm=sc.summary||{},nv=NIVEL[sm.level]||NIVEL[arr(sc.apps).some(a=>a&&a.risco==='alto'||a&&a.risk==='alto')?'alto':'baixo'];
+  const apps=arr(sc.apps).filter(a=>a&&(a.risk==='alto'||a.risk==='medio')).sort((a,b)=>(a.risk==='alto'?0:1)-(b.risk==='alto'?0:1));
+  const dev=achadosAparelho(sc);const ct=S.vig.contas||{};
+  return `<a href="#/vigilancia" class="back">${ic('left')} Estão me vigiando?</a><span class="eyebrow">Resultado · ${esc(haDias(sc.ts||Date.now()))}</span>
+<div class="nivel n-${nv[1]}"><h1>${nv[0]}</h1><p>${nv[2]}</p>${nv[1]==='acc'?`<div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a><a class="alt" href="#/sos">${ic('siren')} Pedir socorro</a></div>`:''}<p class="mut">Olhamos ${+sm.checkedApps||arr(sc.apps).length} apps. Nada saiu do seu celular.</p></div>
+${apps.length?`<h2>Apps para olhar</h2>${apps.map(a=>`<section class="card achado" data-pkg="${esc(a.pkg)}"><span class="chip ${a.risk==='alto'?'bad':'warn'}">${a.risk==='alto'?'Risco alto':'Atenção'}</span><h3>${esc(a.label||a.pkg||'App sem nome')}</h3>${a.pkg?`<p class="mono pkg">${esc(a.pkg)}</p>`:''}
+${arr(a.reasons).length?`<ul class="motivos">${arr(a.reasons).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}${arr(a.perms).length?`<div class="perms">${arr(a.perms).map(p=>`<span class="chip">${esc(p)}</span>`).join('')}</div>`:''}
+<div class="row"><button class="btn sec" data-act="nat-abrir" data-k="app" data-pkg="${esc(a.pkg)}">${ic('eye')} Ver este app</button>${a.risk==='alto'?`<button class="btn sec destr" data-act="nat-remover">${ic('trash')} Remover</button>`:''}</div>
+${a.risk==='alto'?`<div class="aviso-rem card alert" hidden><b>Se você apagar, quem instalou pode perceber. Peça ajuda antes: ligue 180.</b><div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a></div><button class="btn ghost" data-act="nat-abrir" data-k="uninstall" data-pkg="${esc(a.pkg)}">Remover mesmo assim</button></div>`:''}</section>`).join('')}`:''}
+${dev.length?`<h2>No celular</h2>${dev.map(([t,d,k,b,l])=>`<section class="card achado"><h3>${esc(t)}</h3><p>${esc(d)}</p>${l&&l.length?`<ul class="motivos">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button class="btn sec" data-act="nat-abrir" data-k="${k}">${ic('cog')} ${esc(b)}</button></section>`).join('')}`:''}
+${!apps.length&&!dev.length?`<div class="card good"><b>Nada estranho apareceu.</b><p class="mut">Mesmo assim, olhe suas contas abaixo.</p></div>`:''}
+<h2>Suas contas</h2><p class="mut">Isso o app não consegue olhar sozinho. A Kunhã lembra o que falta.</p>
+<ul class="todo">${CONTAS_NAT.map(([k,t,d])=>`<li class="${ct[k]==='feito'?'feito':''}"><span><b>${esc(t)}</b><small>${ct[k]==='feito'?'Feito':esc(d)}</small></span><span class="row"><button class="btn sec inline" data-act="nat-abrir" data-k="${k}">Abrir</button>${ct[k]==='feito'?'':`<button class="btn inline" data-act="vig-conta" data-c="${k}">${ic('check')} Já fiz</button>`}</span></li>`).join('')}</ul>
+${apps.length||dev.length?`<button class="btn" data-act="vig-caso" style="margin-top:18px">${ic('folder')} Registrar o que achei</button>`:''}
+<button class="btn sec" data-act="vig-auto">${ic('radar')} Verificar de novo</button>`}
 V.vigilancia=()=>{const etapa=arg||'inicio';const r=S.vig.r;const volta=`<a href="#/vigilancia" class="back">${ic('left')} Estão me vigiando?</a>`;
-if(etapa==='inicio'){vq=null;vi=null;return `<span class="eyebrow">Estão me vigiando?</span><h1>Acho que estão <em>me vigiando.</em></h1>
+if(etapa==='inicio'){vq=null;vi=null;const so=detectarSO(),sc=S.vig.scan,ct=S.vig.contas||{},apk=L_CFG().apkUrl;
+ const ultima=NAT&&sc?.ts?`<div class="card glow ultima"><span class="label">Última verificação: ${haDias(sc.ts)}</span><b>${(NIVEL[sc.summary?.level]||NIVEL.baixo)[0]}</b><div class="row"><button class="btn sec" data-go="vigilancia/resultado">Ver o resultado</button></div>${CONTAS_NAT.filter(([k])=>ct[k]!=='feito').length?`<p class="mut">Falta olhar ${CONTAS_NAT.filter(([k])=>ct[k]!=='feito').length} conta(s).</p>`:''}</div>`:(!NAT&&S.vig.ultimo?`<p class="mut ultima-web">Última verificação: ${haDias(S.vig.ultimo)}</p>`:'');
+ return `<span class="eyebrow">Estão me vigiando?</span><h1>Acho que estão <em>me vigiando.</em></h1>
 <div class="card alert aviso-top"><b>Cuidado: se você apagar o programa espião, ele pode perceber. Peça ajuda antes: ligue 180.</b><div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a></div></div>
+<button class="btn big vig-auto" data-act="vig-auto">${ic('radar')} ${NAT&&sc?'Verificar de novo':'Verificar meu celular agora'}</button>
+${NAT?`<p class="mut vig-expl">O app olha seu celular sozinho. Nada sai dele.</p>`:so==='ios'?`<p class="mut vig-expl">No iPhone, a Apple não deixa nenhum app olhar os outros. Vamos juntas, passo a passo.</p>`:`<p class="mut vig-expl">Pelo site, vamos juntas, passo a passo. No Android, o app da Kunhã olha sozinho.</p>${apk?`<a class="btn sec" href="${esc(apk)}" rel="noopener">${ic('down')} Baixar o app para Android</a>`:`<p class="chip">App para Android: em breve</p>`}`}
+${ultima}${NAT?'':continuarCard()}
+<h2>Outras formas</h2>
 <ul class="acts">
 <li><button data-go="vigilancia/sinais"><span class="ai">${ic('chat')}</span><span><b>Responder perguntas</b><small>${Object.keys(r).length?Object.keys(r).length+' de '+L.SINAIS.length+' respondidas':'12 perguntas, uma por vez'}</small></span>${ic('chev')}</button></li>
 <li><button data-go="vigilancia/varredura"><span class="ai">${ic('phonecel')}</span><span><b>Olhar meu celular, passo a passo</b><small>Começa pelo que é mais perigoso</small></span>${ic('chev')}</button></li>
-<li><button data-go="vigilancia/raiox"><span class="ai">${ic('radar')}</span><span><b>Teste rápido</b><small>O que este celular mostra sozinho</small></span>${ic('chev')}</button></li></ul>
-<details class="mais"><summary>Ver mais</summary><p class="mut">Nenhum site consegue ler os outros apps do celular. Isso é uma proteção do Android e do iPhone. Por isso a Kunhã mostra onde olhar. Para uma análise técnica, organizações especializadas usam ferramentas como o TinyCheck e o MVT (Mobile Verification Toolkit). Se puder, use um celular que essa pessoa nunca pegou.</p></details>`}
+<li><button data-go="vigilancia/raiox"><span class="ai">${ic('search')}</span><span><b>Teste rápido</b><small>O que este celular mostra sozinho</small></span>${ic('chev')}</button></li></ul>
+<details class="mais"><summary>Ver mais</summary><p class="mut">Um site não consegue ler os outros apps do celular. Isso é uma proteção do Android e do iPhone. Por isso, pelo site, a Kunhã mostra onde olhar. O app para Android consegue ver mais. Para uma análise técnica, organizações especializadas usam ferramentas como o TinyCheck e o MVT (Mobile Verification Toolkit). Se puder, use um celular que essa pessoa nunca pegou.</p></details>`}
+if(etapa==='verificando')return `<div class="olhando" role="status"><div class="radar" aria-hidden="true">${ic('radar')}</div><h1>Olhando seu celular…</h1><p class="lead">Isso leva alguns segundos. Nada sai do seu celular.</p></div>`;
+if(etapa==='resultado'){if(!S.vig.scan)return volta+`<h1>Ainda não verificamos.</h1><button class="btn big" data-act="vig-auto">${ic('radar')} Verificar meu celular agora</button>`;return vigResultado(S.vig.scan)}
 if(etapa==='sinais'){const N=L.SINAIS.length,resp=Object.keys(r).length;
  if(vq===null)vq=resp>=N?N:L.SINAIS.findIndex((_,i)=>!r[i]);
  if(vq<N){const q=L.SINAIS[vq];return volta+`<div class="step"><div class="trail" aria-hidden="true">${L.SINAIS.map((_,i)=>`<i class="${r[i]?'on':''}"></i>`).join('')}</div><span class="mut">Pergunta ${vq+1} de ${N}</span></div>
@@ -372,20 +453,31 @@ if(etapa==='sinais'){const N=L.SINAIS.length,resp=Object.keys(r).length;
  const nivel=sc>=8?['alto','acc','Há vários sinais. Antes de mexer em qualquer coisa, ligue 180 e peça ajuda.']:sc>=4?['médio','warn','Alguns sinais merecem atenção. Olhe o celular, passo a passo.']:['baixo','ok','Poucos sinais por agora. Mesmo assim, olhe o celular: é rápido.'];
  return volta+`<h1>Resultado</h1><div class="card glow split"><div class="ring" style="--p:${Math.min(100,sc/20*100)};--ring-c:var(--${nivel[1]==='acc'?'acc':nivel[1]==='warn'?'warn':'ink'})" data-v="${Math.round(sc)}"></div><div><b>Risco ${nivel[0]}</b><p class="mut">${nivel[2]}</p></div></div>
  ${sc>=8?`<div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a><a class="alt" href="#/sos">${ic('siren')} Pedir socorro</a></div>`:''}
- <button class="btn" data-go="vigilancia/varredura" style="margin-top:14px">Olhar meu celular, passo a passo ${ic('arrow')}</button>
+ <button class="btn" data-act="vig-auto" style="margin-top:14px">${ic('radar')} Verificar meu celular agora</button>
  <button class="btn ghost" data-act="vq-reini">Responder de novo</button>`}
-if(etapa==='varredura'){const so=S.vig.so||detectarSO();const lista=vigLista(so);const it=S.vig.itens;const achados=lista.filter(x=>it[x.t]==='achei');const feitos=lista.filter(x=>it[x.t]).length;
- if(vi===null)vi=feitos>=lista.length?lista.length:lista.findIndex(x=>!it[x.t]);
- const topo=volta+`<div class="so-pick"><span class="mut">Celular:</span><div class="seg" role="group" aria-label="Tipo de celular"><button data-so="android" class="${so==='android'?'on':''}" aria-pressed="${so==='android'}">Android</button><button data-so="ios" class="${so==='ios'?'on':''}" aria-pressed="${so==='ios'}">iPhone</button></div></div>
- <div class="step"><div class="trail" aria-hidden="true">${lista.map(x=>`<i class="${it[x.t]?'on':''}"></i>`).join('')}</div><span class="mut">${Math.min(vi+1,lista.length)} de ${lista.length}</span></div>`;
+if(etapa==='varredura'){const so=S.vig.so||detectarSO();const lista=vigLista(so);const it=S.vig.itens;const achados=lista.filter(x=>it[x.t]==='achei');const pulados=lista.filter(x=>it[x.t]==='pulado');const feitos=lista.filter(x=>FEITO(it[x.t])).length;
+ if(vi===null){vi=lista.findIndex(x=>!it[x.t]);if(vi<0)vi=lista.length}
+ const auto=S.vig.auto?`<details class="mais auto-raiox"><summary>${ic('check')} Teste automático feito. Ver o que o celular mostrou.</summary><div id="raiox" class="xray"><p class="mut">Analisando…</p></div></details>`:'';
+ const topo=volta+`<div class="so-pick"><span class="mut">Celular:</span><div class="seg" role="group" aria-label="Tipo de celular"><button data-so="android" class="${so==='android'?'on':''}" aria-pressed="${so==='android'}">Android</button><button data-so="ios" class="${so==='ios'?'on':''}" aria-pressed="${so==='ios'}">iPhone</button></div></div>${auto}
+ <div class="step"><div class="trail" aria-hidden="true">${lista.map(x=>`<i class="${FEITO(it[x.t])?'on':it[x.t]==='pulado'?'pul':''}"></i>`).join('')}</div><span class="mut">${feitos} de ${lista.length} feitos</span></div>`;
  const fim=`${achados.length?`<div class="card alert" style="margin-top:20px"><b>Você achou ${achados.length} coisa(s) estranha(s). E agora?</b><ol class="steps"><li><b>Não apague ainda.</b> Tire foto da tela (de outro celular, se puder) e registre.</li><li>Ligue 180 para montar um plano de segurança.</li><li>Use um celular seguro para conversas importantes.</li><li>Quando for seguro: troque as senhas em um celular limpo e ative a verificação em duas etapas.</li><li>Programa espião pode ser crime (invasão de dispositivo, art. 154-A do Código Penal).</li></ol><button class="btn" data-act="vig-caso">${ic('folder')} Registrar o que achei</button></div>`:''}`;
- if(vi>=lista.length)return topo+`<h1>Pronto.</h1><p class="lead">${achados.length?'Veja o que fazer agora.':'Você não marcou nada estranho. Isso é bom, mas não é garantia.'}</p>${fim}<button class="btn ghost" data-act="vi-reini">Olhar de novo desde o início</button>`;
+ if(vi>=lista.length)return topo+`<h1>${pulados.length?'Quase lá.':'Pronto.'}</h1><p class="lead">${achados.length?'Veja o que fazer agora.':pulados.length?'Alguns passos ficaram para depois.':'Você não marcou nada estranho. Isso é bom, mas não é garantia.'}</p>
+ ${pulados.length?`<h2>Ficou para depois</h2><ul class="todo">${pulados.map(x=>`<li><span><b>${esc(x.t)}</b><small>${x.risco==='alto'?'Muito importante':'Quando puder'}</small></span><button class="btn inline" data-act="vi-ir" data-i="${lista.indexOf(x)}">Fazer agora</button></li>`).join('')}</ul>`:''}${fim}<button class="btn ghost" data-act="vi-reini">Olhar de novo desde o início</button>`;
  const x=lista[vi];
- return topo+`<section class="item1" aria-labelledby="it-t">${x.risco==='alto'?`<span class="chip bad">Muito importante</span>`:''}<h1 id="it-t">${esc(x.t)}</h1><p>${esc(x.d)}</p>${x.link?ext(x.link,'Abrir a página certa','btn sec inline'):''}
- <div class="big-ops" style="margin-top:14px"><button class="btn sec big" data-item="${esc(x.t)}" data-v="ok">${ic('check')} Está tudo certo</button><button class="btn sec big" data-item="${esc(x.t)}" data-v="achei">${ic('alert')} Encontrei algo estranho</button></div></section>
- <div class="row" style="margin-top:12px">${vi>0?`<button class="btn ghost" data-act="vi-ant">${ic('left')} Anterior</button>`:''}<button class="btn ghost" data-act="vi-pular">Pular</button></div>${achados.length?fim:''}`}
+ return topo+`<section class="item1" aria-labelledby="it-t">${x.risco==='alto'?`<span class="chip bad">Muito importante</span>`:''}${it[x.t]?`<span class="chip">${it[x.t]==='ok'?'Feito':it[x.t]==='achei'?'Encontrei algo':'Ficou para depois'}</span>`:''}<h1 id="it-t">${esc(x.t)}</h1><p>${esc(x.d)}</p>${x.link?ext(x.link,'Abrir a página certa','btn sec inline'):''}
+ <div class="big-ops" style="margin-top:14px"><button class="btn sec big" data-item="${esc(x.t)}" data-v="ok">${ic('check')} Feito. Está tudo certo</button><button class="btn sec big" data-item="${esc(x.t)}" data-v="achei">${ic('alert')} Encontrei algo estranho</button></div></section>
+ <div class="row" style="margin-top:12px">${vi>0?`<button class="btn ghost" data-act="vi-ant">${ic('left')} Anterior</button>`:''}<button class="btn ghost" data-act="vi-pular">Fazer depois</button></div><p class="mut">A Kunhã lembra onde você parou.</p>${achados.length?fim:''}`}
 if(etapa==='raiox')return volta+`<h1>Teste <em>rápido</em></h1><p class="mut">O que o navegador consegue ver neste celular. Nada é enviado.</p><div id="raiox" class="xray"><p class="mut">Analisando…</p></div>`;
 return '';};
+let escaneando=false;
+async function vigEscanear(){if(!NAT||escaneando)return;escaneando=true;const t0=Date.now();
+  await new Promise(r=>setTimeout(r,60));let res=null;try{res=NAT.scan()}catch(e){}
+  const resta=1000-(Date.now()-t0);if(resta>0)await new Promise(r=>setTimeout(r,resta));escaneando=false;
+  if(!res||res.ok===false){toast('Não deu para olhar agora. Tente de novo.');ir('vigilancia');return}
+  res.ts=+res.ts||Date.now();S.vig.scan=res;S.vig.ultimo=Date.now();await salvar();ir('vigilancia/resultado');scrollTo(0,0)}
+function textoAchados(){const o=[];const sc=NAT&&S.vig.scan;
+  if(sc){arr(sc.apps).filter(a=>a&&(a.risk==='alto'||a.risk==='medio')).forEach(a=>o.push(`app "${a.label||a.pkg}"${a.pkg?' ('+a.pkg+')':''}${arr(a.reasons).length?': '+arr(a.reasons).join(', '):''}`));achadosAparelho(sc).forEach(([t,,,,l])=>o.push(t+(l&&l.length?' ('+l.join(', ')+')':'')))}
+  Object.entries(S.vig.itens).filter(([,v])=>v==='achei').forEach(([k])=>o.push(k));return o}
 function detectarSO(){const u=navigator.userAgent;return /iPhone|iPad|iPod|Macintosh.*Mobile/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':'android'}
 async function raiox(){
   const el=$('#raiox');if(!el)return;const out=[];const u=navigator.userAgent;
@@ -427,6 +519,7 @@ V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configuraç�
 <h2>Senha</h2>${S.pin?`<p class="note">${ic('lock')}<span>Seus dados estão protegidos com senha.</span></p><button class="btn sec" data-act="tirarpin">Tirar a senha</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Proteger com senha: crie uma senha de 4 a 12 números</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password"><button class="btn" style="margin-top:12px">${ic('lock')} Ativar senha</button></form>`}
 <h2>Apagar tudo</h2><button class="btn sec destr" data-act="tudo">${ic('trash')} Apagar todos os dados agora</button>
 <h2>Sair rápido</h2><p class="mut">Toque em Sair rápido, no topo, ou aperte Esc duas vezes. O que aparece no lugar:</p><div class="seg"><button data-saida="tempo" class="${S.saida==='tempo'?'on':''}" aria-pressed="${S.saida==='tempo'}">Previsão do tempo</button><button data-saida="disfarce" class="${S.saida==='disfarce'?'on':''}" aria-pressed="${S.saida==='disfarce'}">Lista de compras</button></div><p class="mut" style="margin-top:12px;font-size:.86rem">A lista de compras esconde o app. Toque 3 vezes no título da lista para voltar.</p>
+${dfPicker()}
 <h2>Pessoa de confiança</h2>${cs.length?`<ul class="list">${cs.map(c=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span></li>`).join('')}</ul>`:'<p class="mut">Nenhuma pessoa cadastrada ainda.</p>'}<a class="btn sec" href="#/sos">${ic('users')} ${cs.length?'Mudar contatos':'Escolher pessoa de confiança'}</a><p class="mut" style="font-size:.86rem;margin-top:8px">É a mesma lista do Socorro e do "Avisar que estou bem".</p>
 <h2>Demonstração</h2><p class="mut">Cria um registro de mentira, para mostrar o app a alguém.</p><button class="btn ghost" data-act="demo">Carregar caso fictício para demonstração</button>
 <details class="mais"><summary>Ver mais</summary>
@@ -473,7 +566,15 @@ const A={
   'vq-fim':()=>{vq=L.SINAIS.length;render()},
   'vq-reini':async()=>{S.vig.r={};vq=0;await salvar();render()},
   'vi-ant':()=>{vi=Math.max(0,vi-1);render()},
-  'vi-pular':()=>{vi++;render()},
+  'vi-pular':async()=>{const so=S.vig.so||detectarSO();const x=vigLista(so)[vi];if(x&&!S.vig.itens[x.t])S.vig.itens[x.t]='pulado';await salvar();const l=vigLista(so);let n=l.findIndex((y,i)=>i>vi&&!S.vig.itens[y.t]);vi=n<0?l.length:n;render();scrollTo(0,0)},
+  'vi-ir':b=>{vi=+b.dataset.i;render();scrollTo(0,0)},
+  'df-dica-fechar':()=>{try{localStorage.setItem('lumina.dica-disfarce','1')}catch(e){}render.foco=false;render()},
+  'df-ver':()=>{try{localStorage.setItem('lumina.dica-disfarce','1')}catch(e){}ir('config');setTimeout(()=>{const h=$('#df-sec');if(h){h.scrollIntoView({block:'start'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},80)},
+  'vig-continuar':()=>{vi=null;ir('vigilancia/varredura')},
+  'vig-auto':async()=>{if(NAT){ir('vigilancia/verificando');return}S.vig.so=S.vig.so||detectarSO();S.vig.auto=S.vig.auto||Date.now();await salvar();vi=null;ir('vigilancia/varredura')},
+  'nat-abrir':b=>{if(!NAT)return toast('Isso só funciona no app para Android.');NAT.abrir(b.dataset.k,b.dataset.pkg||'')},
+  'nat-remover':b=>{const a=b.closest('.achado')?.querySelector('.aviso-rem');if(a){a.hidden=false;a.querySelector('b').setAttribute('tabindex','-1');a.querySelector('b').focus()}},
+  'vig-conta':async b=>{(S.vig.contas=S.vig.contas||{})[b.dataset.c]='feito';await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);toast('Anotado. Muito bem.')},
   'vi-reini':()=>{vi=0;render()},
   'proc-demo':()=>{const el=$('#r-proc');if(el)el.innerHTML=procHTML(PROC_DEMO,{fmt:'0801234-56.2024.8.10.0001 (fictício)',alias:'tjma'},true)},
   secao:b=>{const h=document.getElementById(b.dataset.sec);if(h){h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('a-motion')?'auto':'smooth',block:'start'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},
@@ -492,7 +593,7 @@ const A={
   'ck-ok':()=>{checkin=null;toast('Que bom que você está bem.');render()},
   'ck-alerta':()=>{ir('sos');if(contatosConf().length)setTimeout(()=>L.sos.disparar(),200)},
   'golpes-reset':async()=>{S.golpes={};await salvar();render()},
-  'vig-caso':()=>{F={arquivos:[],tipo:'perseguicao',risco:false,plataforma:'Celular / contas',link:'Aparelho próprio',relato:'Achei sinais de que meu celular está sendo vigiado: '+Object.entries(S.vig.itens).filter(([,v])=>v==='achei').map(([k])=>k).join('; ')+'.'};passo=3;ir('agir')}
+  'vig-caso':()=>{F={arquivos:[],tipo:'perseguicao',risco:false,plataforma:'Celular / contas',link:'Aparelho próprio',relato:'Achei sinais de que meu celular está sendo vigiado: '+textoAchados().join('; ')+'.'};passo=3;ir('agir')}
 };
 /* Falar em vez de digitar (ditado do navegador, pt-BR) */
 function ditar(b){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const alvo=$('#'+b.dataset.alvo);if(!SR||!alvo)return;
@@ -515,16 +616,20 @@ document.addEventListener('click',async e=>{
   if(d.risco!==undefined){F.risco=d.risco==='1';passo=2;return render()}
   if(d.st){const c=caso();c.status=d.st;await salvar();return render()}
   if(d.sinal!==undefined){S.vig.r[d.sinal]=d.v;await salvar();vq=+d.sinal+1;render();scrollTo(0,0);return}
-  if(d.item){S.vig.itens[d.item]=d.v;S.vig.ultimo=Date.now();await salvar();vi++;render();scrollTo(0,0);toast(d.v==='ok'?'Marcado: está tudo certo':'Anotado: algo estranho');return}
+  if(d.item){S.vig.itens[d.item]=d.v;S.vig.ultimo=Date.now();await salvar();{const l=vigLista(S.vig.so||detectarSO());const n=l.findIndex((y,i)=>i>vi&&!S.vig.itens[y.t]);vi=n<0?l.length:n}render();scrollTo(0,0);toast(d.v==='ok'?'Marcado: está tudo certo':'Anotado: algo estranho');return}
   if(d.so){S.vig.so=d.so;vi=null;await salvar();render.foco=false;return render()}
   if(d.saida){S.saida=d.saida;await salvar();render.foco=false;return render()}
   if(d.lq){LQ[d.lq]=+d.v;const y=scrollY;render.foco=false;render();scrollTo(0,y);$('.ap-res')?.scrollIntoView({block:'nearest'});return}
   if(d.aso){soAula=d.aso;const y=scrollY;render.foco=false;render();scrollTo(0,y);return}
+  if(d.df&&DF[d.df]){const c=dfCfg(),n=d.df;c.n=n;if(n!=='kunha'){if(c.abrir===undefined)c.abrir=true;if(!c.cod){c.cod=String(1000+Math.floor(Math.random()*9000));dfMostrarCod=true}}dfGravar(c);try{localStorage.setItem('lumina.dica-disfarce','1')}catch(e){}
+    dfAplicarHead(n==='kunha'?'':n);if(NAT){NAT.setIcon(n);toast('Pronto. O ícone muda em alguns segundos.')}else toast(n==='kunha'?'Pronto. O app voltou ao normal.':'Pronto. Agora instale de novo.');
+    const y=scrollY;render.foco=false;render();scrollTo(0,y);return}
   if(d.golpe!==undefined){S.golpes[d.golpe]=+d.v;await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);return}
   if(d.ck){checkin={fim:Date.now()+(+d.ck)*6e4};try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}toast('Combinado. Avise quando estiver bem.');render.foco=false;return render()}
 });
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='guardar'){S.guardar=t.checked;if(!t.checked){S.pin=false;KEY=null}await salvar();toast(t.checked?'Seus dados vão ficar guardados neste celular.':'Nada será guardado.');render.foco=false;render()}
+  if(t.id==='df-abrir'){const c=dfCfg();c.abrir=t.checked;dfGravar(c);toast(t.checked?'Vai abrir disfarçado.':'Vai abrir direto.')}
   if(t.dataset.ck2!==undefined){const i=+t.dataset.ck2;S.check=t.checked?[...new Set([...S.check,i])]:S.check.filter(x=>x!==i);await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y)}
   if(t.name==='tipo'&&L.TIPOS[t.value]){const bx=$('#prazo-box');if(bx)bx.outerHTML=prazoBox(L.TIPOS[t.value]);F.tipo=t.value;const er=$('#f-erro');if(er)er.hidden=true}
   if(t.id==='arq'){for(const f of t.files)F.arquivos.push({nome:f.name,tamanho:f.size,hash:await sha(await f.arrayBuffer())});const l=$('#lista');if(l)l.innerHTML=listaArq(F.arquivos)}
@@ -572,6 +677,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     try{const r=await fetch('https://brasilapi.com.br/api/ddd/v1/'+d);if(!r.ok)throw r.status;const j=await r.json();res('r-ddd',`<div class="res"><b>DDD ${esc(d)}: ${esc(j.state)}</b><br><span class="mut">${esc((j.cities||[]).slice(0,8).map(c=>c[0]+c.slice(1).toLowerCase()).join(', '))}${(j.cities||[]).length>8?' e outras':''}</span><br><span class="mut">Números podem ser portados entre operadoras, mas o DDD indica a região de origem.</span></div>`)}
     catch(x){res('r-ddd',x===404?'<div class="res" style="border-color:var(--acc)"><b>DDD inexistente.</b></div>':'<p class="mut">Não foi possível consultar agora.</p>')}break}
   case 'f-plano':{const via=btn?.value||'wa';const loc=v.loc?await posicao():'';const txt=`Meu plano de encontro (Kunhã):\nCom: ${v.pc||'-'}\nOnde: ${v.pl||'-'}\nQuando: ${v.ph?dt(v.ph):'-'}${loc?'\nMinha localização agora: '+loc:''}\nSe eu não der notícia, me ligue. Se eu disser a palavra combinada, chame ajuda.`;if(v.ct&&!contatosConf().length)L.sos?.add({nome:'Pessoa de confiança',tel:v.ct});enviarMsg(txt,via,v.ct);break}
+  case 'f-dfcod':if(!/^\d{4,8}$/.test(v.cod)){toast('Use de 4 a 8 números.');break}{const c=dfCfg();c.cod=v.cod;dfGravar(c);dfMostrarCod=false;toast('Código salvo.');render.foco=false;render()}break;
+  case 'f-dfcid':{const c=dfCfg();c.cidade=(v.cidade||'').trim().slice(0,40);dfGravar(c);toast('Cidade salva.')}break;
   case 'f-pin':if(!/^\d{4,12}$/.test(v.pin)){toast('Use de 4 a 12 números.');break}await definirPin(v.pin);toast('Senha ativada. Seus dados estão protegidos.');render();break;
   }
 });
@@ -579,21 +686,27 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 /* saída rápida e tema */
 function sair(){
   checkin=null;F={};
+  // disfarce ativo: volta para a tela da frente e tranca de novo
+  if(dfNome()&&L.front){S=structuredClone(BASE);KEY=null;try{if(localStorage.getItem('lumina.enc'))locked=true;else{const x=localStorage.getItem('lumina');if(x)S=Object.assign(structuredClone(BASE),JSON.parse(x))}}catch(e){}
+    try{speechSynthesis.cancel()}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#/inicio');render.foco=false;render();L.front.mostrar();return}
   if(S.saida==='disfarce'){$('#disfarce').hidden=false;document.title='Lista de compras';speechSynthesis?.cancel();return}
   S=structuredClone(BASE);KEY=null;speechSynthesis?.cancel();
-  $('#app').innerHTML='';location.replace('https://www.google.com/search?q=previs%C3%A3o+do+tempo');
+  $('#app').innerHTML='';
+  if(NAT){document.body.classList.add('saindo');NAT.quickExit();return}
+  location.replace('https://www.google.com/search?q=previs%C3%A3o+do+tempo');
 }
-L.sair=sair;
+L.sair=sair;L.render=()=>{render.foco=true;render()};L.desbloquear=async p=>{await desbloquear(p)};L.pinAtivo=()=>{try{return !!localStorage.getItem('lumina.enc')}catch(e){return false}};
+addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('saindo')){document.body.classList.remove('saindo');history.replaceState(null,'','#/inicio');render()}});
 let esc1=0;addEventListener('keydown',e=>{if(e.key==='Escape'){const n=Date.now();if(n-esc1<800)sair();esc1=n}});
 let toques=0;$('#voltar').addEventListener('click',()=>{if(++toques>=3){toques=0;$('#disfarce').hidden=true;document.title='Kunhã'}setTimeout(()=>toques=0,1500)});
 function tema(){const h=document.documentElement,t=h.dataset.theme==='light'?'dark':'light';h.dataset.theme=t;try{localStorage.setItem('lumina.tema',t)}catch(e){}pintarTema()}
-function pintarTema(){const l=document.documentElement.dataset.theme==='light';$('#tema').innerHTML=ic(l?'moon':'sun');$('meta[name=theme-color]').content=l?'#FFFFFF':'#120D1F'}
+function pintarTema(){const l=document.documentElement.dataset.theme==='light',n=dfNome();$('#tema').innerHTML=ic(l?'moon':'sun');$('meta[name=theme-color]').content=n?DF_COR[n]:l?'#FFFFFF':'#120D1F'}
 L.tema=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem('lumina.tema',t)}catch(e){}pintarTema()};
 try{const t=localStorage.getItem('lumina.tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}
 addEventListener('scroll',()=>document.documentElement.classList.toggle('scrolled',scrollY>8),{passive:true});
 
 $('#sair').innerHTML=ic('exit')+'<span>Sair rápido</span>';$('#cfg').innerHTML=ic('cog');pintarTema();
-document.addEventListener('lumina:render',()=>{if(rota==='vigilancia'&&arg==='raiox')raiox()});
+document.addEventListener('lumina:render',()=>{if(rota==='vigilancia'&&$('#raiox'))raiox();if(rota==='vigilancia'&&arg==='verificando'){if(NAT)vigEscanear();else ir('vigilancia')}});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 

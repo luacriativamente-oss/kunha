@@ -1,0 +1,24 @@
+{
+  "name": "Beleza",
+  "short_name": "Beleza",
+  "id": "./?app=maquiagem",
+  "start_url": "./?d=maquiagem#/inicio",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E8A0B4",
+  "theme_color": "#E8A0B4",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icons/disfarce/maquiagem-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/disfarce/maquiagem-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
