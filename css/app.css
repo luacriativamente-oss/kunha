@@ -591,7 +591,7 @@ html[data-contrast=high] .sos-bar{border:2px solid var(--ink)}
 
 /* ---------- Linguagem simples (reorganização 12/2026) ---------- */
 /* espaço para selos e barras do navegador no canto de baixo (ex.: "Powered by Netlify"); some no app instalado */
-:root{--badge-room:60px}
+:root{--badge-room:0px}
 @media (display-mode:standalone),(display-mode:fullscreen){:root{--badge-room:0px}}
 /* O selo "Powered by Netlify" (iframe #nl-badge-frame, injetado pela Netlify) ficava em bottom:0, por cima da barra de menu.
    No celular, ele sobe para logo acima da barra, no espaço já reservado (--badge-room), abaixo do botão de acessibilidade. */
@@ -1100,7 +1100,7 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .top .a11y-fab.no-topo{position:static;width:44px;height:44px;flex:none;box-shadow:none;z-index:auto}
 .top .a11y-fab.no-topo svg{width:26px;height:26px}
 .top .a11y-fab.no-topo:hover{transform:none}
-#sair.exit{position:fixed;right:16px;bottom:calc(var(--nav-h) + 16px + var(--badge-room) + env(safe-area-inset-bottom));z-index:2147483000;min-height:56px;padding:0 20px 0 16px;font-size:1rem;box-shadow:0 12px 28px -8px rgba(18,13,31,.55),0 0 0 4px var(--bg)}
+#sair.exit{position:fixed;right:16px;bottom:calc(var(--nav-h) + 10px + var(--badge-room) + env(safe-area-inset-bottom));z-index:2147483000;min-height:56px;padding:0 20px 0 16px;font-size:1rem;box-shadow:0 12px 28px -8px rgba(18,13,31,.55),0 0 0 4px var(--bg)}
 #sair.exit svg{width:19px;height:19px}
 @media (min-width:960px){#sair.exit{bottom:calc(24px + var(--badge-room));right:24px}}
 @media print{#sair{display:none!important}}
