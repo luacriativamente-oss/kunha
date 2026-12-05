@@ -564,3 +564,27 @@ html[data-theme=dark] .card.glow .seg{background:var(--bg)}
 .row>.btn{flex:1 1 auto;white-space:nowrap}
 .timer.late .clock{font-size:clamp(3rem,16vw,4.2rem)}
 .drill .row>.btn{white-space:normal;border-radius:18px;flex:1 1 100%;justify-content:flex-start;text-align:left;margin:4px 0}
+
+/* ---------- SOS ---------- */
+.sos-bar{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px 16px 14px 14px;border-radius:24px;background:var(--acc-soft);color:var(--ink);text-decoration:none;min-height:64px;transition:transform var(--t) var(--ease)}
+.sos-bar:active{transform:scale(.985)}
+.sos-bar .dot{flex:none;width:52px;height:52px;border-radius:50%;background:var(--acc-fill);color:var(--on-acc);display:grid;place-items:center;font:800 .9rem var(--display);letter-spacing:.02em}
+.sos-bar>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.sos-bar b{font:700 1.05rem/1.2 var(--display);color:var(--acc)}
+.sos-bar small{color:var(--mut);font-size:.84rem;line-height:1.35}
+.sos-bar>svg{width:20px;height:20px;color:var(--acc);stroke-width:2.2}
+.sos-big{position:relative;display:grid;place-items:center;align-content:center;gap:2px;width:208px;height:208px;margin:26px auto 14px;border-radius:50%;border:0;background:var(--acc-fill);color:var(--on-acc);box-shadow:0 24px 50px -20px rgba(208,48,26,.7);cursor:pointer;transition:transform var(--t) var(--ease)}
+.sos-big:active{transform:scale(.97)}
+.sos-big b{font:800 3.4rem/1 var(--display);letter-spacing:-.02em}
+.sos-big small{font:600 1rem var(--display);opacity:.92}
+.sos-big .sos-ring{position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--acc-fill);opacity:.35;animation:sosPulse 2.2s ease-out infinite}
+@keyframes sosPulse{0%{transform:scale(.94);opacity:.45}100%{transform:scale(1.12);opacity:0}}
+html.a-motion .sos-big .sos-ring,html.a-calm .sos-big .sos-ring{animation:none}
+@media (prefers-reduced-motion:reduce){.sos-big .sos-ring{animation:none}}
+.sos-panel .btn{width:100%}
+.sos-list li{align-items:center}
+.sos-list li>span{flex:1}
+ol.steps{margin:10px 0 4px;padding-left:22px;color:var(--ink2);line-height:1.55}
+ol.steps li{margin:6px 0}
+button.link{background:none;border:0;padding:0;color:var(--co-text);font:inherit;text-decoration:underline;cursor:pointer;min-height:auto}
+html[data-contrast=high] .sos-bar{border:2px solid var(--ink)}

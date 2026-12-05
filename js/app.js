@@ -103,8 +103,8 @@ const deskCss=document.createElement('style');deskCss.textContent='@media (max-w
 function render(){
   lerRota();
   const app=$('#app');
-  app.innerHTML=`<div class="view">${locked?V.lock():V[rota]()}</div>`;
-  $('#nav').innerHTML=navHTML();$('#nav').hidden=locked;
+  app.innerHTML=`<div class="view">${locked&&rota!=='sos'?V.lock():V[rota]()}</div>`;
+  $('#nav').innerHTML=navHTML();$('#nav').hidden=locked&&rota!=='sos';
   document.title=locked?'Kunhã':(TITULOS[rota]||'Kunhã')+' · Kunhã';
   document.documentElement.classList.remove('scrolled');
   tick();
@@ -203,7 +203,7 @@ const PROC_DEMO={hits:{hits:[{_source:{classe:{nome:'Ação Penal · Procediment
 const V={};
 V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunh<em>ã</em></span><span class="mark"></span></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos por PIN e criptografia neste aparelho.</p>
 <form id="f-unlock"><label for="pin" class="sr">PIN</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12"><p id="pin-erro" class="mut" style="color:var(--acc)" hidden>PIN incorreto.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
-<button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci o PIN (apagar tudo)</button></div>`;
+<a class="btn danger" href="#/sos" style="margin-bottom:10px">SOS · pedir socorro</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci o PIN (apagar tudo)</button></div>`;
 
 V.inicio=()=>{const ativos=S.casos.filter(c=>c.status!=='conteúdo removido').length,n=S.check.length;
 const dias=S.vig.ultimo?Math.floor((Date.now()-S.vig.ultimo)/864e5):null;
@@ -218,6 +218,7 @@ const mod=[
 return `<span class="eyebrow">Proteção digital para mulheres</span>
 <h1>Você não está sozinha. <em>Respire.</em></h1>
 <p class="lead">A gente mostra o próximo passo, um de cada vez. Tudo fica no seu aparelho.</p>
+<a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">SOS</span><span><b>Corro perigo agora</b><small>Envia SMS com sua localização para quem você confia</small></span>${ic('arrow')}</a>
 <button class="tile hero" data-go="agir"><span class="k">Agir agora</span><b>Estou sendo atacada agora</b><small>Guardar a prova, notificar a plataforma e contar o prazo legal de remoção.</small><span class="go" aria-hidden="true">${ic('arrow')}</span></button>
 <nav class="lines" aria-label="Telefones de emergência"><a href="tel:190"><i aria-hidden="true"></i><span><b>190</b><span>Polícia</span></span></a><a href="tel:180" aria-label="180, Central de Atendimento à Mulher"><i aria-hidden="true"></i><span><b>180</b><span>Mulher</span></span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer" aria-label="180 por WhatsApp"><i aria-hidden="true"></i><span><b>180</b><span>WhatsApp</span></span></a></nav>
 <div class="sh"><h2>O que mais você pode fazer</h2></div>
@@ -376,7 +377,7 @@ V.treino=()=>`<span class="eyebrow">Treino · conversas fictícias</span><h1>O q
 ${Object.keys(S.golpes).length?`<button class="btn sec" data-act="golpes-reset">Refazer o treino</button>`:''}`;
 
 /* Ajuda */
-V.ajuda=()=>`<span class="eyebrow">Rede de apoio</span><h1>Ajuda <em>agora.</em></h1><p class="lead">Atendimento gratuito, a qualquer hora. Você não precisa ter certeza de nada para ligar.</p>
+V.ajuda=()=>`<span class="eyebrow">Rede de apoio</span><h1>Ajuda <em>agora.</em></h1><p class="lead">Atendimento gratuito, a qualquer hora. Você não precisa ter certeza de nada para ligar.</p><a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">SOS</span><span><b>Corro perigo agora</b><small>SMS com sua localização para seus contatos</small></span>${ic('arrow')}</a>
 <ul class="help">${L.AJUDA.map(a=>`<li class="${a.cor==='acc'?'urgent':''}"><div><h3>${esc(a.nome)}</h3><p class="mut">${esc(a.info)}</p></div>${a.tel?`<a class="btn ${a.cor==='acc'?'danger':'sec'} inline" href="tel:${a.tel}">${ic('phone')} Ligar ${a.tel}</a>`:a.wa?`<a class="btn sec inline" href="https://wa.me/${a.wa}" target="_blank" rel="noopener noreferrer">${ic('chat')} Abrir WhatsApp</a>`:ext(a.url,'Acessar','btn sec inline')}</li>`).join('')}</ul>
 <h2>Onde mais procurar</h2><ul class="list"><li>${ic('building')}<span><b>Delegacia da Mulher (DEAM)</b> ou delegacia virtual do seu estado, para registrar ocorrência e pedir medida protetiva.</span></li><li>${ic('gavel')}<span><b>Defensoria Pública</b>: orientação jurídica gratuita.</span></li><li>${ic('users')}<span><b>Casa da Mulher Brasileira</b> e Centros de Referência, onde houver.</span></li><li>${ic('file')}<span><b>Ata notarial</b> em cartório deixa a prova digital mais forte.</span></li></ul>
 <div class="card glow section"><h3>Cuide de você</h3><p class="mut">Peça a alguém de confiança para ler as mensagens e ajudar no registro. Você não precisa fazer isso sozinha.</p></div>`;
@@ -387,7 +388,7 @@ V.config=()=>`<span class="eyebrow">Privacidade e ajustes</span><h1>Ajustes</h1>
 ${S.pin?`<p class="note">${ic('lock')}<span>Protegido com PIN e criptografia AES-256.</span></p><button class="btn sec" data-act="tirarpin">Remover PIN</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Criar PIN (4 a 12 dígitos) para cifrar seus dados</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password"><button class="btn" style="margin-top:12px">${ic('lock')} Ativar PIN</button></form>`}
 <button class="btn sec destr" data-act="tudo" style="margin-top:12px">${ic('trash')} Apagar todos os dados agora</button>
 <h2>Saída rápida</h2><p class="mut">Toque em Saída rápida, no topo da tela, ou aperte Esc duas vezes. Escolha o que aparece no lugar:</p><div class="seg"><button data-saida="tempo" class="${S.saida==='tempo'?'on':''}">Previsão do tempo</button><button data-saida="disfarce" class="${S.saida==='disfarce'?'on':''}">Lista de compras</button></div><p class="mut" style="margin-top:12px;font-size:.86rem">A previsão do tempo substitui a página no histórico da aba. A lista de compras mantém o app aberto por trás (toque 3 vezes no título para voltar).</p>
-<h2>Pessoa de confiança</h2><form id="f-contato"><div class="row"><div><label for="cnm">Nome</label><input id="cnm" name="nome" value="${esc(S.contato.nome)}"></div><div><label for="ctel">Telefone</label><input id="ctel" name="tel" inputmode="tel" value="${esc(S.contato.tel)}"></div></div><button class="btn sec" style="margin-top:12px">Salvar</button></form>
+<h2>Pessoa de confiança</h2><p class="mut">Para o botão SOS, cadastre até 5 contatos em <a href="#/sos">SOS · emergência</a>.</p><form id="f-contato"><div class="row"><div><label for="cnm">Nome</label><input id="cnm" name="nome" value="${esc(S.contato.nome)}"></div><div><label for="ctel">Telefone</label><input id="ctel" name="tel" inputmode="tel" value="${esc(S.contato.tel)}"></div></div><button class="btn sec" style="margin-top:12px">Salvar</button></form>
 <h2>Integração com o CNJ (DataJud)</h2><form id="f-proxy"><p class="mut">A consulta de processos usa a API Pública do DataJud por meio de um proxy (ver pasta worker/ do projeto).</p><label for="px">Endereço do proxy</label><input id="px" name="px" type="url" placeholder="https://kunha-datajud.seu-usuario.workers.dev" value="${esc(S.proxy||L_CFG().datajudProxy)}"><button class="btn sec" style="margin-top:12px">Salvar e testar</button><div id="r-proxy"></div></form>
 <h2>Aplicativo</h2>${deferredInstall?`<button class="btn" data-act="instalar">${ic('down')} Instalar a Kunhã</button>`:`<p class="mut">Para instalar: no Android (Chrome), menu ⋮ > Instalar app. No iPhone (Safari), Compartilhar > Adicionar à Tela de Início.</p>`}<p class="mut">Depois do primeiro acesso, funciona sem internet. O ícone e o nome são discretos.</p>
 <h2>Sobre</h2><p class="mut">Projeto independente, sem vínculo com órgãos públicos. Não substitui orientação jurídica. Base legal citada: Decreto nº 12.976/2026, Lei nº 15.409/2026, Lei Maria da Penha e Código Penal. Inspirado em guias de segurança digital da Chayn, PEN America e Coalition Against Stalkerware, com texto próprio.</p>`;
@@ -440,7 +441,7 @@ const A={
   tirarpin:async()=>{S.pin=false;KEY=null;await salvar();toast('PIN removido');render()},
   instalar:async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;render()}},
   'ck-ok':()=>{checkin=null;toast('Que bom! Check-in encerrado.');render()},
-  'ck-alerta':async()=>{const loc=await posicao();enviarMsg(`ALERTA: preciso de ajuda. ${S.contato.nome?S.contato.nome+', ':''}me ligue agora.${loc?' Minha localização: '+loc:''}`,'wa',S.contato.tel)},
+  'ck-alerta':async()=>{if(L.sos&&L.sos.dados().contatos.length){ir('sos');return setTimeout(()=>L.sos.disparar(),200)}const loc=await posicao();enviarMsg(`ALERTA: preciso de ajuda. ${S.contato.nome?S.contato.nome+', ':''}me ligue agora.${loc?' Minha localização: '+loc:''}`,'wa',S.contato.tel)},
   'golpes-reset':async()=>{S.golpes={};await salvar();render()},
   'vig-caso':()=>{F={arquivos:[],tipo:'perseguicao',risco:false,plataforma:'Celular / contas',link:'Aparelho próprio',relato:'Encontrei sinais de monitoramento no meu celular: '+Object.entries(S.vig.itens).filter(([,v])=>v==='achei').map(([k])=>k).join('; ')+'.'};passo=3;ir('agir')}
 };
@@ -532,5 +533,125 @@ $('#sair').innerHTML=ic('exit')+'<span>Saída rápida</span>';pintarTema();
 document.addEventListener('lumina:render',()=>{if(rota==='vigilancia'&&arg==='raiox')raiox()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* Kunhã · Botão SOS
+   Um toque: pega a localização pelo GPS (funciona sem internet) e abre o SMS já escrito
+   para todos os contatos de confiança. SMS usa a rede do celular, não a internet.
+   Os contatos ficam guardados à parte (chave lumina.sos), sem PIN, para o SOS funcionar
+   mesmo com o app bloqueado. */
+
+{
+const SOSK='lumina.sos';
+const vazio=()=>({nome:'',contatos:[],msg:'',ult:null});
+let SOS=vazio();
+try{SOS=Object.assign(vazio(),JSON.parse(localStorage.getItem(SOSK)||'{}'))}catch(e){}
+const gravar=()=>{try{localStorage.setItem(SOSK,JSON.stringify(SOS))}catch(e){}};
+const dig=t=>(t||'').replace(/\D/g,'');
+const intl=t=>{const d=dig(t);if(!d)return '';if(d.startsWith('55')&&d.length>=12)return '+'+d;return d.length<=11?'+55'+d.replace(/^0+/,''):'+'+d};
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const MSG_PADRAO='SOCORRO! Estou em perigo e preciso de ajuda agora. Chame a polícia (190).';
+
+function migrar(){if(!SOS.contatos.length&&S.contato?.tel){SOS.contatos.push({nome:S.contato.nome||'Pessoa de confiança',tel:S.contato.tel});gravar()}}
+
+function texto(pos,antiga){
+  const quem=SOS.nome?`Aqui é ${SOS.nome}. `:'';
+  let t=`${quem}${SOS.msg||MSG_PADRAO}`;
+  if(pos){const ll=`${pos.lat.toFixed(5)},${pos.lon.toFixed(5)}`;
+    t+=`\n${antiga?'Última localização conhecida':'Minha localização'} (${hora(pos.t)}${pos.acc?', precisão ~'+Math.round(pos.acc)+' m':''}):\nhttps://maps.google.com/?q=${ll}\nCoordenadas: ${ll}`}
+  else t+='\nNão consegui pegar minha localização. Me ligue.';
+  return t+'\nEnviado pela Kunhã.';
+}
+function smsURL(txt){
+  const n=SOS.contatos.map(c=>intl(c.tel)).filter(Boolean);
+  if(iOS)return n.length>1?`sms:/open?addresses=${n.join(',')}&body=${encodeURIComponent(txt)}`:`sms:${n[0]||''}&body=${encodeURIComponent(txt)}`;
+  return `sms:${n.join(',')}?body=${encodeURIComponent(txt)}`;
+}
+function gps(ms){return new Promise(res=>{if(!navigator.geolocation)return res(null);let ok=false;
+  const fim=setTimeout(()=>{if(!ok){ok=true;res(null)}},ms);
+  navigator.geolocation.getCurrentPosition(p=>{if(ok)return;ok=true;clearTimeout(fim);res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()})},
+    ()=>{if(ok)return;ok=true;clearTimeout(fim);res(null)},{enableHighAccuracy:true,timeout:ms,maximumAge:120000})})}
+
+let ultimoTexto='';
+async function disparar(){
+  migrar();
+  if(!SOS.contatos.length){toast('Cadastre pelo menos um contato de confiança.');const f=$('#sos-nome-c');if(f)f.focus();return}
+  const st=$('#sos-st');
+  // 1. Mensagem sem localização já fica pronta: se o GPS demorar, ela pode enviar assim mesmo.
+  ultimoTexto=texto(null);
+  if(st)st.innerHTML=painel(false);
+  if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(e){}
+  // 2. GPS: funciona sem internet, mas pode levar alguns segundos ao ar livre.
+  const pos=await gps(9000);
+  let antiga=false,p=pos;
+  if(!p&&SOS.ult){p=SOS.ult;antiga=true}
+  if(pos){SOS.ult=pos;gravar()}
+  ultimoTexto=texto(p,antiga);
+  if(st)st.innerHTML=painel(true,p,antiga);
+  // 3. Abre o app de mensagens com tudo preenchido. Ela só toca em Enviar.
+  location.href=smsURL(ultimoTexto);
+}
+function painel(pronto,p,antiga){
+  const wa=SOS.contatos.filter(c=>dig(c.tel));
+  return `<div class="card alert sos-panel" role="status" aria-live="assertive">
+  <b>${pronto?(p?(antiga?'Localização antiga anexada.':'Localização anexada.'):'Sem localização.'):'Pegando sua localização…'}</b>
+  <p class="mut" style="margin:6px 0 12px">${pronto?'O app de mensagens abriu com o texto pronto. Toque em <b>Enviar</b>. Se não abriu, use o botão abaixo.':'Se demorar, envie agora mesmo sem a localização.'}</p>
+  <a class="btn danger" href="${esc(smsURL(ultimoTexto))}">${ic('chat')} ${pronto?'Abrir SMS de novo':'Enviar SMS agora, sem localização'}</a>
+  <div class="sos"><a href="tel:190">${ic('phone')} Ligar 190</a>${wa.map(c=>`<a class="alt" href="https://wa.me/${intl(c.tel).slice(1)}?text=${encodeURIComponent(ultimoTexto)}" target="_blank" rel="noopener noreferrer">${ic('chat')} WhatsApp ${esc(c.nome||'')}</a>`).join('')}</div>
+  </div>`;
+}
+
+V.sos=()=>{migrar();const tem=SOS.contatos.length;
+return `<span class="eyebrow">SOS · emergência</span>
+<h1>Pedir <em>socorro.</em></h1>
+<p class="lead">Um toque envia um SMS com a sua localização para ${tem?`<b>${tem} contato${tem>1?'s':''} de confiança</b>`:'as pessoas que você cadastrar'}. Funciona sem internet: o GPS e o SMS usam o sinal do celular.</p>
+<button class="sos-big" data-act="sos" ${tem?'':'aria-describedby="sos-falta"'}><span class="sos-ring" aria-hidden="true"></span><b>SOS</b><small>Enviar socorro</small></button>
+${tem?'':'<p id="sos-falta" class="note" style="justify-content:center">Cadastre um contato abaixo para ativar.</p>'}
+<div id="sos-st"></div>
+<div class="sos" style="justify-content:center"><a href="tel:190">${ic('phone')} Ligar 190</a><a class="alt" href="tel:180">${ic('phone')} Ligue 180</a></div>
+
+<h2>Contatos de confiança</h2>
+${tem?`<ul class="list sos-list">${SOS.contatos.map((c,i)=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span><button class="icon-btn" data-act="sos-del" data-i="${i}" aria-label="Remover ${esc(c.nome||c.tel)}">${ic('trash')}</button></li>`).join('')}</ul>`:''}
+${tem<5?`<form id="f-sos-c" class="card" style="margin-top:12px"><div class="row"><div><label for="sos-nome-c" style="margin-top:0">Nome (ex.: Mãe)</label><input id="sos-nome-c" name="nome" autocomplete="off" required></div><div><label for="sos-tel-c" style="margin-top:0">Celular com DDD</label><input id="sos-tel-c" name="tel" inputmode="tel" autocomplete="off" placeholder="(98) 99999-9999" required minlength="10"></div></div><button class="btn sec" style="margin-top:12px">${ic('users')} Adicionar contato</button></form>`:'<p class="mut">Limite de 5 contatos.</p>'}
+
+<h2>Mensagem</h2>
+<form id="f-sos-m"><label for="sos-meu">Seu nome (aparece no início)</label><input id="sos-meu" name="nome" value="${esc(SOS.nome)}" autocomplete="off">
+<label for="sos-msg">Texto do pedido de socorro</label><textarea id="sos-msg" name="msg" rows="3">${esc(SOS.msg||MSG_PADRAO)}</textarea>
+<p class="mut" style="font-size:.86rem;margin-top:8px">A localização (link do mapa e coordenadas) entra sozinha no fim. Se o GPS falhar, vai a última localização conhecida.</p>
+<button class="btn sec" style="margin-top:12px">Salvar mensagem</button></form>
+<button class="btn ghost" data-act="sos-teste" style="margin-top:12px">Ver como a mensagem fica</button><pre id="sos-prev" class="mono" hidden></pre>
+
+<h2>Envio 100% automático</h2>
+<p class="mut">Um site não pode mandar SMS sozinho: o celular sempre pede o toque em Enviar. Para envio sem nenhum toque, ligue o recurso do próprio celular. Ele também funciona com o app fechado e sem internet.</p>
+<details><summary><b>iPhone · Atalho "Kunhã SOS"</b></summary><ol class="steps">
+<li>Abra o app <b>Atalhos</b> > <b>+</b> (novo atalho).</li>
+<li>Adicione a ação <b>Obter Localização Atual</b>.</li>
+<li>Adicione <b>Enviar Mensagem</b>: escreva "SOCORRO! Estou em perigo" e insira a variável <i>Localização Atual</i>. Escolha os contatos.</li>
+<li>Toque na seta da ação e <b>desligue "Mostrar ao Executar"</b>. Assim a mensagem sai sem confirmação.</li>
+<li>Ative pelo <b>Toque Traseiro</b>: Ajustes > Acessibilidade > Toque > Toque Traseiro > Toque triplo > Kunhã SOS. Ou diga "E aí Siri, Kunhã SOS".</li>
+<li>O iPhone também tem o <b>SOS de Emergência</b>: segure o botão lateral e um botão de volume. Ele liga para o 190 e avisa seus contatos de emergência com a localização (Ajustes > SOS de Emergência e app Saúde > Ficha Médica).</li></ol></details>
+<details><summary><b>Android · SOS de emergência</b></summary><ol class="steps">
+<li>Configurações > <b>Segurança e emergência</b> > <b>SOS de emergência</b> (Samsung: <b>Enviar mensagens SOS</b>).</li>
+<li>Escolha os contatos e ligue <b>Compartilhar localização</b>.</li>
+<li>Ative por <b>5 toques no botão lateral</b> (Samsung: 3 ou 5). O celular envia SMS com a localização sozinho.</li>
+<li>Atalho rápido: toque e segure o ícone da Kunhã na tela inicial > <b>SOS</b>.</li></ol></details>
+<p class="note" style="margin-top:18px">${ic('lock')}<span>Os contatos e a mensagem ficam só neste aparelho, fora do PIN, para o SOS funcionar mesmo com o app bloqueado. <button class="link" data-act="sos-limpar">Apagar dados do SOS</button></span></p>`};
+
+Object.assign(A,{
+  sos:()=>disparar(),
+  'sos-del':async b=>{SOS.contatos.splice(+b.dataset.i,1);gravar();render.foco=false;render();toast('Contato removido')},
+  'sos-teste':()=>{const p=$('#sos-prev');p.textContent=texto(SOS.ult||{lat:-2.53073,lon:-44.30278,acc:12,t:Date.now()},false)+(SOS.ult?'':'\n\n(localização de exemplo)');p.hidden=false},
+  'sos-limpar':()=>{if(!confirm('Apagar contatos e mensagem do SOS?'))return;SOS=vazio();localStorage.removeItem(SOSK);render.foco=false;render();toast('Dados do SOS apagados')},
+});
+document.addEventListener('submit',e=>{const f=e.target;if(!/^f-sos/.test(f.id))return;e.preventDefault();const v=Object.fromEntries(new FormData(f));
+  if(f.id==='f-sos-c'){if(dig(v.tel).length<10)return toast('Informe o celular com DDD.');SOS.contatos.push({nome:v.nome.trim(),tel:v.tel.trim()});gravar();render.foco=false;render();toast('Contato adicionado')}
+  if(f.id==='f-sos-m'){SOS.nome=v.nome.trim();SOS.msg=v.msg.trim()===MSG_PADRAO?'':v.msg.trim();gravar();toast('Mensagem salva')}
+});
+L.sos={disparar,texto,smsURL,dados:()=>SOS};
+TITULOS.sos='SOS';
+if(location.hash==='#/sos/agora')setTimeout(()=>disparar(),400);
+addEventListener('hashchange',()=>{if(location.hash==='#/sos/agora')setTimeout(()=>disparar(),300)});
+}
+
 render.foco=false;render();
 })();

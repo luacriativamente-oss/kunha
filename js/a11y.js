@@ -179,7 +179,7 @@ function voz(on){const SR=window.SpeechRecognition||window.webkitSpeechRecogniti
   try{rec.start()}catch(e){}aplicar();
 }
 function legenda(t){let c=$('.voice-cap');if(!c){c=document.createElement('div');c.className='voice-cap';c.setAttribute('aria-live','polite');document.body.append(c)}c.textContent=t;clearTimeout(legenda.t);legenda.t=setTimeout(()=>c.remove(),2500)}
-const ROTAS={'início':'inicio','inicio':'inicio','agir':'agir','atacada':'agir','casos':'casos','verificar':'verificar','confiar':'verificar','vigilância':'vigilancia','vigiada':'vigilancia','proteção':'protecao','blindagem':'protecao','treino':'treino','encontro':'encontro','ajuda':'ajuda','ajustes':'config','configura':'config'};
+const ROTAS={'socorro':'sos','sos':'sos','perigo':'sos','início':'inicio','inicio':'inicio','agir':'agir','atacada':'agir','casos':'casos','verificar':'verificar','confiar':'verificar','vigilância':'vigilancia','vigiada':'vigilancia','proteção':'protecao','blindagem':'protecao','treino':'treino','encontro':'encontro','ajuda':'ajuda','ajustes':'config','configura':'config'};
 function comando(t){
   if(/sa[ií]da r[aá]pida|^sair$|socorro sair/.test(t))return L.sair();
   if(/^(ler|leia)( a)? p[aá]gina|ler tudo/.test(t))return lerPagina();
