@@ -997,3 +997,9 @@ html.a-calm .mbox{background:var(--bg2)}
 .m-qs .btn.sec,.card.glow .m-qs .btn.sec{background:var(--co-soft);color:var(--co-text)}
 .m-hero-ilu{width:112px;height:86px}
 .acts-home .destaque button>span:first-child{min-width:150px}
+.como-cel h3{margin:0 0 10px}
+.como-cel .como-l{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;opacity:.75}
+.como-cel .como-l.on{opacity:1;background:var(--co-soft)}
+.como-cel .como-l p{margin:0}
+.como-cel .ai{flex:none}
+

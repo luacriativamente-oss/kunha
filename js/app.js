@@ -408,6 +408,10 @@ if(etapa==='inicio'){vq=null;vi=null;const so=detectarSO(),sc=S.vig.scan,ct=S.vi
 <div class="card alert aviso-top"><b>Cuidado: se você apagar o programa espião, ele pode perceber. Peça ajuda antes: ligue 180.</b><div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a></div></div>
 <button class="btn big vig-auto" data-act="vig-auto">${ic('radar')} ${NAT&&sc?'Verificar de novo':'Verificar meu celular agora'}</button>
 ${NAT?`<p class="mut vig-expl">O app olha seu celular sozinho. Nada sai dele.</p>`:so==='ios'?`<p class="mut vig-expl">No iPhone, a Apple não deixa nenhum app olhar os outros. Vamos juntas, passo a passo.</p>`:`<p class="mut vig-expl">Pelo site, vamos juntas, passo a passo. No Android, o app da Kunhã olha sozinho.</p>${apk?`<a class="btn sec" href="${esc(apk)}" rel="noopener">${ic('down')} Baixar o app para Android</a>`:`<p class="chip">App para Android: em breve</p>`}`}
+${NAT?'':`<div class="card como-cel"><h3>Como funciona em cada celular</h3>
+<div class="como-l${so==='ios'?' on':''}"><p><b>iPhone: verificação guiada.</b> A Apple não deixa nenhum app olhar os outros apps, nem com a sua permissão. A Kunhã mostra onde olhar, um passo de cada vez, e lembra onde você parou. No iPhone, o mais comum é alguém saber a senha do iCloud.</p></div>
+<div class="como-l${so!=='ios'?' on':''}"><p><b>Android: verificação guiada pelo site, ou automática com o app.</b> O app da Kunhã para Android olha o celular sozinho, com um botão. Nada sai do celular.</p></div>
+${so==='ios'?`<p class="mut"><b>Dica:</b> o iPhone tem a <b>Verificação de Segurança</b> (Ajustes › Privacidade e Segurança). Ela mostra e corta quem tem acesso à sua localização e à sua conta.</p>`:''}</div>`}
 ${ultima}${NAT?'':continuarCard()}
 <h2>Outras formas</h2>
 <ul class="acts">
