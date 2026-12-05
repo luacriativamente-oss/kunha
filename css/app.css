@@ -1003,3 +1003,5 @@ html.a-calm .mbox{background:var(--bg2)}
 .como-cel .como-l p{margin:0}
 .como-cel .ai{flex:none}
 
+.como-passo{margin:14px 0}.como-passo p{margin:6px 0 0}.como-passo .btn{margin-top:12px}
+ol.steps.grande li{font-size:1.05em;margin:8px 0}

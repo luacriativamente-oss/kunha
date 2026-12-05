@@ -407,17 +407,15 @@ if(etapa==='inicio'){vq=null;vi=null;const so=detectarSO(),sc=S.vig.scan,ct=S.vi
  return `<span class="eyebrow">Estão me vigiando?</span><h1>Acho que estão <em>me vigiando.</em></h1>
 <div class="card alert aviso-top"><b>Cuidado: se você apagar o programa espião, ele pode perceber. Peça ajuda antes: ligue 180.</b><div class="sos"><a href="tel:180">${ic('phone')} Ligar 180</a></div></div>
 <button class="btn big vig-auto" data-act="vig-auto">${ic('radar')} ${NAT&&sc?'Verificar de novo':'Verificar meu celular agora'}</button>
-${NAT?`<p class="mut vig-expl">O app olha seu celular sozinho. Nada sai dele.</p>`:so==='ios'?`<p class="mut vig-expl">No iPhone, a Apple não deixa nenhum app olhar os outros. Vamos juntas, passo a passo.</p>`:`<p class="mut vig-expl">Pelo site, vamos juntas, passo a passo. No Android, o app da Kunhã olha sozinho.</p>${apk?`<a class="btn sec" href="${esc(apk)}" rel="noopener">${ic('down')} Baixar o app para Android</a>`:`<p class="chip">App para Android: em breve</p>`}`}
+${NAT?`<p class="mut vig-expl">O app olha seu celular sozinho. Nada sai dele.</p>`:so==='ios'?`<p class="mut vig-expl">No iPhone, a Apple não deixa nenhum app olhar os outros. Vamos juntas, passo a passo.</p>`:`<p class="mut vig-expl">Pelo site, vamos juntas, passo a passo.</p>`}
 ${NAT?'':`<div class="card como-cel"><h3>Como funciona em cada celular</h3>
-<div class="como-l${so==='ios'?' on':''}"><p><b>iPhone: verificação guiada.</b> A Apple não deixa nenhum app olhar os outros apps, nem com a sua permissão. A Kunhã mostra onde olhar, um passo de cada vez, e lembra onde você parou. No iPhone, o mais comum é alguém saber a senha do iCloud.</p></div>
-<div class="como-l${so!=='ios'?' on':''}"><p><b>Android: verificação guiada pelo site, ou automática com o app.</b> O app da Kunhã para Android olha o celular sozinho, com um botão. Nada sai do celular.</p></div>
-${so==='ios'?`<p class="mut"><b>Dica:</b> o iPhone tem a <b>Verificação de Segurança</b> (Ajustes › Privacidade e Segurança). Ela mostra e corta quem tem acesso à sua localização e à sua conta.</p>`:''}</div>`}
+<div class="como-l${so==='ios'?' on':''}"><p><b>iPhone:</b> você olha com a ajuda da Kunhã, passo a passo.</p></div>
+<div class="como-l${so!=='ios'?' on':''}"><p><b>Android:</b> passo a passo pelo site, ou <b>automático</b> com o app da Kunhã.</p>${apk&&so!=='ios'?`<a class="btn sec inline" href="${esc(apk)}" rel="noopener">${ic('down')} Baixar o app</a>`:''}</div></div>`}
 ${ultima}${NAT?'':continuarCard()}
 <h2>Outras formas</h2>
 <ul class="acts">
 <li><button data-go="vigilancia/sinais"><span class="ai">${ic('chat')}</span><span><b>Responder perguntas</b><small>${Object.keys(r).length?Object.keys(r).length+' de '+L.SINAIS.length+' respondidas':'12 perguntas, uma por vez'}</small></span>${ic('chev')}</button></li>
-<li><button data-go="vigilancia/varredura"><span class="ai">${ic('phonecel')}</span><span><b>Olhar meu celular, passo a passo</b><small>Começa pelo que é mais perigoso</small></span>${ic('chev')}</button></li>
-<li><button data-go="vigilancia/raiox"><span class="ai">${ic('search')}</span><span><b>Teste rápido</b><small>O que este celular mostra sozinho</small></span>${ic('chev')}</button></li></ul>
+<li><button data-go="vigilancia/varredura"><span class="ai">${ic('phonecel')}</span><span><b>Olhar meu celular, passo a passo</b><small>Começa pelo que é mais perigoso</small></span>${ic('chev')}</button></li></ul>
 <details class="mais"><summary>Ver mais</summary><p class="mut">Um site não consegue ler os outros apps do celular. Isso é uma proteção do Android e do iPhone. Por isso, pelo site, a Kunhã mostra onde olhar. O app para Android consegue ver mais. Para uma análise técnica, organizações especializadas usam ferramentas como o TinyCheck e o MVT (Mobile Verification Toolkit). Se puder, use um celular que essa pessoa nunca pegou.</p></details>`}
 if(etapa==='verificando')return `<div class="olhando" role="status"><div class="radar" aria-hidden="true">${ic('radar')}</div><h1>Olhando seu celular…</h1><p class="lead">Isso leva alguns segundos. Nada sai do seu celular.</p></div>`;
 if(etapa==='resultado'){if(!S.vig.scan)return volta+`<h1>Ainda não verificamos.</h1><button class="btn big" data-act="vig-auto">${ic('radar')} Verificar meu celular agora</button>`;return vigResultado(S.vig.scan)}
@@ -435,7 +433,7 @@ if(etapa==='sinais'){const N=L.SINAIS.length,resp=Object.keys(r).length;
  <button class="btn ghost" data-act="vq-reini">Responder de novo</button>`}
 if(etapa==='varredura'){const so=S.vig.so||detectarSO();const lista=vigLista(so);const it=S.vig.itens;const achados=lista.filter(x=>it[x.t]==='achei');const pulados=lista.filter(x=>it[x.t]==='pulado');const feitos=lista.filter(x=>FEITO(it[x.t])).length;
  if(vi===null){vi=lista.findIndex(x=>!it[x.t]);if(vi<0)vi=lista.length}
- const auto=S.vig.auto?`<details class="mais auto-raiox"><summary>${ic('check')} Teste automático feito. Ver o que o celular mostrou.</summary><div id="raiox" class="xray"><p class="mut">Analisando…</p></div></details>`:'';
+ const auto='';
  const topo=volta+`<div class="so-pick"><span class="mut">Celular:</span><div class="seg" role="group" aria-label="Tipo de celular"><button data-so="android" class="${so==='android'?'on':''}" aria-pressed="${so==='android'}">Android</button><button data-so="ios" class="${so==='ios'?'on':''}" aria-pressed="${so==='ios'}">iPhone</button></div></div>${auto}
  <div class="step"><div class="trail" aria-hidden="true">${lista.map(x=>`<i class="${FEITO(it[x.t])?'on':it[x.t]==='pulado'?'pul':''}"></i>`).join('')}</div><span class="mut">${feitos} de ${lista.length} feitos</span></div>`;
  const fim=`${achados.length?`<div class="card alert" style="margin-top:20px"><b>Você achou ${achados.length} coisa(s) estranha(s). E agora?</b><ol class="steps"><li><b>Não apague ainda.</b> Tire foto da tela (de outro celular, se puder) e registre.</li><li>Ligue 180 para montar um plano de segurança.</li><li>Use um celular seguro para conversas importantes.</li><li>Quando for seguro: troque as senhas em um celular limpo e ative a verificação em duas etapas.</li><li>Programa espião pode ser crime (invasão de dispositivo, art. 154-A do Código Penal).</li></ol><button class="btn" data-act="vig-caso">${ic('folder')} Registrar o que achei</button></div>`:''}`;
@@ -445,6 +443,14 @@ if(etapa==='varredura'){const so=S.vig.so||detectarSO();const lista=vigLista(so)
  return topo+`<section class="item1" aria-labelledby="it-t">${x.risco==='alto'?`<span class="chip bad">Muito importante</span>`:''}${it[x.t]?`<span class="chip">${it[x.t]==='ok'?'Feito':it[x.t]==='achei'?'Encontrei algo':'Ficou para depois'}</span>`:''}<h1 id="it-t">${esc(x.t)}</h1><p>${esc(x.d)}</p>${x.link?ext(x.link,'Abrir a página certa','btn sec inline'):''}
  <div class="big-ops" style="margin-top:14px"><button class="btn sec big" data-item="${esc(x.t)}" data-v="ok">${ic('check')} Feito. Está tudo certo</button><button class="btn sec big" data-item="${esc(x.t)}" data-v="achei">${ic('alert')} Encontrei algo estranho</button></div></section>
  <div class="row" style="margin-top:12px">${vi>0?`<button class="btn ghost" data-act="vi-ant">${ic('left')} Anterior</button>`:''}<button class="btn ghost" data-act="vi-pular">Fazer depois</button></div><p class="mut">A Kunhã lembra onde você parou.</p>${achados.length?fim:''}`}
+if(etapa==='comecar'){const so=S.vig.so||detectarSO(),n=vigLista(so).length,apk=L_CFG().apkUrl,f=vigFalta();
+ return volta+`<span class="eyebrow">Verificar meu celular</span><h1>Vamos olhar <em>juntas.</em></h1>
+<div class="card como-passo"><p class="lead">Pelo site, a Kunhã <b>não consegue</b> olhar os apps do seu celular sozinha.</p><p>O celular não deixa. É uma proteção dele.</p></div>
+<h2>Como vai ser</h2>
+<ol class="steps grande"><li>A Kunhã mostra <b>onde tocar</b> no celular.</li><li>Você olha e responde: <b>"Está tudo certo"</b> ou <b>"Encontrei algo estranho"</b>.</li><li>No final, você vê o que fazer.</li></ol>
+<p class="mut">São ${n} passos, começando pelo mais perigoso. Pode parar quando quiser: a Kunhã lembra onde você parou.</p>
+<button class="btn big" data-act="vig-comecar">${ic('check')} ${f.comecou&&f.falta<f.total?'Continuar de onde parei':'Começar'}</button>
+${so==='ios'?`<div class="card como-passo"><b>Tem iPhone?</b><p>No iPhone, nenhum app consegue fazer isso sozinho. É regra da Apple. Por isso, é sempre com você, passo a passo.</p></div>`:`<div class="card como-passo"><b>Quer que seja automático?</b><p>Instale o <b>app da Kunhã para Android</b>. Ele olha o celular sozinho, em segundos, com um botão.</p>${apk?`<a class="btn sec" href="${esc(apk)}" rel="noopener">${ic('down')} Baixar o app para Android</a>`:''}</div>`}`}
 if(etapa==='raiox')return volta+`<h1>Teste <em>rápido</em></h1><p class="mut">O que o navegador consegue ver neste celular. Nada é enviado.</p><div id="raiox" class="xray"><p class="mut">Analisando…</p></div>`;
 return '';};
 let escaneando=false;
@@ -549,7 +555,8 @@ const A={
   'df-dica-fechar':()=>{try{localStorage.setItem('lumina.dica-disfarce','1')}catch(e){}render.foco=false;render()},
   'df-ver':()=>{try{localStorage.setItem('lumina.dica-disfarce','1')}catch(e){}ir('config');setTimeout(()=>{const h=$('#df-sec');if(h){h.scrollIntoView({block:'start'});h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},80)},
   'vig-continuar':()=>{vi=null;ir('vigilancia/varredura')},
-  'vig-auto':async()=>{if(NAT){ir('vigilancia/verificando');return}S.vig.so=S.vig.so||detectarSO();S.vig.auto=S.vig.auto||Date.now();await salvar();vi=null;ir('vigilancia/varredura')},
+  'vig-auto':async()=>{if(NAT){ir('vigilancia/verificando');return}S.vig.so=S.vig.so||detectarSO();await salvar();ir('vigilancia/comecar');scrollTo(0,0)},
+  'vig-comecar':async()=>{S.vig.auto=S.vig.auto||Date.now();await salvar();vi=null;ir('vigilancia/varredura');scrollTo(0,0)},
   'nat-abrir':b=>{if(!NAT)return toast('Isso só funciona no app para Android.');NAT.abrir(b.dataset.k,b.dataset.pkg||'')},
   'nat-remover':b=>{const a=b.closest('.achado')?.querySelector('.aviso-rem');if(a){a.hidden=false;a.querySelector('b').setAttribute('tabindex','-1');a.querySelector('b').focus()}},
   'vig-conta':async b=>{(S.vig.contas=S.vig.contas||{})[b.dataset.c]='feito';await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);toast('Anotado. Muito bem.')},
