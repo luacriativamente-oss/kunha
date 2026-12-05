@@ -1055,7 +1055,17 @@ $('#sair').innerHTML=ic('exit')+'<span>Sair rápido</span>';$('#cfg').innerHTML=
 document.addEventListener('lumina:render',()=>{if(rota==='vigilancia'&&$('#raiox'))raiox();if(rota==='vigilancia'&&arg==='verificando'){if(NAT)vigEscanear();else ir('vigilancia')}});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(rota==='inicio'||rota==='instalar'){const y=scrollY;render.foco=false;render();scrollTo(0,y)}});
 addEventListener('appinstalled',()=>{deferredInstall=null;try{localStorage.setItem('lumina.instalado','1')}catch(e){}toast('Pronto! A Kunhã está na tela do seu celular.',3500);if(rota==='inicio'||rota==='instalar')render()});
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  // Atualização: procura versão nova ao abrir e sempre que o app volta para a tela.
+  // Quando chega, recarrega sozinho se ela estiver no Início (ou com o app escondido); se estiver no meio de algo, só avisa.
+  const tinha=!!navigator.serviceWorker.controller;let recarregou=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tinha||recarregou)return;recarregou=true;
+    if(document.hidden||rota==='inicio'||rota==='')location.reload();else toast('A Kunhã foi atualizada. Volte ao Início para ver as novidades.',5000)});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+  }).catch(()=>{}));
+  addEventListener('hashchange',()=>{if(recarregou&&(location.hash.replace(/^#\/?/,'').split('/')[0]||'inicio')==='inicio'&&!document.querySelector('form :focus'))location.reload()});
+}
 
 /* Kunhã · Botão SOS
    Um toque: pega a localização pelo GPS (funciona sem internet) e abre o SMS já escrito
