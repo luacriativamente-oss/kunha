@@ -1086,3 +1086,12 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .skip{top:auto;bottom:100%;transform:translateY(-20px)}.skip:focus-visible{top:12px;bottom:auto;transform:none}
 .fs-grande .acts-home .act-ilu{display:none}
 .fs-grande .m-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-grande .df-grid button{font-size:min(.95rem,20px)}
+/* entrar com a digital */
+.bio-btn{margin:14px 0 4px}
+.bio-ou{text-align:center;margin:6px 0 0;font-size:.9rem}
+.bio-card{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.bio-card>svg{width:28px;height:28px;flex:none;color:var(--accent,currentColor)}
+.bio-card>div{flex:1;min-width:0}
+.bio-card .note{margin:10px 0}
+.bio-card form{margin-top:10px}
+.bio-card .btn{margin-top:8px}

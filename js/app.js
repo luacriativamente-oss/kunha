@@ -74,6 +74,7 @@ const P={
  wifioff:'<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
  sparkles:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
  flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+ finger:'<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>',
  link:'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>'
 };
 const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]||''}</svg>`;
@@ -104,6 +105,45 @@ try{
   else{const s=localStorage.getItem('lumina');if(s)S=Object.assign(structuredClone(BASE),JSON.parse(s))}
 }catch(e){}
 
+/* ---------- entrar com a digital ou o rosto ----------
+   Usa o leitor do próprio celular (WebAuthn, o mesmo dos bancos no navegador). A digital nunca sai do celular
+   e a Kunhã nunca vê a digital. O código continua valendo: a digital só destrava o código guardado, que fica
+   criptografado com uma chave que o celular só libera depois da digital (extensão PRF). Onde o celular não
+   tem PRF, a chave fica no navegador, presa ao app, e só é usada depois que a digital confere. */
+const BIO_K='lumina.bio';
+const bioCfg=()=>{try{return JSON.parse(localStorage.getItem(BIO_K)||'null')}catch(e){return null}};
+const bioTem=()=>!!bioCfg();
+async function bioPode(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+function idb(op,val){return new Promise((ok,no)=>{const r=indexedDB.open('kunha-bio',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error);
+  r.onsuccess=()=>{const t=r.result.transaction('k','readwrite').objectStore('k');const q=op==='get'?t.get('k'):op==='del'?t.delete('k'):t.put(val,'k');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}})}
+async function prfChave(bytes){const b=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(16),info:new TextEncoder().encode('kunha-bio')},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function bioPedir(id,salt){const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:60000,extensions:salt?{prf:{eval:{first:unb64(salt)}}}:{}}});
+  const r=a.getClientExtensionResults?.()?.prf?.results?.first;return r?new Uint8Array(r):null}
+async function bioAtivar(pin){
+  const salt=b64(crypto.getRandomValues(new Uint8Array(32)));
+  /* Nome neutro de propósito: aparece no gerenciador de senhas do celular. */
+  const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Acesso'},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'acesso',displayName:'Acesso'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,
+    extensions:{prf:{eval:{first:unb64(salt)}}}}});
+  const id=b64(c.rawId),ext=c.getClientExtensionResults?.()?.prf||{};
+  let segredo=ext.results?.first?new Uint8Array(ext.results.first):null;
+  if(!segredo&&ext.enabled!==false){try{segredo=await bioPedir(id,salt)}catch(e){}}
+  let chave,modo;
+  if(segredo){chave=await prfChave(segredo);modo='prf'}
+  else{chave=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await idb('put',chave);modo='local'}
+  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},chave,new TextEncoder().encode(pin));
+  localStorage.setItem(BIO_K,JSON.stringify({id,salt,modo,i:b64(iv),c:b64(ct)}));
+}
+async function bioEntrar(){const o=bioCfg();if(!o)throw new Error('sem');
+  const segredo=await bioPedir(o.id,o.modo==='prf'?o.salt:null);
+  const chave=o.modo==='prf'?(segredo?await prfChave(segredo):null):await idb('get');if(!chave)throw new Error('chave');
+  const pin=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},chave,unb64(o.c)));
+  await desbloquear(pin)}
+function bioTirar(){try{localStorage.removeItem(BIO_K)}catch(e){}idb('del').catch(()=>{})}
+L.bio={tem:bioTem,entrar:async()=>{await bioEntrar()}};
 async function sha(buf){try{const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return 'indisponível neste navegador'}}
 function toast(m,ms=2600){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),ms)}
 L.toast=toast;
@@ -172,6 +212,7 @@ function render(){
   tick();
   const h=app.querySelector('h1');if(h&&render.foco){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
   render.foco=true;
+  if(rota==='config'&&!locked)L.bioMostrar?.();
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
 const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança',dados:'Seus dados'};
@@ -267,6 +308,7 @@ const PROC_DEMO={hits:{hits:[{_source:{classe:{nome:'Ação Penal · Procediment
 /* ---------- telas ---------- */
 const V={};
 V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class="word">Kunh<em>ã</em></span><span class="mark"></span></div><h1>Bem-vinda de <em>volta.</em></h1><p class="mut">Seus dados estão protegidos neste celular com o seu código da Kunhã.</p>
+${bioTem()?`<button class="btn bio-btn" data-act="bio-entrar">${ic('finger')} Entrar com a digital ou o rosto</button><p id="bio-erro" class="erro" role="alert" hidden>Não deu certo. Tente de novo ou use o seu código.</p><p class="mut bio-ou">ou digite o código</p>`:''}
 <form id="f-unlock"><label for="pin">Seu código da Kunhã</label><input id="pin" name="pin" class="pin" type="password" inputmode="numeric" autocomplete="off" required minlength="4" maxlength="12" aria-describedby="pin-aviso"><p id="pin-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><p id="pin-erro" class="erro" role="alert" hidden>Código errado. Tente de novo.</p><button class="btn">${ic('lock')} Desbloquear</button></form>
 <a class="btn danger" href="#/sos" style="margin-bottom:10px">${ic('siren')} Estou em perigo</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci o código (apagar tudo)</button></div>`;
 
@@ -557,11 +599,18 @@ V.dados=()=>`<a href="#/config" class="back">${ic('left')} Configurações</a><s
 <a class="btn sec" href="#/config">${ic('left')} Voltar para Configurações</a>`;
 V.dados.hidden=true;
 
+function bioBloco(){
+  if(bioTem())return `<div class="card bio-card">${ic('finger')}<div><b>Entrar com a digital ou o rosto: ligado</b><p class="mut">O código continua valendo, caso a digital falhe.</p><button class="btn ghost" data-act="bio-tirar">Desligar a digital</button></div></div>`;
+  return `<div class="card bio-card" id="bio-box" hidden>${ic('finger')}<div><b>Entrar com a digital ou o rosto</b><p class="mut">Mais rápido que digitar o código. A digital fica só no seu celular: a Kunhã nunca vê nem guarda.</p>
+<p class="note">${ic('alert')}<span>Atenção: se outra pessoa tem a digital ou o rosto cadastrado no seu celular, ela também vai conseguir abrir. Na dúvida, use só o código.</span></p>
+<button class="btn" data-act="bio-ativar">${ic('finger')} Usar minha digital</button>
+<form id="bio-form" hidden><label for="bio-pin">Para confirmar, digite o seu código da Kunhã</label><input id="bio-pin" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" required autocomplete="off"><p id="bio-pin-erro" class="erro" role="alert" hidden>Código errado.</p><button class="btn">Confirmar e pôr a digital</button></form></div></div>`}
+L.bioMostrar=async()=>{const b=document.getElementById('bio-box');if(b&&await bioPode())b.hidden=false};
 /* Configurações */
 V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configurações</span><h1>Configu<wbr>rações</h1>
 <a class="card dados-link" href="#/dados">${ic('lock')}<span><b>Seus dados</b><small>O que fica no celular, o que sai e como apagar</small></span>${ic('chev')}</a>
 <h2>Guardar neste celular</h2><div class="checks"><label class="opt"><input type="checkbox" id="guardar" ${S.guardar?'checked':''}><span><b>Guardar neste celular</b><br><span class="mut">Deixe desligado se outra pessoa mexe no seu celular. Desligado, tudo some ao fechar.</span></span></label></div>
-<h2>Código da Kunhã</h2>${S.pin?`<p class="note">${ic('lock')}<span>Seus dados estão protegidos com o seu código da Kunhã.</span></p><button class="btn sec" data-act="tirarpin">Tirar o código</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Proteger com um código: crie um código de 4 a 12 números, só para a Kunhã</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password" aria-describedby="np1-aviso"><p id="np1-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><button class="btn" style="margin-top:12px">${ic('lock')} Ativar código</button></form>`}
+<h2>Código da Kunhã</h2>${S.pin?`<p class="note">${ic('lock')}<span>Seus dados estão protegidos com o seu código da Kunhã.</span></p>${bioBloco()}<button class="btn sec" data-act="tirarpin">Tirar o código</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Proteger com um código: crie um código de 4 a 12 números, só para a Kunhã</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password" aria-describedby="np1-aviso"><p id="np1-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><button class="btn" style="margin-top:12px">${ic('lock')} Ativar código</button><p class="mut" style="font-size:.86rem;margin:10px 0 0">Depois de criar o código, você pode entrar com a digital ou o rosto.</p></form>`}
 <h2>Apagar tudo</h2><button class="btn sec destr" data-act="tudo">${ic('trash')} Apagar todos os dados agora</button>
 <h2>Sair rápido</h2><p class="mut">Toque em Sair rápido, no topo, ou aperte Esc duas vezes. O que aparece no lugar:</p><div class="seg"><button data-saida="tempo" class="${S.saida==='tempo'?'on':''}" aria-pressed="${S.saida==='tempo'}">Previsão do tempo</button><button data-saida="disfarce" class="${S.saida==='disfarce'?'on':''}" aria-pressed="${S.saida==='disfarce'}">Lista de compras</button></div><p class="mut" style="margin-top:12px;font-size:.86rem">A lista de compras esconde o app. Toque 3 vezes no título da lista para voltar.</p>
 ${dfPicker()}
@@ -633,10 +682,13 @@ const A={
   dossie:async b=>{const data=await dossie(caso());try{const dl=window.claude?await window.claude.use?.('downloads'):null;if(dl)await dl.save({filename:'dossie-kunha.txt',data});else baixar('dossie-kunha.txt',data)}catch(e){b.textContent='Download não concluído. Use "Ver como texto".'}},
   imprimir:async()=>{const p=$('#dtexto');p.textContent=await dossie(caso());p.hidden=false;print()},
   apagar:b=>confirma(b,async()=>{S.casos=S.casos.filter(x=>x!==caso());await salvar();ir('casos')}),
-  tudo:b=>confirma(b,()=>{S=structuredClone(BASE);KEY=null;try{localStorage.removeItem('lumina');localStorage.removeItem('lumina.enc')}catch(e){}caches?.keys().then(k=>k.forEach(n=>n.includes('dados')&&caches.delete(n)));toast('Tudo apagado deste celular.');ir('inicio')}),
+  tudo:b=>confirma(b,()=>{S=structuredClone(BASE);KEY=null;bioTirar();try{localStorage.removeItem('lumina');localStorage.removeItem('lumina.enc')}catch(e){}caches?.keys().then(k=>k.forEach(n=>n.includes('dados')&&caches.delete(n)));toast('Tudo apagado deste celular.');ir('inicio')}),
   semdados:()=>{locked=false;S=structuredClone(BASE);render()},
-  esqueci:b=>confirma(b,()=>{localStorage.removeItem('lumina.enc');locked=false;S=structuredClone(BASE);render()}),
-  tirarpin:async()=>{S.pin=false;KEY=null;await salvar();toast('Código tirado');render()},
+  esqueci:b=>confirma(b,()=>{localStorage.removeItem('lumina.enc');bioTirar();locked=false;S=structuredClone(BASE);render()}),
+  'bio-entrar':async b=>{b.disabled=true;try{await bioEntrar();render.foco=true;render()}catch(e){b.disabled=false;const er=$('#bio-erro');if(er)er.hidden=false}},
+  'bio-ativar':b=>{const f=$('#bio-form');if(f){f.hidden=false;$('#bio-pin')?.focus()}},
+  'bio-tirar':()=>{bioTirar();toast('A digital não abre mais a Kunhã. O código continua valendo.');render()},
+  tirarpin:async()=>{bioTirar();S.pin=false;KEY=null;await salvar();toast('Código tirado');render()},
   instalar:async()=>{if(deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){toast('Pronto! A Kunhã está na tela do seu celular.',3500);try{localStorage.setItem('lumina.instalado','1')}catch(e){}}}catch(e){ir('instalar');return}render();return}ir('instalar');scrollTo(0,0)},
   'inst-fechar':()=>{try{localStorage.setItem('lumina.dica-instalar',String(Date.now()))}catch(e){}render()},
   'inst-copiar':b=>copiar(location.origin+location.pathname,b),
@@ -679,7 +731,7 @@ document.addEventListener('click',async e=>{
   if(d.ck){checkin={fim:Date.now()+(+d.ck)*6e4};try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(x){}toast('Combinado. Avise quando estiver bem.');render.foco=false;return render()}
 });
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.id==='guardar'){S.guardar=t.checked;if(!t.checked){S.pin=false;KEY=null}await salvar();toast(t.checked?'Seus dados vão ficar guardados neste celular.':'Nada será guardado.');render.foco=false;render()}
+  if(t.id==='guardar'){S.guardar=t.checked;if(!t.checked){S.pin=false;KEY=null;bioTirar()}await salvar();toast(t.checked?'Seus dados vão ficar guardados neste celular.':'Nada será guardado.');render.foco=false;render()}
   if(t.id==='df-abrir'){const c=dfCfg();c.abrir=t.checked;dfGravar(c);toast(t.checked?'Vai abrir disfarçado.':'Vai abrir direto.')}
   if(t.dataset.ck2!==undefined){const i=+t.dataset.ck2;S.check=t.checked?[...new Set([...S.check,i])]:S.check.filter(x=>x!==i);await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y)}
   if(t.name==='tipo'&&L.TIPOS[t.value]){const bx=$('#prazo-box');if(bx)bx.outerHTML=prazoBox(L.TIPOS[t.value]);F.tipo=t.value;const er=$('#f-erro');if(er)er.hidden=true}
@@ -688,6 +740,8 @@ document.addEventListener('change',async e=>{const t=e.target;
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=e.submitter;
   const res=(id,h)=>{const el=$('#'+id);if(el)el.innerHTML=h};
   switch(f.id){
+  case 'bio-form':{const er=$('#bio-pin-erro');try{const o=JSON.parse(localStorage.getItem('lumina.enc'));await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},await derive(v.pin,unb64(o.s)),unb64(o.c))}catch(x){if(er)er.hidden=false;break}
+    try{await bioAtivar(v.pin);toast('Pronto. Agora a Kunhã abre com a sua digital ou o seu rosto.');render()}catch(x){if(er){er.textContent=x?.name==='NotAllowedError'?'Você cancelou ou o celular não reconheceu. Tente de novo.':'Este celular não deixou usar a digital aqui.';er.hidden=false}}break}
   case 'f-unlock':try{await desbloquear(v.pin);render()}catch(x){$('#pin-erro').hidden=false;$('#pin').value=''}break;
   case 'f-agir':{const falta=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());const er=$('#f-erro');
     if(passo===2&&!v.tipo){er.textContent='Escolha uma opção.';er.hidden=false;er.focus();break}
