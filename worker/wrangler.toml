@@ -1,0 +1,7 @@
+name = "lumina-datajud"
+main = "datajud-proxy.js"
+compatibility_date = "2026-01-01"
+
+# Opcional: limite quem pode usar o proxy (ex.: o endereço onde a Lumina está publicada)
+# [vars]
+# ALLOWED_ORIGIN = "https://lumina.pages.dev"
