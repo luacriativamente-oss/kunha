@@ -174,7 +174,7 @@ function render(){
   render.foco=true;
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo',instalar:'Colocar na tela',confianca:'Pessoas de confiança'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -309,7 +309,7 @@ ${ops.map(([k,i,t,d])=>`<li><button data-go="${k}"><span><b>${t}</b><small>${d}<
 </ul>
 <nav class="lines" aria-label="Telefones de ajuda"><a href="tel:190"><i aria-hidden="true"></i><span><b>Ligar 190</b><span>Polícia</span></span></a><a href="tel:180"><i aria-hidden="true"></i><span><b>Ligar 180</b><span>Ajuda à mulher</span></span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><b>WhatsApp 180</b><span>Por mensagem</span></span></a></nav>
 ${S.casos.length?`<a class="mini-link" href="#/casos">${ic('folder')} Meus registros: ${S.casos.length}${ativos?` (${ativos} em aberto)`:''}</a>`:''}
-${instCard()}${dfNome()?'':continuarCard().replace('cont-card','cont-card mini')}
+${(L.sos?.dados().contatos||[]).length?'':`<a class="card conf-card" href="#/confianca"><span class="inst-ic">${ic('users')}</span><span><b>Cadastre suas pessoas de confiança</b><small>Faça agora, com calma. Na hora do perigo, o SOS avisa essas pessoas com um toque.</small></span>${ic('chev')}</a>`}${instCard()}${dfNome()?'':continuarCard().replace('cont-card','cont-card mini')}
 ${!dfCfg().n&&!localStorage.getItem('lumina.dica-disfarce')?`<div class="card dica-df"><button class="x" data-act="df-dica-fechar" aria-label="Fechar esta dica">${ic('x')}</button><b>Esconder o app no celular</b><p class="mut">Troque o ícone por uma calculadora, receitas ou outro app.</p><button class="btn sec" data-act="df-ver">${ic('eyeoff')} Escolher um disfarce</button></div>`:''}`};
 
 /* Me atacaram — assistente em 4 passos */
@@ -380,7 +380,7 @@ const contatosConf=()=>L.sos?.dados().contatos||[];
 V.encontro=()=>{const cs=contatosConf();return `<a href="#/match/protecao" class="back">${ic('left')} Antes do Match</a><h1>Vou me encontrar <em>com ele.</em></h1><p class="lead">Avise alguém de confiança. E combine de dizer que está bem.</p>
 <div class="grid g2 wide"><div><h2 style="margin-top:8px">Antes de ir</h2><div class="checks">${['Encontrar em lugar público e movimentado','Ir e voltar sozinha, sem carona dele','Combinar uma palavra de alerta com alguém','Bateria carregada e localização ligada','Não enviar dinheiro nem fotos íntimas','Já conferi em "Antes do Match"'].map(t=>`<label class="opt"><input type="checkbox"><span>${t}</span></label>`).join('')}</div></div>
 <form id="f-plano"><h2 style="margin-top:8px">Avisar quem você confia</h2><label for="pc">Com quem vai se encontrar</label><input id="pc" name="pc" placeholder="Nome e perfil ou telefone dele"><label for="pl">Onde</label><input id="pl" name="pl"><label for="ph">Quando</label><input id="ph" name="ph" type="datetime-local" value="${local(Date.now()+36e5)}">
-${cs.length?`<label for="ct">Para quem enviar</label><select id="ct" name="ct">${cs.map(c=>`<option value="${esc(c.tel)}">${esc(c.nome||c.tel)} · ${esc(c.tel)}</option>`).join('')}</select><p class="mut" style="font-size:.86rem;margin-top:6px">Seus contatos de confiança. <a href="#/sos">Mudar</a></p>`
+${cs.length?`<label for="ct">Para quem enviar</label><select id="ct" name="ct">${cs.map(c=>`<option value="${esc(c.tel)}">${esc(c.nome||c.tel)} · ${esc(c.tel)}</option>`).join('')}</select><p class="mut" style="font-size:.86rem;margin-top:6px">Seus contatos de confiança. <a href="#/confianca">Mudar</a></p>`
 :`<label for="ct">Celular da pessoa de confiança</label><input id="ct" name="ct" inputmode="tel" placeholder="(98) 99999-9999"><p class="mut" style="font-size:.86rem;margin-top:6px">Ela fica salva como seu contato de confiança, também para o Socorro.</p>`}
 <div class="checks"><label class="opt"><input type="checkbox" name="loc" checked><span>Mandar minha localização agora</span></label></div>
 <button class="btn" name="via" value="wa">${ic('chat')} Enviar pelo WhatsApp</button><div class="row"><button class="btn sec" name="via" value="sms">SMS</button><button class="btn sec" name="via" value="share">${ic('share')} Outro app</button></div></form></div>
@@ -538,7 +538,7 @@ V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configuraç�
 <h2>Apagar tudo</h2><button class="btn sec destr" data-act="tudo">${ic('trash')} Apagar todos os dados agora</button>
 <h2>Sair rápido</h2><p class="mut">Toque em Sair rápido, no topo, ou aperte Esc duas vezes. O que aparece no lugar:</p><div class="seg"><button data-saida="tempo" class="${S.saida==='tempo'?'on':''}" aria-pressed="${S.saida==='tempo'}">Previsão do tempo</button><button data-saida="disfarce" class="${S.saida==='disfarce'?'on':''}" aria-pressed="${S.saida==='disfarce'}">Lista de compras</button></div><p class="mut" style="margin-top:12px;font-size:.86rem">A lista de compras esconde o app. Toque 3 vezes no título da lista para voltar.</p>
 ${dfPicker()}
-<h2>Pessoa de confiança</h2>${cs.length?`<ul class="list">${cs.map(c=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span></li>`).join('')}</ul>`:'<p class="mut">Nenhuma pessoa cadastrada ainda.</p>'}<a class="btn sec" href="#/sos">${ic('users')} ${cs.length?'Mudar contatos':'Escolher pessoa de confiança'}</a><p class="mut" style="font-size:.86rem;margin-top:8px">É a mesma lista do Socorro e do "Avisar que estou bem".</p>
+<h2>Pessoa de confiança</h2>${cs.length?`<ul class="list">${cs.map(c=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span></li>`).join('')}</ul>`:'<p class="mut">Nenhuma pessoa cadastrada ainda.</p>'}<a class="btn sec" href="#/confianca">${ic('users')} ${cs.length?'Mudar pessoas de confiança':'Escolher pessoa de confiança'}</a><p class="mut" style="font-size:.86rem;margin-top:8px">É a mesma lista do Socorro e do "Avisar que estou bem".</p>
 <h2>Demonstração</h2><p class="mut">Cria um registro de mentira, para mostrar o app a alguém.</p><button class="btn ghost" data-act="demo">Carregar caso fictício para demonstração</button>
 <details class="mais"><summary>Ver mais</summary>
 <h3>Instalar o app</h3>${ehInstalado()?`<p class="mut">A Kunhã já está na tela do seu celular.</p>`:`<button class="btn" data-act="instalar">${ic('plus')} Colocar na tela do celular</button>`}<p class="mut">Depois do primeiro acesso, funciona sem internet.</p>
@@ -778,7 +778,6 @@ function gps(ms){return new Promise(res=>{if(!navigator.geolocation)return res(n
 let ultimoTexto='';
 async function disparar(){
   migrar();
-  if(!SOS.contatos.length){toast('Escolha 1 pessoa de confiança primeiro.');const f=$('#sos-nome-c');if(f)f.focus();return}
   const st=$('#sos-st');
   // 1. Mensagem sem localização já fica pronta: se o GPS demorar, ela pode enviar assim mesmo.
   ultimoTexto=texto(null);
@@ -804,28 +803,33 @@ function painel(pronto,p,antiga){
   </div>`;
 }
 
-const formContato=(primeiro)=>`<form id="f-sos-c" class="card ${primeiro?'sos-first':''}" style="margin-top:12px">${primeiro?(L.ilu?L.ilu('sosvazio','sos-ilu'):'')+'<h2 style="margin-top:0">Escolha 1 pessoa de confiança</h2><p class="mut" style="margin-top:0">O pedido de socorro vai para ela.</p>':''}<label for="sos-nome-c" style="margin-top:${primeiro?'8px':'0'}">Nome (ex.: Mãe)</label><input id="sos-nome-c" name="nome" autocomplete="off" required><label for="sos-tel-c">Celular com DDD</label><input id="sos-tel-c" name="tel" inputmode="tel" autocomplete="off" placeholder="(98) 99999-9999" required minlength="10"><button class="btn ${primeiro?'':'sec'}" style="margin-top:12px">${ic('users')} Salvar pessoa de confiança</button></form>`;
+const formContato=(primeiro)=>`<form id="f-sos-c" class="card ${primeiro?'sos-first':''}" style="margin-top:12px">${primeiro?(L.ilu?L.ilu('sosvazio','sos-ilu'):'')+'<h2 style="margin-top:0">Escolha 1 pessoa de confiança</h2><p class="mut" style="margin-top:0">Mãe, irmão, amiga: alguém que atende quando você chama.</p>':''}<label for="sos-nome-c" style="margin-top:${primeiro?'8px':'0'}">Nome (ex.: Mãe)</label><input id="sos-nome-c" name="nome" autocomplete="off" required><label for="sos-tel-c">Celular com DDD</label><input id="sos-tel-c" name="tel" inputmode="tel" autocomplete="off" placeholder="(98) 99999-9999" required minlength="10"><button class="btn ${primeiro?'':'sec'}" style="margin-top:12px">${ic('users')} Salvar pessoa de confiança</button></form>`;
+const nomesC=()=>{const n=SOS.contatos.map(c=>c.nome||'contato');return n.length<=2?n.join(' e '):n.slice(0,-1).join(', ')+' e '+n[n.length-1]};
+// SOCORRO: só a ajuda imediata. Nada para digitar.
 V.sos=()=>{migrar();const tem=SOS.contatos.length;
 return `<span class="eyebrow">Socorro</span>
 <h1>Pedir <em>socorro.</em></h1>
-${tem?`<p class="lead sos-how"><b>Toque no SOS. Depois toque em ENVIAR na mensagem.</b></p>`:formContato(true)}
-<button class="sos-big" data-act="sos" ${tem?'':'aria-describedby="sos-falta"'}><span class="sos-ring" aria-hidden="true"></span><b>SOS</b><small>Enviar socorro</small></button>
-${tem?`<p class="mut" style="text-align:center;margin-top:8px">Vai um SMS com sua localização para ${tem} pessoa${tem>1?'s':''} de confiança. Funciona sem internet.</p>`:'<p id="sos-falta" class="note" style="justify-content:center">Salve uma pessoa de confiança acima para usar o SOS.</p>'}
+<button class="sos-big" data-act="sos"><span class="sos-ring" aria-hidden="true"></span><b>SOS</b><small>${tem?'Enviar para '+esc(nomesC()):'Enviar minha localização'}</small></button>
+<p class="sos-how">${tem?`Um toque. A mensagem abre pronta, com sua localização. <b>Toque em ENVIAR.</b>`:`Um toque. A mensagem abre pronta, com sua localização. <b>Escolha para quem e toque em ENVIAR.</b>`}</p>
 <div id="sos-st"></div>
-<div class="sos sos-calls"><a href="tel:190">${ic('phone')} Ligar 190 · Polícia</a><a class="alt" href="tel:180">${ic('phone')} Ligar 180 · Ajuda à mulher</a></div>
+<div class="sos sos-calls sos-grande"><a href="tel:190">${ic('phone')} Ligar 190 · Polícia</a><a class="alt" href="tel:180">${ic('phone')} Ligar 180 · Ajuda à mulher</a></div>
+<a class="sos-conf-link" href="#/confianca">${ic('users')}<span>${tem?`Pessoas de confiança: ${esc(nomesC())}`:'Cadastrar pessoas de confiança <small>(faça depois, com calma)</small>'}</span>${ic('chev')}</a>`};
 
-${tem?`<h2 id="contatos">Meus contatos</h2>
-<ul class="list sos-list">${SOS.contatos.map((c,i)=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span><button class="icon-btn" data-act="sos-del" data-i="${i}" aria-label="Remover ${esc(c.nome||c.tel)}">${ic('trash')}</button></li>`).join('')}</ul>
-${tem<5?`<details class="mais"><summary>Adicionar outra pessoa</summary>${formContato(false)}</details>`:'<p class="mut">Limite de 5 contatos.</p>'}`:''}
-
-<details class="mais" id="sos-mais"><summary>Ver mais</summary>
-<h3>Mensagem</h3>
+// PESSOAS DE CONFIANÇA: cadastro feito antes, com calma.
+V.confianca=()=>{migrar();const tem=SOS.contatos.length;
+return `<a href="#/sos" class="back">${ic('left')} Socorro</a><span class="eyebrow">Pessoas de confiança</span>
+<h1>Quem você quer <em>avisar?</em></h1>
+<p class="lead">Faça isso agora, com calma. Na hora do perigo, o botão SOS manda a mensagem com sua localização para essas pessoas, com um toque.</p>
+${tem?`<ul class="list sos-list">${SOS.contatos.map((c,i)=>`<li>${ic('users')}<span><b>${esc(c.nome||'Sem nome')}</b><br><span class="mut">${esc(c.tel)}</span></span><button class="icon-btn" data-act="sos-del" data-i="${i}" aria-label="Remover ${esc(c.nome||c.tel)}">${ic('trash')}</button></li>`).join('')}</ul>
+${tem<5?`<details class="mais"${tem?'':' open'}><summary>Adicionar outra pessoa</summary>${formContato(false)}</details>`:'<p class="mut">Limite de 5 pessoas.</p>'}`:formContato(true)}
+${tem?`<p class="note">${ic('check')}<span>Pronto. No Socorro, o SOS já vai para ${esc(nomesC())}.</span></p>`:''}
+<details class="mais" id="sos-mais"><summary>Mensagem de socorro</summary>
 <form id="f-sos-m"><label for="sos-meu">Seu nome (aparece no início)</label><input id="sos-meu" name="nome" value="${esc(SOS.nome)}" autocomplete="off">
 <label for="sos-msg">Texto do pedido de socorro</label><textarea id="sos-msg" name="msg" rows="3">${esc(SOS.msg||MSG_PADRAO)}</textarea>
 <p class="mut" style="font-size:.86rem;margin-top:8px">A localização (link do mapa) entra sozinha no fim. Se o GPS falhar, vai a última localização conhecida.</p>
 <button class="btn sec" style="margin-top:12px">Salvar mensagem</button></form>
-<button class="btn ghost" data-act="sos-teste" style="margin-top:12px">Ver como a mensagem fica</button><pre id="sos-prev" class="mono" hidden></pre>
-<h3>Envio automático</h3>
+<button class="btn ghost" data-act="sos-teste" style="margin-top:12px">Ver como a mensagem fica</button><pre id="sos-prev" class="mono" hidden></pre></details>
+<details class="mais"><summary>Enviar sem nenhum toque</summary>
 <p class="mut">Um site não pode mandar SMS sozinho: o celular sempre pede o toque em Enviar. Para enviar sem nenhum toque, ligue o recurso do próprio celular. Ele funciona com o app fechado e sem internet.</p>
 <details><summary><b>iPhone · Atalho "Kunhã SOS"</b></summary><ol class="steps">
 <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li>
@@ -838,9 +842,8 @@ ${tem<5?`<details class="mais"><summary>Adicionar outra pessoa</summary>${formCo
 <li>Configurações > <b>Segurança e emergência</b> > <b>SOS de emergência</b> (Samsung: <b>Enviar mensagens SOS</b>).</li>
 <li>Escolha os contatos e ligue <b>Compartilhar localização</b>.</li>
 <li>Ative com <b>5 toques no botão lateral</b>. O celular envia SMS com a localização sozinho.</li>
-<li>Atalho rápido: toque e segure o ícone da Kunhã na tela inicial > <b>SOS</b>.</li></ol></details>
-<p class="note" style="margin-top:18px">${ic('lock')}<span>Os contatos e a mensagem ficam só neste celular, fora da senha, para o SOS funcionar mesmo com o app bloqueado. <button class="link" data-act="sos-limpar">Apagar dados do SOS</button></span></p>
-</details>`};
+<li>Atalho rápido: toque e segure o ícone da Kunhã na tela inicial > <b>SOS</b>.</li></ol></details></details>
+<p class="note" style="margin-top:18px">${ic('lock')}<span>Os contatos e a mensagem ficam só neste celular, fora da senha, para o SOS funcionar mesmo com o app bloqueado. <button class="link" data-act="sos-limpar">Apagar dados do SOS</button></span></p>`};
 
 Object.assign(A,{
   sos:()=>disparar(),

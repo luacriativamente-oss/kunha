@@ -1046,3 +1046,9 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .df-inst .inst-passos li{align-items:flex-start}
 .df-inst .inst-passos li>span{display:block;flex:1;min-width:0}
 .df-inst .inst-link{margin-top:10px}
+.sos-how{text-align:center;font-size:1.05rem;margin:14px auto 6px;max-width:30ch}
+.sos-grande a{font-size:1.1rem;padding:18px}
+.sos-conf-link{display:flex;align-items:center;gap:12px;margin:26px 0 8px;padding:14px 16px;border-radius:16px;background:var(--bg2);color:inherit;text-decoration:none}
+.sos-conf-link span{flex:1}.sos-conf-link small{display:block;color:var(--mut)}.sos-conf-link svg{width:20px;height:20px;flex:none}
+.conf-card{display:flex;align-items:center;gap:14px;margin:18px 0;color:inherit;text-decoration:none;border:2px solid var(--co-soft)}
+.conf-card>span:nth-child(2){flex:1}.conf-card small{display:block;color:var(--mut);margin-top:4px}.conf-card>svg{width:20px;height:20px;flex:none}
