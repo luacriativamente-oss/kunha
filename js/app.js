@@ -631,6 +631,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   case 'f-envio':{const c=caso();c.enviado=new Date(v.env).getTime();c.protocolo=v.prot;delete c.simulado;await salvar();render();break}
   case 'f-reg':{const c=caso();(c.registros=c.registros||[]).push({data:new Date(v.data).getTime(),desc:v.desc,link:v.link});c.registros.sort((a,b)=>a.data-b.data);await salvar();render.foco=false;render();break}
   case 'f-consent':consent=true;render();scrollTo(0,0);break;
+  case 'f-pessoa':{const nome=(v.n||'').replace(/\s+/g,' ').trim();if(nome.split(' ').filter(x=>x.length>1).length<2){res('r-pessoa','<div class="card alert" style="margin-top:12px">Escreva o nome e o sobrenome dele.</div>');break}
+    res('r-pessoa','<p class="mut" style="margin-top:12px">Consultando…</p>');if(btn)btn.disabled=true;
+    let j=null;try{const base=(/^https?:$/.test(location.protocol)?location.origin:'');const r=await fetch(`${base}/pessoa?nome=${encodeURIComponent(nome)}&uf=${encodeURIComponent(v.uf||'')}`,{cache:'no-store'});j=await r.json()}catch(x){}
+    if(btn)btn.disabled=false;res('r-pessoa',L.pessoaHTML(j,nome,v.uf||''));break}
   case 'f-proc':{const p=cnjParse(v.np);if(p.erro){res('r-proc',`<div class="card alert" style="margin-top:12px">${esc(p.erro)}</div>`);break}
     res('r-proc',`<p class="mut" style="margin-top:12px">Consultando ${esc(p.nome)}…</p>`);
     try{const j=await datajud(p);res('r-proc',procHTML(j,p))}catch(x){
@@ -881,6 +885,20 @@ const FERR={
  telefone:()=>`<div class="m-ferr"><h2>${ic('phone')} De onde é o número?</h2><form id="f-ddd"><label for="dd">Número com DDD</label><input id="dd" name="dd" required inputmode="numeric" placeholder="(98) 9...."><button class="btn" style="margin-top:12px">${ic('search')} Ver o estado</button><div id="r-ddd" aria-live="polite"></div></form></div>`,
  foto:()=>`<div class="card m-ferr m-teste"><h2>${ic('eye')} Teste da chamada de vídeo</h2><ol class="steps"><li>Peça para ele virar o rosto de lado.</li><li>Peça para passar a mão na frente do rosto.</li><li>Imagem que trava ou deforma é sinal de alerta.</li></ol><p class="mut">A foto só vai para o site que você escolher.</p></div>`
 };
+const POLO={P:'aparece como a parte acusada ou ré',A:'aparece como quem entrou com a ação',T:'aparece como terceiro'};
+function pessoaHTML(j,nome,uf){const q=encodeURIComponent('"'+nome+'"'),c=j&&j.comunica,e=j&&j.escavador;let h='';
+  const dt=d=>{const m=String(d).match(/(\d{4})-(\d{2})-(\d{2})/);return m?`${m[3]}/${m[2]}/${m[1]}`:esc(d)};
+  const li=i=>`<li class="m-proc"><b>${esc(i.tribunal)}${i.classe?' · '+esc(i.classe):''}</b><span>${i.data?dt(i.data)+' · ':''}${esc(i.tipo||'Publicação')}${i.orgao?' · '+esc(i.orgao):''}</span>${i.processo?`<span class="mut">Processo ${esc(i.processo)}</span>`:''}${i.polo&&POLO[i.polo]?`<span class="chip ${i.polo==='P'?'bad':''}">Ele ${POLO[i.polo]}</span>`:''}${i.link?`<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Ver a publicação ${ic('ext')}</a>`:''}</li>`;
+  if(c&&c.ok){const ex=c.itens.filter(i=>i.exato),pa=c.itens.filter(i=>!i.exato);
+    h+=ex.length?`<div class="card alert m-res"><b>O nome "${esc(nome)}" aparece em ${ex.length} publicação(ões) da Justiça${uf?' em '+esc(uf):''}.</b><p>Confira se é mesmo ele: veja a cidade, a data e o tipo de processo.</p></div><ul class="m-procs">${ex.map(li).join('')}</ul>`
+      :`<div class="card m-res"><b>Nenhuma publicação da Justiça com o nome exato "${esc(nome)}"${uf?' em '+esc(uf):''}.</b><p class="mut">Isso não quer dizer que ele é seguro. Processos de violência doméstica e de família correm em segredo.</p></div>`;
+    if(pa.length)h+=`<details class="mais"><summary>Nomes parecidos (${pa.length})</summary><ul class="m-procs">${pa.map(li).join('')}</ul></details>`}
+  else h+=`<div class="card warn m-res"><b>A consulta da Justiça não respondeu agora.</b><p class="mut">Tente de novo daqui a pouco, ou abra o site oficial abaixo.</p></div>`;
+  if(e&&e.ok)h+=`<h3>Escavador</h3>${e.itens.length?`<ul class="m-procs">${e.itens.map(i=>`<li class="m-proc"><b>${esc(i.tribunal)}${i.classe?' · '+esc(i.classe):''}</b><span>${esc(i.ativo)} × ${esc(i.passivo)}</span><span class="mut">${i.processo?'Processo '+esc(i.processo):''}${i.ano?' · desde '+esc(i.ano):''}${i.assunto?' · '+esc(i.assunto):''}</span></li>`).join('')}</ul>`:'<p class="mut">O Escavador não encontrou processos com esse nome.</p>'}`;
+  h+=`<h3>Ver em outros sites</h3><p class="mut">Abrem com o nome dele já pesquisado.</p>${links([['Escavador: processos e empresas ligados ao nome',`https://www.escavador.com/busca?q=${q}`],['Jusbrasil: processos e diários oficiais',`https://www.jusbrasil.com.br/busca?q=${q}`],['Comunica PJe (CNJ): publicações da Justiça',`https://comunica.pje.jus.br/consulta?nomeParte=${encodeURIComponent(nome)}`]])}
+<h3>Empresas dele</h3><p class="mut">Procure o nome dele como sócio. Achou o CNPJ? Consulte logo abaixo, em "A empresa dele".</p>${links([['Empresas em que ele é sócio (Google)',`https://www.google.com/search?q=${q}+s%C3%B3cio+CNPJ`],['Escavador: empresas',`https://www.escavador.com/busca?q=${q}&qo=e`]])}`;
+  return h}
+L.pessoaHTML=pessoaHTML;
 function buscas(){const g=id=>(document.getElementById(id)?.value||'').trim();const n=g('mb-n'),c=g('mb-c'),p=g('mb-p'),el=document.getElementById('mb-res');if(!el)return;
   if(!n){el.innerHTML='<p class="mut">Escreva o nome para montar as buscas.</p>';return}
   const qn='"'+n+'"';const qs=[[qn+(c?' '+c:'')+(p?' '+p:''),'Nome, cidade e profissão'],[qn+' golpe','Nome e golpe'],[qn+' processo','Nome e processo'],[qn+(c?' '+c:'')+' casamento','Nome e casamento']];
@@ -922,11 +940,18 @@ ${links([['Acolhe Mais (SUS): psicóloga on-line para mulheres que vivem ou vive
 <p class="mut">Se o link não abrir: no aplicativo Meu SUS Digital, entre com a conta gov.br. Toque em Miniapps, depois em Acolhe Mais.</p>
 ${links([['CVV: apoio emocional, telefone 188 (não é terapia)','https://cvv.org.br']])}
 <div class="sos m-ligar"><a href="tel:180">${ic('phone')} Ligue 180: orientação, 24 horas</a><a class="alt" href="tel:190">${ic('siren')} Ligue 190: risco agora</a></div><p class="mut">Cada serviço tem regras próprias de atendimento.</p>${subnav('apoio')}`;
+ if(arg==='consulta'){if(!consent)return volta()+`<span class="eyebrow">Antes do Match</span><h1>Consultar o nome <em>dele.</em></h1>`+gate();
+  return volta()+`<span class="eyebrow">Antes do Match · Consultar</span><h1>Consultar o nome <em>dele.</em></h1><p class="lead">Veja se o nome dele aparece na Justiça e confira a empresa que ele diz ter.</p>
+<div class="card warn aviso-top m-aviso"><b>Nome igual pode ser outra pessoa.</b> <span>Não achar nada não quer dizer que ele é seguro: casos de violência doméstica correm em segredo de justiça.</span></div>
+<section class="card glow m-ferr"><h2>${ic('gavel')} Processos com o nome dele</h2><form id="f-pessoa"><label for="ps-n">Nome completo dele</label><input id="ps-n" name="n" required autocomplete="off" placeholder="Nome e sobrenome"><label for="ps-uf">Estado (se souber)</label><select id="ps-uf" name="uf"><option value="">Todos</option>${L.UFS.map(u=>`<option>${u}</option>`).join('')}</select><button class="btn big" style="margin-top:14px">${ic('search')} Consultar</button><p class="mut">A Kunhã pergunta à base pública da Justiça (CNJ). Nada fica salvo.</p><div id="r-pessoa" aria-live="polite"></div></form></section>
+<section class="m-ferr"><h2>${ic('building')} A empresa dele</h2><p class="mut">Tem o número da empresa (CNPJ)? A Kunhã consulta na Receita e mostra se ele é sócio.</p>${FERR.empresa().replace('<div class="m-ferr"><h2>'+ic('building')+' Consultar a empresa</h2>','<div>')}<p class="mut">Sem o CNPJ? Depois de consultar o nome acima, aparecem os botões para procurar empresas dele.</p></section>
+<h2>${ic('alert')} Mandado de prisão</h2><p class="mut">O site oficial pede para provar que não é robô. Por isso, a busca é feita lá.</p>${links([['BNMP: mandados de prisão (CNJ)','https://portalbnmp.cnj.jus.br/#/pesquisa-peca']])}
+${rodape}`}
  const x=item(arg);
  if(x){if(!consent)return volta()+`<span class="eyebrow">Antes do Match</span><h1>${esc(x.t)}</h1>`+gate();
   const sel=m.tem.filter(i=>item(i)),pos=sel.indexOf(x.id),prox=pos>=0?sel[pos+1]:null,n=L.MATCH.indexOf(x)+1;
   return volta()+`<div class="m-head">${ilu(x.i,'m-tile-ilu')}<div><span class="eyebrow">Antes do Match · ${n} de ${L.MATCH.length}</span><h1>${esc(x.t)}</h1></div></div>
-<div class="card warn aviso-top m-aviso"><b>Não achar nada não quer dizer que ele é seguro.</b></div><ol class="steps m-passos">${x.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${FERR[x.id]?FERR[x.id]():''}
+<div class="card warn aviso-top m-aviso"><b>Não achar nada não quer dizer que ele é seguro.</b></div><ol class="steps m-passos">${x.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${x.id==='nome'||x.id==='justica'||x.id==='empresa'?`<a class="m-consulta" href="#/match/consulta"><span class="ai">${ic('gavel')}</span><span><b>Consultar o nome dele</b><small>Processos na Justiça, Escavador e a empresa dele</small></span>${ic('chev')}</a>`:''}${FERR[x.id]?FERR[x.id]():''}
 ${x.links.length?`<h2>Abrir os sites</h2>${links(x.links)}`:''}${caixas(x)}
 ${prox?`<button class="btn big" data-go="match/${prox}">Próximo: ${esc(item(prox).t)} ${ic('arrow')}</button>`:''}<a class="btn sec" href="#/match/semaforo">${ic('siren')} Ver o semáforo da conversa</a>${rodape}`}
  // início
@@ -934,6 +959,7 @@ ${prox?`<button class="btn big" data-go="match/${prox}">Próximo: ${esc(item(pro
  return `<div class="m-hero">${ilu('match','m-hero-ilu')}<div><span class="eyebrow">Antes do Match</span><h1>Confira antes <em>de confiar.</em></h1></div></div>
 <p class="lead">Sem cadastro. Nada do que você marca sai do celular.</p>
 <ol class="m-3"><li><b>1</b><span>Marque o que você tem sobre ele.</span></li><li><b>2</b><span>Confira nos sites indicados.</span></li><li><b>3</b><span>Veja no semáforo se é hora de parar.</span></li></ol>
+<a class="m-consulta" href="#/match/consulta"><span class="ai">${ic('gavel')}</span><span><b>Consultar o nome dele</b><small>Processos na Justiça, Escavador e a empresa dele</small></span>${ic('chev')}</a>
 <a class="m-urg" href="#/match/aconteceu">${ic('alert')}<span>Já enviei dinheiro ou estou sendo ameaçada</span>${ic('arrow')}</a>
 ${consent?`<h2 id="m-tem">O que você tem?</h2><p class="mut">Toque em um ou mais itens.</p>
 <div class="m-tiles" role="group" aria-labelledby="m-tem">${L.MATCH.map(t=>`<button class="m-tile${m.tem.includes(t.id)?' on':''}" data-mtem="${t.id}" aria-pressed="${m.tem.includes(t.id)}">${ilu(t.i)}<span>${esc(t.t)}</span>${m.tem.includes(t.id)?`<i class="m-ok">${ic('check')}</i>`:''}</button>`).join('')}</div>

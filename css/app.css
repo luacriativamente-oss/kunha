@@ -1005,3 +1005,13 @@ html.a-calm .mbox{background:var(--bg2)}
 
 .como-passo{margin:14px 0}.como-passo p{margin:6px 0 0}.como-passo .btn{margin-top:12px}
 ol.steps.grande li{font-size:1.05em;margin:8px 0}
+.m-consulta{display:flex;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:20px;background:var(--co);color:var(--on-co);text-decoration:none}
+.m-consulta b{display:block;font-size:1.08rem}.m-consulta small{display:block;opacity:.85}.m-consulta>span:nth-child(2){flex:1}
+.m-consulta .ai{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.16)}
+.m-res{margin-top:14px}.m-res p{margin:6px 0 0}
+ul.m-procs{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.m-proc{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line,#E6E1F0);border-radius:14px}
+.m-proc .chip{align-self:flex-start}
+.m-consulta>svg{width:22px;height:22px;flex:none}.m-consulta .ai svg{width:24px;height:24px;stroke:currentColor}
+.m-proc a{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-weight:600}.m-proc a svg{width:16px;height:16px;flex:none}
+#r-pessoa h3{margin:22px 0 4px}
