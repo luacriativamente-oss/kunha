@@ -1,4 +1,6 @@
-# Lumina · proteção digital para mulheres
+# Kunhã · proteção digital para mulheres
+
+*Kunhã* é a palavra tupi para "mulher".
 
 PWA que reúne os três protótipos (Rastro, Prova Delas e Abrigo Digital) numa só plataforma, com acessibilidade completa.
 HTML, CSS e JavaScript puros, sem build. Instala no celular e funciona sem internet depois do primeiro acesso.
@@ -15,7 +17,7 @@ HTML, CSS e JavaScript puros, sem build. Instala no celular e funciona sem inter
 | Ajuda | 190, 180, 180 no WhatsApp, Disque 100, SaferNet | Real |
 | Saída rápida | Botão ou Esc duas vezes; abre a previsão do tempo (troca o histórico da aba) ou lista de compras disfarçada | Real |
 
-## Central de acessibilidade (botão azul, ou Alt + A)
+## Central de acessibilidade (botão azul com o símbolo internacional de acessibilidade, ou Alt + A)
 Perfis: baixa visão, cegueira, dislexia, autismo, TDAH, surdez, mobilidade nas mãos, epilepsia, pessoa idosa.
 Recursos: tamanho do texto, altura de linha, espaçamento entre letras e palavras, fonte OpenDyslexic, fonte Atkinson Hyperlegible, alto contraste, tema claro/escuro, filtros para protanopia, deuteranopia e tritanopia, tons de cinza, inversão, cores suaves, destacar links e títulos, cursor grande, alvos grandes, parar animações, ocultar imagens, modo calmo, guia e máscara de leitura, ler a página e ler ao tocar (voz em português), prévia em braille (Grau 1), Libras com o **VLibras** oficial do Governo Federal, alertas visuais, comandos de voz, clique por permanência e **controle pela cabeça** (câmera frontal com MediaPipe, processado só no aparelho: mover a cabeça aponta, abrir a boca clica).
 
@@ -34,10 +36,17 @@ Abra http://localhost:8000. A consulta ao CNJ precisa do proxy (abaixo); o resto
 ## Publicar
 **Netlify (recomendado):** o `netlify.toml` publica o app e a função `netlify/functions/datajud.mts`, que atende `/datajud/:tribunal` no mesmo endereço. Nada a configurar.
 
-**Cloudflare Workers (alternativa):** `node tools/build-worker.mjs` gera `dist/lumina-worker.js`, com o app e o proxy juntos. Publique com `npx wrangler deploy dist/lumina-worker.js --name lumina`. A pasta `worker/` tem um proxy avulso.
+**Cloudflare Workers (alternativa):** `node tools/build-worker.mjs` gera `dist/lumina-worker.js` (nome técnico mantido), com o app e o proxy juntos. Publique com `npx wrangler deploy dist/lumina-worker.js --name lumina`. A pasta `worker/` tem um proxy avulso.
 
 ## Instalar no celular
 Android (Chrome): menu ⋮ > Instalar app. iPhone (Safari): Compartilhar > Adicionar à Tela de Início.
+
+## Identidade visual
+- **Paleta:** papel `#F7F3EE`, tinta `#1A1A1F`, jenipapo `#1C232C`, acento urucum `#A63D2A` (usado só na ação principal, na saída rápida e em alertas). Tema escuro: `#111317`, texto `#ECE6DD`, urucum `#B4472F`/`#E8896F`. Alto contraste preto/branco/amarelo.
+- **Tipografia:** Newsreader (títulos) e Geist (interface), pelo Google Fonts. Atkinson Hyperlegible e OpenDyslexic ficam disponíveis na central de acessibilidade.
+- **Ícones:** [Lucide](https://lucide.dev) (licença ISC), traço de 1,5 px.
+- **Marca:** a palavra "Kunhã" em Newsreader, com um ponto de urucum. O ícone do app é um "K." discreto sobre jenipapo (`icons/`, gerado com Pillow).
+- As chaves internas de armazenamento (`lumina`, `lumina.enc`, `lumina.tema`, `lumina.a11y`) e os eventos `lumina:*` mantêm o nome antigo para não perder dados já salvos.
 
 ## Estrutura
 `index.html` · `css/app.css` · `js/data.js` (conteúdo) · `js/app.js` (telas, cofre cifrado, APIs) · `js/a11y.js` (acessibilidade) · `sw.js` · `manifest.webmanifest` · `netlify/functions/datajud.mts` · `worker/` · `tools/`

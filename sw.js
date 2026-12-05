@@ -1,5 +1,5 @@
-// Lumina service worker: funciona sem internet depois do primeiro acesso.
-const V='lumina-v1';
+// Kunhã service worker: funciona sem internet depois do primeiro acesso.
+const V='kunha-v2';
 const CORE=['./','index.html','css/app.css','js/config.js','js/data.js','js/app.js','js/a11y.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});

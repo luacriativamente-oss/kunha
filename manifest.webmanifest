@@ -1,14 +1,14 @@
 {
-  "name": "Lumina",
-  "short_name": "Lumina",
+  "name": "Kunhã",
+  "short_name": "Kunhã",
   "description": "Proteção digital para mulheres.",
   "id": "./",
   "start_url": "./#/inicio",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c0814",
-  "theme_color": "#0c0814",
+  "background_color": "#F7F3EE",
+  "theme_color": "#F7F3EE",
   "lang": "pt-BR",
   "categories": ["utilities", "lifestyle"],
   "icons": [

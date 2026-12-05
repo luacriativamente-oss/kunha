@@ -1,4 +1,4 @@
-// Conteúdo orientativo da Lumina. Revisado em 05/12/2026. Ver docs/FONTES.md antes de alterar.
+// Conteúdo orientativo da Kunhã. Revisado em 05/12/2026. Ver docs/FONTES.md antes de alterar.
 'use strict';
 window.L = window.L || {};
 

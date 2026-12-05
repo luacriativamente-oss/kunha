@@ -1,4 +1,4 @@
-// Proxy da Lumina para a API Pública do DataJud (CNJ). Serve no mesmo endereço do app: /datajud/:tribunal e /health.
+// Proxy da Kunhã para a API Pública do DataJud (CNJ). Serve no mesmo endereço do app: /datajud/:tribunal e /health.
 // Só aceita consulta por NÚMERO de processo (nunca por nome), não guarda nem registra nada.
 // Chave pública divulgada pelo CNJ em https://datajud-wiki.cnj.jus.br/api-publica/acesso .
 // Se o CNJ trocar a chave, defina a variável DATAJUD_KEY no Netlify (escopo Functions) e publique de novo.

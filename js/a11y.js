@@ -1,5 +1,5 @@
 'use strict';
-/* Lumina — Central de Acessibilidade
+/* Kunhã — Central de Acessibilidade
    Recursos: perfis, tamanho de texto, espaçamentos, fonte para dislexia, contraste, filtros de daltonismo,
    modo calmo (autismo/TDAH), leitura em voz alta, comandos de voz, Libras (VLibras), prévia braille,
    guia e máscara de leitura, cursor grande, clique por permanência, controle pela cabeça (câmera). */
@@ -9,36 +9,40 @@ const DEF={fs:1,lh:1.6,ls:0,ws:0,contraste:'',filtro:'',f:{}};
 let A=structuredClone(DEF);try{A=Object.assign(A,JSON.parse(localStorage.getItem('lumina.a11y')||'{}'))}catch(e){}
 const salvar=()=>{try{localStorage.setItem('lumina.a11y',JSON.stringify(A))}catch(e){}};
 
+/* Ícones: Lucide (ISC). Símbolo internacional de acessibilidade e cela braille desenhados no mesmo traço. */
 const PI={
- a11y:'<circle cx="12" cy="4.5" r="2"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5m0 0-3 6m3-6 3 6"/>',
- x:'<path d="M6 6l12 12M18 6 6 18"/>',
- eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>',
- text:'<path d="M4 7V5h16v2M9 19h6M12 5v14"/>',
- ear:'<path d="M6 9a6 6 0 0 1 12 0c0 4-4 5-4 9a3 3 0 0 1-6 0M10 9a2 2 0 1 1 4 0"/>',
- hand:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6m0-1V3.5a1.5 1.5 0 0 1 3 0V11m0-6a1.5 1.5 0 0 1 3 0v8m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3 14.5a1.5 1.5 0 0 1 2.3-1.9L8 15"/>',
- brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
- vol:'<path d="M11 5 6 9H3v6h3l5 4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
- mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
- face:'<circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M8.5 15a4 4 0 0 0 7 0"/>',
- braille:'<circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="8" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="5" r="1.6" fill="currentColor"/><circle cx="16" cy="19" r="1.6" fill="currentColor"/><circle cx="8" cy="19" r="1.6"/><circle cx="16" cy="12" r="1.6"/>',
- libras:'<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5a1.5 1.5 0 0 1 3 0V10m0-3.5a1.5 1.5 0 0 1 3 0V13a7 7 0 0 1-7 7 6 6 0 0 1-5-3l-2-4a1.5 1.5 0 0 1 2.6-1.5L7 14"/><path d="M19 3c1 1 1.5 2 1.5 3.5M21.5 1.5c1.5 1.5 2 3 2 5"/>',
- contrast:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18" fill="currentColor"/>',
- link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
- cursor:'<path d="M4 2l16 9-7 2-3 7z"/>',
- ruler:'<path d="M2 10h20v4H2zM6 10v2M10 10v3M14 10v2M18 10v3"/>',
- mask:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M2 14h20"/>',
- pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
- img:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m3 3 18 18"/>',
- big:'<rect x="3" y="7" width="18" height="10" rx="3"/><path d="M8 12h8"/>',
- timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
- flash:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
- head:'<path d="M3 12h4M17 12h4M12 3v4M12 17v4"/><circle cx="12" cy="12" r="3"/>',
- reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>',
- palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a2 2 0 0 1 0-4h2a3 3 0 0 0 3-3"/>',
- align:'<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>',
- h:'<path d="M6 4v16M18 4v16M6 12h12"/>'
+ a11y:'<circle cx="12" cy="12" r="10.25"/><circle cx="12" cy="6.6" r="1.35" fill="currentColor" stroke="none"/><path d="M7.2 9.4c1.6.55 3.2.85 4.8.85s3.2-.3 4.8-.85"/><path d="M12 10.3v3.4"/><path d="m9.4 18.3 2.6-4.6 2.6 4.6"/>',
+ braille:'<circle cx="8.5" cy="5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="19" r="1.6" fill="currentColor"/><circle cx="8.5" cy="19" r="1.6"/><circle cx="15.5" cy="12" r="1.6"/>',
+ x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+ text:'<path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/>',
+ ear:'<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
+ hand:'<path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+ brain:'<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+ vol:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+ mic:'<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+ face:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
+ contrast:'<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12z"/>',
+ link:'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>',
+ cursor:'<path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z"/>',
+ ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+ mask:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+ pause:'<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+ img:'<line x1="2" x2="22" y1="2" y2="22"/><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/><line x1="13.5" x2="6" y1="13.5" y2="21"/><line x1="18" x2="21" y1="12" y2="15"/><path d="M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59"/><path d="M21 15V5a2 2 0 0 0-2-2H9"/>',
+ big:'<path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+ timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+ flash:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
+ head:'<path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/>',
+ reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+ palette:'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+ align:'<path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/>',
+ h:'<path d="M18 20V4"/><path d="M6 12h12"/><path d="M6 20V4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ moon:'<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+ libras:'<path d="M11 12h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 14"/><path d="m7 18 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 13 6 6"/>',
+ focus:'<circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>'
 };
-const I=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[n]||''}</svg>`;
+const I=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[n]||''}</svg>`;
 
 /* ---------- recursos (toggles) ---------- */
 const T={
@@ -67,7 +71,7 @@ const PERFIS={
   cego:{t:'Cegueira',i:'braille',set:{f:{tts:1,braille:1,links:1,headings:1}}},
   dislexia:{t:'Dislexia',i:'text',set:{fs:1.15,lh:2,ls:.05,ws:.12,f:{dys:1,left:1,guide:1}}},
   autismo:{t:'Autismo / TEA',i:'brain',set:{f:{calm:1,motion:1,noimg:1}}},
-  tdah:{t:'TDAH',i:'brain',set:{f:{calm:1,mask:1,motion:1}}},
+  tdah:{t:'TDAH',i:'focus',set:{f:{calm:1,mask:1,motion:1}}},
   surdez:{t:'Surdez',i:'ear',set:{f:{libras:1,visual:1}}},
   motora:{t:'Mobilidade nas mãos',i:'hand',set:{f:{big:1,dwell:1,voice:1}}},
   epilepsia:{t:'Epilepsia',i:'pause',set:{filtro:'sat-low',f:{motion:1,noimg:1}}},
@@ -94,7 +98,7 @@ function painel(){
   ${step('ws','Espaço entre palavras',0,.5,.1,v=>Math.round(v*100)+'%')}
   <div class="prof" style="margin-top:10px">${['dys','legible','left','headings','guide','mask'].map(tog).join('')}</div>
   <h3>Visão e cores</h3>
-  <div class="a-row"><span>Tema</span><div class="stepper"><button data-tema="light" aria-label="Tema claro">☀</button><button data-tema="dark" aria-label="Tema escuro">☾</button></div></div>
+  <div class="a-row"><span>Tema</span><div class="stepper"><button data-tema="light" aria-label="Tema claro">${I('sun')}</button><button data-tema="dark" aria-label="Tema escuro">${I('moon')}</button></div></div>
   <div class="prof" style="margin-top:8px">
    <button class="a-tog" data-contraste aria-pressed="${A.contraste==='high'}">${I('contrast')}<span>Alto contraste</span><small>Preto, branco e amarelo</small></button>
    ${tog('links')}${tog('cursor')}${tog('noimg')}</div>
@@ -104,10 +108,10 @@ function painel(){
   <div class="prof">${tog('tts')}${tog('braille')}</div>
   <button class="btn" data-ler style="margin-top:10px">${I('vol')} Ler esta página em voz alta</button>
   <div class="a-row"><span>Velocidade da voz</span><div class="stepper"><button data-rate="-0.2" aria-label="Mais devagar">−</button><output id="rate-o">${(A.rate||1).toFixed(1)}x</output><button data-rate="0.2" aria-label="Mais rápido">+</button></div></div>
-  <p class="a11y-note">A Lumina é compatível com TalkBack, VoiceOver e NVDA. Para usar uma linha braille física, conecte-a ao leitor de tela do aparelho: o navegador não acessa a linha braille diretamente, o leitor de tela faz isso. A prévia em braille mostra o texto em braille na tela (Grau 1, português).</p>
+  <p class="a11y-note">A Kunhã é compatível com TalkBack, VoiceOver e NVDA. Para usar uma linha braille física, conecte-a ao leitor de tela do aparelho: o navegador não acessa a linha braille diretamente, o leitor de tela faz isso. A prévia em braille mostra o texto em braille na tela (Grau 1, português).</p>
   <h3>Surdez e deficiência auditiva</h3>
   <div class="prof">${tog('libras')}${tog('visual')}</div>
-  <p class="a11y-note">O VLibras é a tradução oficial e gratuita do Governo Federal para Libras. Toque na mão azul que aparece no canto e depois em um texto. Nenhum conteúdo da Lumina depende de áudio. O Ligue 180 também atende por WhatsApp, por escrito.</p>
+  <p class="a11y-note">O VLibras é a tradução oficial e gratuita do Governo Federal para Libras. Toque na mão azul que aparece no canto e depois em um texto. Nenhum conteúdo da Kunhã depende de áudio. O Ligue 180 também atende por WhatsApp, por escrito.</p>
   <h3>Neurodivergência (autismo, TDAH)</h3>
   <div class="prof">${tog('calm')}${tog('motion')}</div>
   <h3>Mobilidade e coordenação motora</h3>
@@ -144,9 +148,9 @@ function aplicar(){
   ['gray','invert','sat-low','protan','deutan','tritan'].forEach(f=>H.classList.toggle('a-'+f,A.filtro===f));
   if(A.f.dys&&!document.getElementById('font-dys')){const l=document.createElement('link');l.id='font-dys';l.rel='stylesheet';l.href='https://fonts.cdnfonts.com/css/opendyslexic';document.head.append(l)}
   const ativos=Object.keys(A.f).length+(A.fs!==1?1:0)+(A.contraste?1:0)+(A.filtro?1:0);
-  fab.style.boxShadow=ativos?'0 0 0 4px #fbbf24, 0 14px 30px -8px rgba(29,78,216,.7)':'';
+  fab.style.boxShadow=ativos?'0 0 0 3px var(--bg), 0 0 0 5px var(--a11y), 0 10px 26px -10px rgba(20,40,120,.65)':'';
   fab.setAttribute('aria-label',`Abrir central de acessibilidade${ativos?`, ${ativos} recurso(s) ativo(s)`:''}`);
-  status.innerHTML=[A.f.voice&&'<span>🎙 Ouvindo comandos</span>',A.f.face&&'<span>🙂 Controle pela cabeça</span>'].filter(Boolean).join('');
+  status.innerHTML=[A.f.voice&&`<span>${I('mic')} Ouvindo comandos</span>`,A.f.face&&`<span>${I('face')} Controle pela cabeça</span>`].filter(Boolean).join('');
 }
 function anunciar(m){L.toast(m);if(A.f.tts)falar(m)}
 

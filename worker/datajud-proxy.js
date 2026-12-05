@@ -1,4 +1,4 @@
-// Proxy da Lumina para a API Pública do DataJud (CNJ), em Cloudflare Workers (plano gratuito).
+// Proxy da Kunhã para a API Pública do DataJud (CNJ), em Cloudflare Workers (plano gratuito).
 // Por quê: a API do CNJ não envia cabeçalhos CORS, então o navegador não pode chamá-la direto.
 // Segurança: só aceita consulta por NÚMERO de processo, nunca por nome; não guarda nada; não registra o número.
 // Chave: a chave pública divulgada pelo CNJ em https://datajud-wiki.cnj.jus.br/api-publica/acesso
