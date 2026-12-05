@@ -1015,3 +1015,14 @@ ul.m-procs{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
 .m-consulta>svg{width:22px;height:22px;flex:none}.m-consulta .ai svg{width:24px;height:24px;stroke:currentColor}
 .m-proc a{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-weight:600}.m-proc a svg{width:16px;height:16px;flex:none}
 #r-pessoa h3{margin:22px 0 4px}
+.sem-ver{margin-top:18px}
+#sem-box{scroll-margin-top:90px;outline:none;border-radius:var(--r)}
+#sem-box.sem-pulse{animation:semPulse 1.4s ease-out 1}
+@keyframes semPulse{0%{box-shadow:0 0 0 0 rgba(124,77,219,.55)}100%{box-shadow:0 0 0 18px rgba(124,77,219,0)}}
+@media (prefers-reduced-motion: reduce){#sem-box.sem-pulse{animation:none}}
+.sem-mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:10px;width:min(92vw,440px);padding:10px 14px;border:0;border-radius:16px;background:var(--ink,#120D1F);color:#fff;text-align:left;box-shadow:0 8px 24px rgba(18,13,31,.25);font:inherit;cursor:pointer}
+.sem-mini[hidden]{display:none}
+.sem-mini span{flex:1;min-width:0}.sem-mini b{display:block;text-transform:capitalize}.sem-mini small{display:block;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem-mini svg{width:20px;height:20px;flex:none}
+.sem-dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.sem-dot.sem-vermelho{background:#E5432A}.sem-dot.sem-amarelo{background:#F2B705}.sem-dot.sem-verde{background:#2FA36B}

@@ -913,7 +913,11 @@ function estado(){const s=M().sinais;const g=s.filter(x=>x[0]==='g').length,a=s.
   return ['verde','Nenhum sinal marcado. Isso não garante segurança.','Marque o que já aconteceu na conversa.','v']}
 function semRes(){const [e,t,d,k]=estado();return `<div class="sem-res sem-${k}">${L.semaforo?L.semaforo(e):''}<div><b class="sem-t">${t}</b><p>${d}</p>${k==='r'?`<div class="row"><a class="btn" href="#/match/aconteceu">${ic('heart')} Já aconteceu comigo</a><a class="btn danger" href="tel:180">${ic('phone')} Ligar 180</a></div>`:''}</div></div><p class="m-pix">${ic('lock')}<span>Antes de qualquer Pix, confira o nome do recebedor na tela do banco.</span></p>`}
 const sinais=(arr,p)=>arr.map((t,i)=>`<label class="opt"><input type="checkbox" data-msin="${p}${i}" ${M().sinais.includes(p+i)?'checked':''}><span>${esc(t)}</span></label>`).join('');
-document.addEventListener('change',async e=>{const k=e.target.dataset?.msin;if(!k)return;const m=M();m.sinais=e.target.checked?[...new Set([...m.sinais,k])]:m.sinais.filter(x=>x!==k);await salvar();const r=document.getElementById('sem-box');if(r)r.innerHTML=semRes()});
+document.addEventListener('change',async e=>{const k=e.target.dataset?.msin;if(!k)return;const m=M();m.sinais=e.target.checked?[...new Set([...m.sinais,k])]:m.sinais.filter(x=>x!==k);await salvar();const r=document.getElementById('sem-box');if(r)r.innerHTML=semRes();const mi=document.querySelector('.sem-mini');if(mi)mi.innerHTML=semMini();if(k==='a'+(L.MATCH_ATENCAO.length-1))setTimeout(semVer,350)});
+function semMini(){const [e,t]=estado();return `<i class="sem-dot sem-${e}"></i><span><b>Semáforo: ${e}</b><small>${esc(t)}</small></span>${ic('chev')}`}
+let semObs=null;document.addEventListener('lumina:render',()=>{semObs?.disconnect();semObs=null;const b=document.getElementById('sem-box'),mi=document.querySelector('.sem-mini');if(!b||!mi||!('IntersectionObserver' in window))return;semObs=new IntersectionObserver(([en])=>{mi.hidden=en.isIntersecting});semObs.observe(b)});
+function semVer(){const r=document.getElementById('sem-box');if(!r)return;r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});r.classList.remove('sem-pulse');void r.offsetWidth;r.classList.add('sem-pulse');r.setAttribute('tabindex','-1');r.focus({preventScroll:true})}
+A['sem-ver']=semVer;
 const NAV_M=[['semaforo','Semáforo','siren'],['protecao','Proteja-se','shield'],['aconteceu','Já aconteceu','heart'],['apoio','Apoio','users']];
 const subnav=at=>`<nav class="m-nav" aria-label="Partes do Antes do Match"><a href="#/match" class="${!at?'on':''}">${ic('search')}<span>Conferir</span></a>${NAV_M.map(([k,t,i])=>`<a href="#/match/${k}" class="${at===k?'on':''}" ${at===k?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`).join('')}</nav>`;
 V.match=()=>{const m=M();
@@ -921,6 +925,8 @@ V.match=()=>{const m=M();
 <div id="sem-box" aria-live="polite">${semRes()}</div>
 <fieldset class="m-sinais"><legend>Sinais graves</legend>${sinais(L.MATCH_GRAVES,'g')}</fieldset>
 <fieldset class="m-sinais"><legend>Sinais de atenção</legend>${sinais(L.MATCH_ATENCAO,'a')}</fieldset>
+<button class="btn big sem-ver" data-act="sem-ver">${ic('siren')} Ver o resultado do semáforo</button>
+<button class="sem-mini" data-act="sem-ver" hidden aria-label="Ver o resultado do semáforo">${semMini()}</button>
 <p class="mut">${S.guardar?'As marcas ficam guardadas neste celular.':'As marcas somem quando você fecha o app.'}</p>${subnav('semaforo')}`;
  if(arg==='protecao')return volta()+`<span class="eyebrow">Antes do Match · Proteja-se</span><h1>Proteja <em>você.</em></h1>${ilu('escudo','m-spot')}<p class="lead">Consultas só com os <b>seus próprios</b> dados.</p>
 ${links([['Meu BC: contas, dívidas e chaves Pix em seu nome','https://www.bcb.gov.br/meubc'],['Seu e-mail apareceu em vazamento?','https://haveibeenpwned.com'],['Linhas pré-pagas no seu CPF','https://cadastropre.com.br/#/consulta']])}
