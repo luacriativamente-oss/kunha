@@ -108,7 +108,7 @@ jobs:
       - name: Renomear APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/*.apk "out/kunha-${GITHUB_REF_NAME//\//-}.apk"
+          cp app/build/outputs/apk/debug/*.apk out/kunha.apk
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -118,9 +118,12 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Release (tags v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publicar o APK para download (release "android")
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: android/out/*.apk
-          generate_release_notes: true
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'android' }}
+          name: Kunhã para Android
+          body: "Baixe kunha.apk e abra no celular Android. Permita instalar de fontes desconhecidas quando o celular pedir."
+          make_latest: true
+          files: android/out/kunha.apk

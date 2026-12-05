@@ -5,5 +5,5 @@
 // apkUrl: endereço para baixar o app Android. Vazio: a tela mostra "Em breve".
 window.LUMINA_CONFIG = {
   datajudProxy: '',
-  apkUrl: ''
+  apkUrl: 'https://github.com/luacriativamente-oss/kunha/releases/download/android/kunha.apk'
 };
