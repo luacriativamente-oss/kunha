@@ -1262,3 +1262,10 @@ html[data-theme=dark] .btn.btn-wa{background:#1F8F4E;border-color:#1F8F4E}
 .ap-video video{display:block;width:100%;max-width:340px;max-height:70vh;aspect-ratio:9/16;margin:0 auto;border-radius:20px;background:#120D1F;object-fit:contain}
 .ap-video figcaption{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:.95rem;color:var(--mut,#6B6480);text-align:center}
 .ap-video figcaption svg{width:18px;height:18px;flex:none}
+.ap-vbox{position:relative;max-width:340px;margin:0 auto}
+.ap-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;cursor:pointer;color:#fff;font:700 1.05rem 'Instrument Sans',sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+.ap-play svg{width:92px;height:92px;padding:26px 22px 26px 30px;border-radius:50%;background:#4C1D95;fill:#fff;stroke:none;box-shadow:0 8px 28px rgba(40,16,90,.45),0 0 0 6px rgba(255,255,255,.85);transition:transform .15s}
+.ap-play:hover svg,.ap-play:focus-visible svg{transform:scale(1.08)}
+.ap-play[hidden]{display:none}
+.ap-play span{background:#120D1F;color:#fff;border-radius:99px;padding:6px 16px;text-shadow:none}
+.ap-video figcaption svg{fill:currentColor;stroke:none}
