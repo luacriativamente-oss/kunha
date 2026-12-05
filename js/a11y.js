@@ -193,7 +193,7 @@ function legenda(t){let c=$('.voice-cap');if(!c){c=document.createElement('div')
 const ROTAS={'celular sem medo':'aprender','aprender':'aprender','aulas':'aprender','aula':'aprender','pedir socorro':'sos','socorro':'sos','sos':'sos','perigo':'sos','início':'inicio','inicio':'inicio',
  'me atacaram':'agir','atacaram':'agir','atacada':'agir','agir':'agir',
  'meus registros':'casos','registros':'casos','casos':'casos',
- 'quem é ele':'verificar','quem e ele':'verificar','saber quem':'verificar','verificar':'verificar','confiar':'verificar',
+ 'antes do match':'match','golpe do amor':'match','match':'match','quem é ele':'match','quem e ele':'match','saber quem':'match','verificar':'match','confiar':'match',
  'vou me encontrar':'encontro','encontrar com ele':'encontro','encontro':'encontro','estou bem':'encontro',
  'estão me vigiando':'vigilancia','estao me vigiando':'vigilancia','vigiando':'vigilancia','vigiada':'vigilancia','vigilância':'vigilancia','programa espião':'vigilancia','espião':'vigilancia',
  'treino':'treino','golpe':'treino','me proteger':'protecao','proteger':'protecao','proteção':'protecao','blindagem':'protecao',

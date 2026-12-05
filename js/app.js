@@ -80,7 +80,7 @@ const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="cu
 L.ic=ic;
 
 /* ---------- estado e armazenamento ---------- */
-const BASE={casos:[],check:[],guardar:false,pin:false,vig:{r:{},itens:{},ultimo:null},saida:'tempo',proxy:'',contato:{nome:'',tel:''},golpes:{},aprendi:[]};
+const BASE={casos:[],check:[],guardar:false,pin:false,vig:{r:{},itens:{},ultimo:null},saida:'tempo',proxy:'',contato:{nome:'',tel:''},golpes:{},aprendi:[],match:{tem:[],sinais:[]}};
 let S=structuredClone(BASE), KEY=null, locked=false, F={}, passo=1, consent=false, checkin=null, deferredInstall=null;
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -141,7 +141,7 @@ ${NAT?`<p class="note">${ic('check')}<span>O ícone muda sozinho em alguns segun
 /* ---------- rotas ---------- */
 const NAV=[['inicio','Início','home'],['sos','Socorro','siren'],['casos','Meus registros','folder'],['ajuda','Ajuda','life']];
 let rota='inicio',arg='';
-function lerRota(){const h=location.hash.replace(/^#\/?/,'').split('/');rota=h[0]||'inicio';arg=decodeURIComponent(h[1]||'');if(rota==='aulas')rota='aprender';if(!V[rota])rota='inicio'}
+function lerRota(){const h=location.hash.replace(/^#\/?/,'').split('/');rota=h[0]||'inicio';arg=decodeURIComponent(h[1]||'');if(rota==='aulas')rota='aprender';if(rota==='golpe-do-amor')rota='match';if(rota==='verificar'){rota='match';arg={nome:'nome',tel:'telefone',foto:'foto',processo:'justica',empresa:'empresa',cpf:'cpf'}[arg]||'';try{history.replaceState(null,'','#/match'+(arg?'/'+arg:''))}catch(e){}}if(!V[rota])rota='inicio'}
 function ir(r){if(location.hash==='#/'+r)render();else location.hash='#/'+r}
 L.ir=ir;
 function navHTML(){
@@ -166,7 +166,7 @@ function render(){
   render.foco=true;
   document.dispatchEvent(new CustomEvent('lumina:render'));
 }
-const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',verificar:'Quem é ele?',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo'};
+const TITULOS={inicio:'Início',agir:'Me atacaram',casos:'Meus registros',caso:'Registro',match:'Antes do Match',vigilancia:'Estão me vigiando?',protecao:'Me proteger',ajuda:'Ajuda',config:'Configurações',encontro:'Vou me encontrar com ele',treino:'Treino contra golpes',menor:'Menor de 18 anos',sos:'Pedir socorro',aprender:'Celular sem medo'};
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 
 /* ---------- notificação e dossiê ---------- */
@@ -260,16 +260,19 @@ V.lock=()=>`<div class="lock"><div class="brand" aria-hidden="true"><span class=
 <a class="btn danger" href="#/sos" style="margin-bottom:10px">${ic('siren')} Estou em perigo</a><button class="btn sec" data-act="semdados">Entrar sem meus dados</button><button class="btn ghost" data-act="esqueci">Esqueci a senha (apagar tudo)</button></div>`;
 
 V.inicio=()=>{const ativos=S.casos.filter(c=>c.status!=='conteúdo removido').length;
+const ilu=n=>L.ilu?L.ilu(n,'act-ilu'):'';
 const ops=[
- ['agir','msgwarn','Me atacaram na internet','Guardar provas e pedir para apagar'],
- ['vigilancia','phonecel','Acho que estão me vigiando','Olhar meu celular'],
- ['verificar','usersearch','Quero saber quem ele é','Conferir antes de confiar'],
- ['protecao','shield','Quero me proteger','Dicas e treino contra golpes'],
- ['aprender','grad','Quero aprender a usar o celular','Aulas curtas, no meu tempo']];
-return `<h1>O que está <em>acontecendo?</em></h1>
+ ['match','coracao','Não caia no golpe do amor','Confira antes de confiar'],
+ ['protecao','escudo','Quero me proteger','12 passos fáceis e treino contra golpes'],
+ ['vigilancia','olho','Acho que estão me vigiando','Verificar meu celular'],
+ ['agir','balao','Me atacaram na internet','Guardar provas e pedir para apagar']];
+return `<h1>Como posso te <em>ajudar hoje?</em></h1>
 <p class="lead">Você não está sozinha. Escolha uma opção.</p>
-<a class="sos-bar" href="#/sos"><span class="dot" aria-hidden="true">${ic('siren')}</span><span><b>Estou em perigo</b><small>Pedir socorro agora</small></span>${ic('arrow')}</a>
-<ul class="acts">${ops.map(([k,i,t,d])=>`<li><button data-go="${k}"><span class="ai">${ic(i)}</span><span><b>${t}</b><small>${d}</small></span>${ic('chev')}</button></li>`).join('')}</ul>
+<ul class="acts acts-home">
+<li class="destaque"><button data-go="aprender"><span><b>Quero aprender a usar o celular</b><small>Aulas curtas, no meu tempo</small><span class="dest-cta">Começar ${ic('arrow')}</span></span>${ilu('aprender')}</button></li>
+${ops.map(([k,i,t,d])=>`<li><button data-go="${k}"><span><b>${t}</b><small>${d}</small></span>${ilu(i)}${ic('chev')}</button></li>`).join('')}
+<li class="perigo"><button data-go="sos"><span><b>Estou em perigo</b><small>Pedir socorro agora</small></span>${ilu('sino')}${ic('arrow')}</button></li>
+</ul>
 <nav class="lines" aria-label="Telefones de ajuda"><a href="tel:190"><i aria-hidden="true"></i><span><b>Ligar 190</b><span>Polícia</span></span></a><a href="tel:180"><i aria-hidden="true"></i><span><b>Ligar 180</b><span>Ajuda à mulher</span></span></a><a href="https://wa.me/556196100180" target="_blank" rel="noopener noreferrer"><i aria-hidden="true"></i><span><b>WhatsApp 180</b><span>Por mensagem</span></span></a></nav>
 ${S.casos.length?`<a class="mini-link" href="#/casos">${ic('folder')} Meus registros: ${S.casos.length}${ativos?` (${ativos} em aberto)`:''}</a>`:''}
 ${dfNome()?'':continuarCard().replace('cont-card','cont-card mini')}
@@ -337,40 +340,11 @@ function relogio(c){return `<p class="mut">Enviada em ${dt(c.enviado)}${c.protoc
 <button class="btn ghost" data-act="pular">Modo demonstração: simular prazo vencido</button>
 <div id="proximos" class="card alert" hidden><b>O que fazer agora</b><ol class="steps"><li>Tire uma nova foto da tela mostrando que continua lá, com data e hora.</li><li>Baixe a pasta com suas provas.</li><li>Ligue 180 para orientação.</li><li>Registre ocorrência na delegacia (da mulher, se houver) ou na delegacia virtual do seu estado.</li><li>Procure a Defensoria Pública ou uma advogada. Pergunte sobre medida protetiva.</li></ol></div>`}
 
-/* Quem é ele? — menu e uma ferramenta por tela */
-const VER={
- nome:['users','O nome dele','Processos, mandado de prisão, casamento'],
- tel:['phone','O telefone','De que estado é'],
- foto:['image','Uma foto','Ver se é de outra pessoa'],
- processo:['gavel','Número de processo','Consulta na Justiça'],
- empresa:['building','Empresa','Se ela existe e se ele é sócio'],
- cpf:['id','CPF','Se o número existe']};
-const verBtn=k=>`<li><button data-go="verificar/${k}"><span class="ai">${ic(VER[k][0])}</span><span><b>${VER[k][1]}</b><small>${VER[k][2]}</small></span>${ic('chev')}</button></li>`;
-const aviso0=`<div class="card warn aviso-top"><b>Não achar nada não quer dizer que ele é seguro.</b></div>`;
-V.verificar=()=>{
-if(!consent)return `<span class="eyebrow">Quem é ele?</span><h1>Conheça antes <em>de confiar.</em></h1><p class="lead">Veja informações públicas sobre alguém que você conheceu.</p>
-<ul class="list"><li>${ic('lock')}<span><b>Nada fica salvo.</b> As buscas não ficam no app.</span></li><li>${ic('building')}<span><b>Só fontes oficiais e públicas.</b></span></li><li>${ic('alert')}<span><b>Nome igual pode ser outra pessoa.</b></span></li></ul>
-<form id="f-consent" class="card" style="margin-top:22px"><label class="opt" style="background:none;border:0;padding:0;margin:0;box-shadow:none"><input type="checkbox" required name="ok"><span>Vou usar isso só para a minha segurança. Não vou expor nem perseguir ninguém.</span></label><button class="btn" style="margin-top:18px">Entendi, quero ver</button></form>`;
-const volta=`<a href="#/verificar" class="back">${ic('left')} Quem é ele?</a>`;
-if(arg==='nome')return volta+`<h1>O nome <em>dele</em></h1>${aviso0}
-<form id="f-nome"><div class="row"><div><label for="nm">Nome completo dele</label><input id="nm" name="nm" required></div><div style="flex:0 1 110px"><label for="uf">Estado</label><select id="uf" name="uf">${L.UFS.map(u=>`<option ${u==='MA'?'selected':''}>${u}</option>`).join('')}</select></div></div><button class="btn" style="margin-top:12px">${ic('search')} Montar consultas</button><div id="r-nome"></div></form>
-<h2>Mandado de prisão</h2><p class="mut">Pesquise pelo nome completo no site oficial da Justiça.</p><div class="linkrow"><a href="https://portalbnmp.cnj.jus.br/#/pesquisa-peca" target="_blank" rel="noopener noreferrer">Ver mandados de prisão ${ic('ext')}</a></div>
-<h2>Ele é casado?</h2><p class="mut">Não existe consulta grátis de estado civil. O caminho oficial é pedir a certidão no cartório (é paga). Editais de casamento aparecem na busca pelo nome acima.</p><div class="linkrow"><a href="https://registrocivil.org.br/" target="_blank" rel="noopener noreferrer">Pedir certidão no cartório ${ic('ext')}</a></div>`;
-if(arg==='tel')return volta+`<h1>O telefone <em>dele</em></h1>${aviso0}<form id="f-ddd"><p class="mut">Ele diz que mora numa cidade, mas o número é de outro estado? Confira.</p><label for="dd">Número com DDD</label><input id="dd" name="dd" required inputmode="numeric" placeholder="(98) 9...."><button class="btn" style="margin-top:12px">${ic('search')} Ver o estado</button><div id="r-ddd" aria-live="polite"></div></form>`;
-if(arg==='foto')return volta+`<h1>Uma foto <em>dele</em></h1>${aviso0}<p class="lead">Perfis falsos usam fotos de outras pessoas.</p><ol class="steps"><li>Salve a foto do perfil dele.</li><li>Abra um dos sites abaixo e envie a foto.</li><li>Se a foto aparecer com outro nome, é golpe.</li></ol><p class="mut">A foto só vai para o site que você escolher.</p><div class="linkrow"><a href="https://lens.google.com/" target="_blank" rel="noopener noreferrer">Google Lens ${ic('ext')}</a><a href="https://tineye.com/" target="_blank" rel="noopener noreferrer">TinEye ${ic('ext')}</a><a href="https://www.bing.com/visualsearch" target="_blank" rel="noopener noreferrer">Bing ${ic('ext')}</a></div>`;
-if(arg==='processo')return volta+`<h1>Número de <em>processo</em></h1>${aviso0}<form id="f-proc"><p class="mut">Ele disse que "o processo já acabou"? Confira na base oficial da Justiça.</p><label for="np">Número do processo</label><input id="np" name="np" required placeholder="0000000-00.0000.0.00.0000" inputmode="numeric"><button class="btn" style="margin-top:12px">${ic('search')} Consultar processo</button><button type="button" class="btn ghost" data-act="proc-demo">Ver um exemplo de resultado</button><div id="r-proc" aria-live="polite"></div></form>`;
-if(arg==='empresa')return volta+`<h1>A empresa que ele <em>diz ter</em></h1>${aviso0}<form id="f-cnpj"><label for="cn">Número da empresa (CNPJ)</label><input id="cn" name="cn" required inputmode="numeric" placeholder="00.000.000/0000-00"><label for="cs">Nome dele (se souber)</label><input id="cs" name="cs"><button class="btn" style="margin-top:12px">${ic('search')} Consultar empresa</button><div id="r-cnpj" aria-live="polite"></div></form>`;
-if(arg==='cpf')return volta+`<h1>O CPF <em>existe?</em></h1>${aviso0}<div class="card warn"><b>Um número válido não quer dizer que a pessoa é de confiança.</b> <span class="mut">Só mostra que o número existe.</span></div><form id="f-cpf"><label for="cp">CPF</label><input id="cp" name="cp" required inputmode="numeric"><button class="btn sec" style="margin-top:12px">Validar</button><div id="r-cpf" aria-live="polite"></div></form><p class="mut" style="margin-top:12px">Nada é enviado. A conta é feita no seu celular.</p>`;
-return `<span class="eyebrow">Quem é ele?</span><h1>O que você sabe <em>sobre ele?</em></h1>${aviso0}
-<ul class="acts">${['nome','tel','foto'].map(verBtn).join('')}</ul>
-<details class="mais"><summary>Ver mais</summary><ul class="acts">${['processo','empresa','cpf'].map(verBtn).join('')}</ul></details>
-<button class="btn big" data-go="encontro" style="margin-top:22px">${ic('map')} Vou me encontrar com ele</button>
-<p class="mut" style="margin-top:14px">Muitos agressores nunca foram denunciados. Se algo assusta você, isso já basta para pedir ajuda.</p>`};
-
+/* Quem é ele? virou "Antes do Match" (js/match.js). O aviso continua lá. */
 /* Vou me encontrar com ele: plano + "Avisar que estou bem". Usa os mesmos contatos do Socorro. */
 const contatosConf=()=>L.sos?.dados().contatos||[];
-V.encontro=()=>{const cs=contatosConf();return `<a href="#/verificar" class="back">${ic('left')} Quem é ele?</a><h1>Vou me encontrar <em>com ele.</em></h1><p class="lead">Avise alguém de confiança. E combine de dizer que está bem.</p>
-<div class="grid g2 wide"><div><h2 style="margin-top:8px">Antes de ir</h2><div class="checks">${['Encontrar em lugar público e movimentado','Ir e voltar sozinha, sem carona dele','Combinar uma palavra de alerta com alguém','Bateria carregada e localização ligada','Não enviar dinheiro nem fotos íntimas','Já vi quem ele é em "Quem é ele?"'].map(t=>`<label class="opt"><input type="checkbox"><span>${t}</span></label>`).join('')}</div></div>
+V.encontro=()=>{const cs=contatosConf();return `<a href="#/match/protecao" class="back">${ic('left')} Antes do Match</a><h1>Vou me encontrar <em>com ele.</em></h1><p class="lead">Avise alguém de confiança. E combine de dizer que está bem.</p>
+<div class="grid g2 wide"><div><h2 style="margin-top:8px">Antes de ir</h2><div class="checks">${['Encontrar em lugar público e movimentado','Ir e voltar sozinha, sem carona dele','Combinar uma palavra de alerta com alguém','Bateria carregada e localização ligada','Não enviar dinheiro nem fotos íntimas','Já conferi em "Antes do Match"'].map(t=>`<label class="opt"><input type="checkbox"><span>${t}</span></label>`).join('')}</div></div>
 <form id="f-plano"><h2 style="margin-top:8px">Avisar quem você confia</h2><label for="pc">Com quem vai se encontrar</label><input id="pc" name="pc" placeholder="Nome e perfil ou telefone dele"><label for="pl">Onde</label><input id="pl" name="pl"><label for="ph">Quando</label><input id="ph" name="ph" type="datetime-local" value="${local(Date.now()+36e5)}">
 ${cs.length?`<label for="ct">Para quem enviar</label><select id="ct" name="ct">${cs.map(c=>`<option value="${esc(c.tel)}">${esc(c.nome||c.tel)} · ${esc(c.tel)}</option>`).join('')}</select><p class="mut" style="font-size:.86rem;margin-top:6px">Seus contatos de confiança. <a href="#/sos">Mudar</a></p>`
 :`<label for="ct">Celular da pessoa de confiança</label><input id="ct" name="ct" inputmode="tel" placeholder="(98) 99999-9999"><p class="mut" style="font-size:.86rem;margin-top:6px">Ela fica salva como seu contato de confiança, também para o Socorro.</p>`}
@@ -777,7 +751,7 @@ function painel(pronto,p,antiga){
   </div>`;
 }
 
-const formContato=(primeiro)=>`<form id="f-sos-c" class="card ${primeiro?'sos-first':''}" style="margin-top:12px">${primeiro?'<h2 style="margin-top:0">Escolha 1 pessoa de confiança</h2><p class="mut" style="margin-top:0">O pedido de socorro vai para ela.</p>':''}<label for="sos-nome-c" style="margin-top:${primeiro?'8px':'0'}">Nome (ex.: Mãe)</label><input id="sos-nome-c" name="nome" autocomplete="off" required><label for="sos-tel-c">Celular com DDD</label><input id="sos-tel-c" name="tel" inputmode="tel" autocomplete="off" placeholder="(98) 99999-9999" required minlength="10"><button class="btn ${primeiro?'':'sec'}" style="margin-top:12px">${ic('users')} Salvar pessoa de confiança</button></form>`;
+const formContato=(primeiro)=>`<form id="f-sos-c" class="card ${primeiro?'sos-first':''}" style="margin-top:12px">${primeiro?(L.ilu?L.ilu('sosvazio','sos-ilu'):'')+'<h2 style="margin-top:0">Escolha 1 pessoa de confiança</h2><p class="mut" style="margin-top:0">O pedido de socorro vai para ela.</p>':''}<label for="sos-nome-c" style="margin-top:${primeiro?'8px':'0'}">Nome (ex.: Mãe)</label><input id="sos-nome-c" name="nome" autocomplete="off" required><label for="sos-tel-c">Celular com DDD</label><input id="sos-tel-c" name="tel" inputmode="tel" autocomplete="off" placeholder="(98) 99999-9999" required minlength="10"><button class="btn ${primeiro?'':'sec'}" style="margin-top:12px">${ic('users')} Salvar pessoa de confiança</button></form>`;
 V.sos=()=>{migrar();const tem=SOS.contatos.length;
 return `<span class="eyebrow">Socorro</span>
 <h1>Pedir <em>socorro.</em></h1>
@@ -846,11 +820,11 @@ V.aprender=()=>{
 <div class="card glow ap-resumo"><b class="ap-big">Você aprendeu ${n} de ${N}</b>${barra(n,N,`Aprendeu ${n} de ${N} aulas`)}<p>${anima}</p>${n&&px?`<button class="btn" data-go="aprender/${px.id}">${ic('arrow')} Continuar: ${esc(px.t)}</button>`:''}</div>
 ${avisoGuardar()}
 <h2>Escolha uma trilha</h2>
-<ul class="acts ap-trilhas">${L.TRILHAS.map((tr,i)=>{const f=feitas(tr),t=tr.licoes.length,comeco=!n&&i===0;return `<li${comeco?' class="ap-comece"':''}><button data-go="aprender/${tr.id}"><span class="ai">${ic(tr.i)}</span><span>${comeco?'<span class="ap-badge">Comece por aqui</span>':''}<b>${i+1}. ${esc(tr.t)}</b><small>${esc(tr.d)}</small>${barra(f,t,f===t?'Trilha completa':`${f} de ${t} aulas`)}</span>${ic('chev')}</button></li>`}).join('')}</ul>
+<ul class="acts ap-trilhas">${L.TRILHAS.map((tr,i)=>{const f=feitas(tr),t=tr.licoes.length,comeco=!n&&i===0;return `<li${comeco?' class="ap-comece"':''}><button data-go="aprender/${tr.id}"><span class="ai ai-ilu">${L.ilu?L.ilu('t_'+tr.id):ic(tr.i)}</span><span>${comeco?'<span class="ap-badge">Comece por aqui</span>':''}<b>${i+1}. ${esc(tr.t)}</b><small>${esc(tr.d)}</small>${barra(f,t,f===t?'Trilha completa':`${f} de ${t} aulas`)}</span>${ic('chev')}</button></li>`}).join('')}</ul>
 <details class="mais ap-fonte"><summary>De onde vem este conteúdo</summary><div><p>Texto próprio da Kunhã, inspirado nos guias de segurança da Chayn (Guia faça-você-mesmo de segurança online) e da PEN America (Manual de campo contra assédio online).</p><details class="mais"><summary>Ver mais</summary><div><p>${ext('https://www.chayn.co/guides/diy-online-safety','Chayn: guia de segurança online')}</p><p>${ext('https://onlineharassmentfieldmanual.pen.org/','PEN America: manual contra assédio online')}</p><p class="mut">Os dois sites são em inglês.</p></div></details></div></details>`};
 V.aulas=V.aprender;
 function trilhaV(tr){const i=L.TRILHAS.indexOf(tr),f=feitas(tr),t=tr.licoes.length;
-  return `<a href="#/aprender" class="back" data-nao-ler>${ic('left')} Celular sem medo</a><span class="eyebrow">Trilha ${i+1} de ${L.TRILHAS.length}</span><h1>${esc(tr.t)}</h1><p class="lead">${esc(tr.d)}</p>
+  return `<a href="#/aprender" class="back" data-nao-ler>${ic('left')} Celular sem medo</a><div class="m-head">${L.ilu?L.ilu('t_'+tr.id,'m-tile-ilu'):''}<div><span class="eyebrow">Trilha ${i+1} de ${L.TRILHAS.length}</span><h1>${esc(tr.t)}</h1></div></div><p class="lead">${esc(tr.d)}</p>
 ${barra(f,t,f===t?'Trilha completa. Muito bem!':`Você aprendeu ${f} de ${t}`)}
 <ul class="acts ap-aulas">${tr.licoes.map((l,k)=>{const ok=S.aprendi.includes(l.id);return `<li><button data-go="aprender/${l.id}"><span class="ai${ok?' ok':''}">${ic(ok?'check':l.i)}</span><span><b>${esc(l.t)}</b><small>Aula ${k+1} · 2 minutos${ok?' · aprendida':''}</small></span>${ic('chev')}</button></li>`}).join('')}</ul>
 ${i<L.TRILHAS.length-1?`<button class="btn sec" data-go="aprender/${L.TRILHAS[i+1].id}" data-nao-ler>Próxima trilha: ${esc(L.TRILHAS[i+1].t)} ${ic('arrow')}</button>`:''}`}
@@ -874,5 +848,91 @@ Object.assign(A,{
     window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')}
 });
 L.aula={url:id=>AULA_URL+id};
+/* ---------- Antes do Match (golpe do amor): conferir antes de confiar ----------
+   Junta as ferramentas do antigo "Quem é ele?" (processo no CNJ, CNPJ, DDD, CPF, nome, foto) em cartões. */
+{
+const ilu=(n,c)=>L.ilu?L.ilu(n,c):'';
+const M=()=>{S.match=S.match||{tem:[],sinais:[]};S.match.tem=S.match.tem||[];S.match.sinais=S.match.sinais||[];return S.match};
+const item=id=>L.MATCH.find(x=>x.id===id);
+const volta=(h='#/match',t='Antes do Match')=>`<a href="${h}" class="back">${ic('left')} ${t}</a>`;
+const rodape=`<p class="m-rodape">${ic('alert')}<span>Nenhuma consulta sozinha prova quem ele é. "Nada encontrado" não quer dizer seguro. As consultas acontecem em sites externos, com regras próprias.</span></p>`;
+const links=l=>l.length?`<div class="linkrow m-links">${l.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ${ic('ext')}</a>`).join('')}</div>`:'';
+const caixas=x=>`<div class="m-caixas"><div class="mbox ok"><b>${ic('check')} O que confirma</b><p>${esc(x.ok)}</p></div><div class="mbox nao"><b>${ic('alert')} O que não confirma</b><p>${esc(x.nao)}</p></div><div class="mbox pare"><b>${ic('x')} Quando parar o contato</b><p>${esc(x.pare)}</p></div></div>`;
+const gate=()=>`<form id="f-consent" class="card m-gate"><b>Antes de conferir</b><p class="mut">Nada fica salvo no app. Só fontes públicas. Nome igual pode ser outra pessoa.</p><label class="opt"><input type="checkbox" required name="ok"><span>Vou usar isso só para a minha segurança. Não vou expor nem perseguir ninguém.</span></label><button class="btn">Entendi, quero conferir</button></form>`;
+// ferramentas automáticas dentro dos cartões (mesmos formulários de antes)
+const FERR={
+ nome:()=>`<form id="f-mbusca" class="card glow m-ferr" onsubmit="return false"><h2>${ic('search')} Monte buscas prontas</h2><p class="mut">Toque em copiar e cole no Google. O que você digita aqui não é salvo nem enviado.</p>
+<label for="mb-n">Nome completo</label><input id="mb-n" name="n" autocomplete="off"><div class="row"><div><label for="mb-c">Cidade</label><input id="mb-c" name="c" autocomplete="off"></div><div><label for="mb-p">Profissão</label><input id="mb-p" name="p" autocomplete="off"></div></div><div id="mb-res" aria-live="polite"></div></form>`,
+ cpf:()=>`<div class="m-ferr"><h2>${ic('check')} O número existe?</h2><form id="f-cpf"><label for="cp">CPF que ele passou</label><input id="cp" name="cp" required inputmode="numeric"><button class="btn sec" style="margin-top:12px">Conferir o número</button><div id="r-cpf" aria-live="polite"></div></form><p class="mut">A conta é feita no seu celular. Nada é enviado. Número certo não diz de quem é.</p></div>`,
+ justica:()=>`<div class="m-ferr"><h2>${ic('gavel')} Número de processo</h2><form id="f-proc"><p class="mut">Ele disse que "o processo já acabou"? Confira na base oficial da Justiça (CNJ).</p><label for="np">Número do processo</label><input id="np" name="np" required placeholder="0000000-00.0000.0.00.0000" inputmode="numeric"><button class="btn" style="margin-top:12px">${ic('search')} Consultar processo</button><button type="button" class="btn ghost" data-act="proc-demo">Ver um exemplo de resultado</button><div id="r-proc" aria-live="polite"></div></form>
+<h2>${ic('search')} Buscar pelo nome</h2><form id="f-nome"><div class="row"><div><label for="nm">Nome completo dele</label><input id="nm" name="nm" required></div><div style="flex:0 1 110px"><label for="uf">Estado</label><select id="uf" name="uf">${L.UFS.map(u=>`<option ${u==='MA'?'selected':''}>${u}</option>`).join('')}</select></div></div><button class="btn sec" style="margin-top:12px">${ic('search')} Montar consultas</button><div id="r-nome"></div></form></div>`,
+ empresa:()=>`<div class="m-ferr"><h2>${ic('building')} Consultar a empresa</h2><form id="f-cnpj"><label for="cn">Número da empresa (CNPJ)</label><input id="cn" name="cn" required inputmode="numeric" placeholder="00.000.000/0000-00"><label for="cs">Nome dele (para ver se é sócio)</label><input id="cs" name="cs"><button class="btn" style="margin-top:12px">${ic('search')} Consultar empresa</button><div id="r-cnpj" aria-live="polite"></div></form></div>`,
+ telefone:()=>`<div class="m-ferr"><h2>${ic('phone')} De onde é o número?</h2><form id="f-ddd"><label for="dd">Número com DDD</label><input id="dd" name="dd" required inputmode="numeric" placeholder="(98) 9...."><button class="btn" style="margin-top:12px">${ic('search')} Ver o estado</button><div id="r-ddd" aria-live="polite"></div></form></div>`,
+ foto:()=>`<div class="card m-ferr m-teste"><h2>${ic('eye')} Teste da chamada de vídeo</h2><ol class="steps"><li>Peça para ele virar o rosto de lado.</li><li>Peça para passar a mão na frente do rosto.</li><li>Imagem que trava ou deforma é sinal de alerta.</li></ol><p class="mut">A foto só vai para o site que você escolher.</p></div>`
+};
+function buscas(){const g=id=>(document.getElementById(id)?.value||'').trim();const n=g('mb-n'),c=g('mb-c'),p=g('mb-p'),el=document.getElementById('mb-res');if(!el)return;
+  if(!n){el.innerHTML='<p class="mut">Escreva o nome para montar as buscas.</p>';return}
+  const qn='"'+n+'"';const qs=[[qn+(c?' '+c:'')+(p?' '+p:''),'Nome, cidade e profissão'],[qn+' golpe','Nome e golpe'],[qn+' processo','Nome e processo'],[qn+(c?' '+c:'')+' casamento','Nome e casamento']];
+  el.innerHTML=`<ul class="m-qs">${qs.map(([q,t])=>`<li><span class="label">${esc(t)}</span><code>${esc(q)}</code><div class="row"><button type="button" class="btn sec inline" data-act="m-copiar" data-q="${esc(q)}">${ic('copy')} Copiar</button><a class="btn sec inline" href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">Abrir no Google ${ic('ext')}</a></div></li>`).join('')}</ul>`}
+document.addEventListener('input',e=>{if(e.target.closest('#f-mbusca'))buscas()});
+document.addEventListener('lumina:render',()=>{if(rota==='match'&&arg==='nome')buscas()});
+// semáforo
+function estado(){const s=M().sinais;const g=s.filter(x=>x[0]==='g').length,a=s.filter(x=>x[0]==='a').length;
+  if(g)return ['vermelho','Pare agora. Um sinal grave basta.','Não é preciso continuar pesquisando para se proteger.','r'];
+  if(a>=2)return ['amarelo','Cuidado. Converse com alguém de confiança.','Vários sinais de atenção juntos pedem calma e apoio.','a'];
+  if(a===1)return ['amarelo','Atenção. Fique de olho nos próximos sinais.','Um sinal sozinho ainda não decide. Siga conferindo.','a1'];
+  return ['verde','Nenhum sinal marcado. Isso não garante segurança.','Marque o que já aconteceu na conversa.','v']}
+function semRes(){const [e,t,d,k]=estado();return `<div class="sem-res sem-${k}">${L.semaforo?L.semaforo(e):''}<div><b class="sem-t">${t}</b><p>${d}</p>${k==='r'?`<div class="row"><a class="btn" href="#/match/aconteceu">${ic('heart')} Já aconteceu comigo</a><a class="btn danger" href="tel:180">${ic('phone')} Ligar 180</a></div>`:''}</div></div><p class="m-pix">${ic('lock')}<span>Antes de qualquer Pix, confira o nome do recebedor na tela do banco.</span></p>`}
+const sinais=(arr,p)=>arr.map((t,i)=>`<label class="opt"><input type="checkbox" data-msin="${p}${i}" ${M().sinais.includes(p+i)?'checked':''}><span>${esc(t)}</span></label>`).join('');
+document.addEventListener('change',async e=>{const k=e.target.dataset?.msin;if(!k)return;const m=M();m.sinais=e.target.checked?[...new Set([...m.sinais,k])]:m.sinais.filter(x=>x!==k);await salvar();const r=document.getElementById('sem-box');if(r)r.innerHTML=semRes()});
+const NAV_M=[['semaforo','Semáforo','siren'],['protecao','Proteja-se','shield'],['aconteceu','Já aconteceu','heart'],['apoio','Apoio','users']];
+const subnav=at=>`<nav class="m-nav" aria-label="Partes do Antes do Match"><a href="#/match" class="${!at?'on':''}">${ic('search')}<span>Conferir</span></a>${NAV_M.map(([k,t,i])=>`<a href="#/match/${k}" class="${at===k?'on':''}" ${at===k?'aria-current="page"':''}>${ic(i)}<span>${t}</span></a>`).join('')}</nav>`;
+V.match=()=>{const m=M();
+ if(arg==='semaforo')return volta()+`<span class="eyebrow">Antes do Match · Semáforo</span><h1>Semáforo da <em>conversa.</em></h1><p class="lead">Marque o que já aconteceu. O resultado muda na hora.</p>
+<div id="sem-box" aria-live="polite">${semRes()}</div>
+<fieldset class="m-sinais"><legend>Sinais graves</legend>${sinais(L.MATCH_GRAVES,'g')}</fieldset>
+<fieldset class="m-sinais"><legend>Sinais de atenção</legend>${sinais(L.MATCH_ATENCAO,'a')}</fieldset>
+<p class="mut">${S.guardar?'As marcas ficam guardadas neste celular.':'As marcas somem quando você fecha o app.'}</p>${subnav('semaforo')}`;
+ if(arg==='protecao')return volta()+`<span class="eyebrow">Antes do Match · Proteja-se</span><h1>Proteja <em>você.</em></h1>${ilu('escudo','m-spot')}<p class="lead">Consultas só com os <b>seus próprios</b> dados.</p>
+${links([['Meu BC: contas, dívidas e chaves Pix em seu nome','https://www.bcb.gov.br/meubc'],['Seu e-mail apareceu em vazamento?','https://haveibeenpwned.com'],['Linhas pré-pagas no seu CPF','https://cadastropre.com.br/#/consulta']])}
+<ul class="list m-dicas"><li>${ic('lock')}<span>O Meu BC pede conta gov.br prata ou ouro, com verificação em duas etapas. Nele, o BC Protege+ impede abrir contas em seu nome.</span></li><li>${ic('shield')}<span>Ligue a verificação em duas etapas nas redes, no e-mail e no WhatsApp.</span></li><li>${ic('map')}<span>Primeiro encontro: lugar público, transporte próprio e alguém de confiança avisada.</span></li><li>${ic('eye')}<span>Pesquise sem entrar nas suas contas. No LinkedIn, ligue o modo privado antes de ver um perfil.</span></li><li>${ic('users')}<span>Não entre em grupos de WhatsApp ou Telegram para investigar. Seu número pode ficar exposto.</span></li><li>${ic('eyeoff')}<span>Esconda rotas em apps de corrida e pedal, como o Strava. Principalmente as que começam ou terminam em casa.</span></li></ul>
+<div class="row m-dois"><a class="btn sec" href="#/aprender/duas-etapas">${ic('grad')} Aula: segunda tranca na conta</a><a class="btn" href="#/encontro">${ic('map')} Encontro seguro</a></div>${subnav('protecao')}`;
+ if(arg==='aconteceu')return volta()+`<span class="eyebrow">Antes do Match · Já aconteceu</span><h1>A culpa <em>não é sua.</em></h1>${ilu('aconteceu','m-spot')}
+<section class="card alert m-pix1"><h2>${ic('bolt')} Fez Pix?</h2><p>Avise seu banco agora. Peça a devolução do Pix (MED, mecanismo de devolução). O prazo é de até 80 dias. A devolução não é garantida.</p></section>
+<h2>Guarde as provas</h2><p class="mut">Links, telefones, perfis, apelidos, e-mails, conversas e comprovantes. Não confronte o suspeito.</p>
+<ol class="steps"><li>Salve tudo <b>antes</b> de bloquear a pessoa ou apagar conversas.</li><li>Guarde o original sem cortar, editar ou renomear. Para organizar, use uma cópia.</li><li>Nos prints, deixe visíveis data, hora e nome do perfil. Grave também a tela rolando a conversa.</li><li>Dê nome às cópias por data e ordem, como <code>2026-12-05_01_pedido-pix</code>.</li><li>Opcional e pago: a <a href="https://www.verifact.com.br" target="_blank" rel="noopener noreferrer">Verifact ${ic('ext')}</a> registra páginas e conversas. Confira o preço antes. A ata notarial, no cartório, é outra opção.</li></ol>
+<p class="mut">Esses cuidados ajudam, mas não garantem que a prova será aceita. Registros on-line podem se perder: não demore a procurar a polícia.</p>
+<button class="btn big" data-act="m-provas">${ic('folder')} Guardar as provas no app</button>
+<h2>Registre a ocorrência</h2><p>Na delegacia ou pela internet. A Delegacia Virtual atende AC, AL, AM, AP, BA, MA, PI, RN, RO, RR, SE e TO. Nos outros estados, use o serviço on-line do seu estado ou vá à delegacia.</p>
+${links([['Delegacia Virtual','https://delegaciavirtual.sinesp.gov.br'],['Ameaça com imagens íntimas (adultas): StopNCII','https://stopncii.org']])}
+<div class="sos m-ligar"><a href="tel:180">${ic('phone')} Ligue 180: orientação à mulher</a><a class="alt" href="tel:190">${ic('siren')} Ligue 190: risco agora</a></div>${subnav('aconteceu')}`;
+ if(arg==='apoio')return volta()+`<span class="eyebrow">Antes do Match · Apoio</span><h1>Apoio <em>gratuito.</em></h1>${ilu('apoio','m-spot')}<p class="lead">Você não precisa passar por isso sozinha.</p>
+${links([['Acolhe Mais (SUS): psicóloga on-line para mulheres que vivem ou viveram violência','https://miniapps.saude.gov.br/acolhe-mais/']])}
+<p class="mut">Se o link não abrir: no aplicativo Meu SUS Digital, entre com a conta gov.br. Toque em Miniapps, depois em Acolhe Mais.</p>
+${links([['CVV: apoio emocional, telefone 188 (não é terapia)','https://cvv.org.br']])}
+<div class="sos m-ligar"><a href="tel:180">${ic('phone')} Ligue 180: orientação, 24 horas</a><a class="alt" href="tel:190">${ic('siren')} Ligue 190: risco agora</a></div><p class="mut">Cada serviço tem regras próprias de atendimento.</p>${subnav('apoio')}`;
+ const x=item(arg);
+ if(x){if(!consent)return volta()+`<span class="eyebrow">Antes do Match</span><h1>${esc(x.t)}</h1>`+gate();
+  const sel=m.tem.filter(i=>item(i)),pos=sel.indexOf(x.id),prox=pos>=0?sel[pos+1]:null,n=L.MATCH.indexOf(x)+1;
+  return volta()+`<div class="m-head">${ilu(x.i,'m-tile-ilu')}<div><span class="eyebrow">Antes do Match · ${n} de ${L.MATCH.length}</span><h1>${esc(x.t)}</h1></div></div>
+<div class="card warn aviso-top m-aviso"><b>Não achar nada não quer dizer que ele é seguro.</b></div><ol class="steps m-passos">${x.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${FERR[x.id]?FERR[x.id]():''}
+${x.links.length?`<h2>Abrir os sites</h2>${links(x.links)}`:''}${caixas(x)}
+${prox?`<button class="btn big" data-go="match/${prox}">Próximo: ${esc(item(prox).t)} ${ic('arrow')}</button>`:''}<a class="btn sec" href="#/match/semaforo">${ic('siren')} Ver o semáforo da conversa</a>${rodape}`}
+ // início
+ const sel=m.tem.filter(i=>item(i));
+ return `<div class="m-hero">${ilu('match','m-hero-ilu')}<div><span class="eyebrow">Antes do Match</span><h1>Confira antes <em>de confiar.</em></h1></div></div>
+<p class="lead">Sem cadastro. Nada do que você marca sai do celular.</p>
+<ol class="m-3"><li><b>1</b><span>Marque o que você tem sobre ele.</span></li><li><b>2</b><span>Confira nos sites indicados.</span></li><li><b>3</b><span>Veja no semáforo se é hora de parar.</span></li></ol>
+<a class="m-urg" href="#/match/aconteceu">${ic('alert')}<span>Já enviei dinheiro ou estou sendo ameaçada</span>${ic('arrow')}</a>
+${consent?`<h2 id="m-tem">O que você tem?</h2><p class="mut">Toque em um ou mais itens.</p>
+<div class="m-tiles" role="group" aria-labelledby="m-tem">${L.MATCH.map(t=>`<button class="m-tile${m.tem.includes(t.id)?' on':''}" data-mtem="${t.id}" aria-pressed="${m.tem.includes(t.id)}">${ilu(t.i)}<span>${esc(t.t)}</span>${m.tem.includes(t.id)?`<i class="m-ok">${ic('check')}</i>`:''}</button>`).join('')}</div>
+${sel.length?`<section class="m-sel" aria-live="polite"><h2>Conferir agora</h2><ul class="acts">${sel.map(i=>{const t=item(i);return `<li><button data-go="match/${t.id}"><span class="ai">${ilu(t.i)}</span><span><b>${esc(t.t)}</b><small>Passos, sites e o que cada resultado quer dizer</small></span>${ic('chev')}</button></li>`}).join('')}</ul></section>`:`<p class="m-dica">${ic('arrow')} Escolha acima. Os itens aparecem aqui embaixo.</p>`}`:gate()}
+<a class="m-sem-link" href="#/match/semaforo">${L.semaforo?L.semaforo(estado()[0]):''}<span><b>Semáforo da conversa</b><small>Veja se é hora de parar</small></span>${ic('chev')}</a>
+${subnav('')}${rodape}`};
+A['m-copiar']=b=>copiar(b.dataset.q,b);
+A['m-provas']=()=>{F={arquivos:[],tipo:'perfil',plataforma:'',relato:'Golpe do amor: '};passo=1;location.hash='#/agir'};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-mtem]');if(!b)return;const m=M(),k=b.dataset.mtem;m.tem=m.tem.includes(k)?m.tem.filter(x=>x!==k):[...m.tem,k];await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);document.querySelector(`[data-mtem="${k}"]`)?.focus({preventScroll:true})});
+TITULOS.match='Antes do Match';
+}
 render.foco=false;render();
 })();

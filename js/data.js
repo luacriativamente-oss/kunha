@@ -158,7 +158,7 @@ L.TRILHAS = [
    q:{p:'Pediram 50 reais para liberar sua vaga. E agora?', ops:[['Pago, depois recebo de volta',false,'Não pague. Esse dinheiro não volta.'],['Não pago. Emprego não cobra',true,'Isso mesmo. Você percebeu o golpe.']]}},
   {id:'amor', t:'Golpe do amor: como perceber?', i:'heart',
    passos:[['heart','A pessoa elogia muito, e muito rápido.'],['eyeoff','Nunca aparece em vídeo. Sempre tem uma desculpa.'],['clock','Logo surge um problema urgente.'],['alert','Aí vem o pedido de dinheiro ou de foto íntima.'],['users','Fale com uma amiga. Ela vê o que a paixão esconde.']],
-   faca:{txt:'Conheceu alguém pela internet? Confira quem ele é.', links:[['verificar','Conferir quem ele é','usersearch'],['treino','Quer treinar? Fazer o treino','brain']]},
+   faca:{txt:'Conheceu alguém pela internet? Confira quem ele é.', links:[['match','Conferir antes de confiar','usersearch'],['treino','Quer treinar? Fazer o treino','brain']]},
    q:{p:'Ele nunca faz chamada de vídeo e pede dinheiro. É sinal de quê?', ops:[['De golpe',true,'Isso. Juntos, esses sinais pedem muito cuidado.'],['De amor verdadeiro',false,'Pode doer ouvir isso. Mas é sinal forte de golpe.']]}},
   {id:'banco', t:'Ligação do banco pedindo código?', i:'landmark',
    passos:[['phone','Alguém liga dizendo que é do banco.'],['alert','Fala de uma compra estranha e pede pressa.'],['lock','O banco nunca pede senha nem código.'],['phone','Desligue. Ligue você para o número atrás do cartão.'],['ban','Nunca instale app que pedirem na ligação.']],
@@ -234,3 +234,43 @@ L.TRILHAS = [
  ]}
 ];
 L.AULAS = L.TRILHAS.flatMap(tr => tr.licoes.map((l, n) => Object.assign(l, {tr, n})));
+
+/* Antes do Match: conferir antes de confiar (golpe do amor).
+   Conteúdo do protótipo da cliente. links: [texto, endereço]. ok = o que confirma, nao = o que não confirma, pare = quando parar. */
+L.MATCH = [
+ {id:'foto', t:'Foto e vídeo', i:'foto', passos:['Pesquise a foto para ver onde mais ela aparece. Ela surge com outro nome?','Se o Google Lens abrir só a página do Google, use o ícone de câmera.','Procure falhas de imagem feita por inteligência artificial (IA): mãos, orelhas, óculos, fundo.','Peça chamada de vídeo. Ele deve virar o rosto de lado e passar a mão na frente.'],
+  links:[['Google Lens','https://lens.google.com'],['TinEye','https://tineye.com'],['Bing (busca por imagem)','https://www.bing.com/visualsearch']],
+  ok:'A foto já circula com outra identidade.', nao:'Não encontrar nada não prova que a foto é dele. Rostos ou lugares parecidos não são a mesma pessoa. Mesmo com vídeo, a imagem pode ser falsa.', pare:'A foto é de outra pessoa ou a chamada é sempre adiada.'},
+ {id:'nome', t:'Nome', i:'nome', passos:['Pesquise o nome completo entre aspas, com a cidade e a profissão que ele contou.','Ele disse que já foi candidato? Confira no TSE (Justiça Eleitoral).'],
+  links:[['Google','https://www.google.com'],['DivulgaCandContas (TSE)','https://divulgacandcontas.tse.jus.br']],
+  ok:'Há registros públicos que combinam com o que ele contou.', nao:'Pessoas diferentes podem ter o mesmo nome.', pare:'O nome não combina com as fotos, a cidade ou a profissão.'},
+ {id:'cpf', t:'CPF', i:'cpf', passos:['Use só se ele mesmo informou o CPF e a data de nascimento.','Compare o resultado com os dados que ele contou.'],
+  links:[['Consulta de CPF (Receita Federal)','https://servicos.receita.fazenda.gov.br/servicos/cpf/consultasituacao/consultapublica.asp']],
+  ok:'O CPF existe e combina com a data de nascimento informada.', nao:'Não prova que o CPF é de quem conversa com você.', pare:'Os dados não conferem.'},
+ {id:'justica', t:'Justiça', i:'justica', passos:['Consulte ordens de prisão (mandados) e publicações da Justiça pelo nome.','Tem o número de um processo? Consulte aqui embaixo.'],
+  links:[['BNMP (ordens de prisão)','https://portalbnmp.cnj.jus.br'],['Comunica PJe (publicações)','https://comunica.pje.jus.br'],['Consulta pública do TJDFT','https://pje-consultapublica.tjdft.jus.br/']],
+  ok:'Existe registro público com aquele nome. Ele precisa ser conferido.', nao:'Não é certidão de antecedentes. Há processos em segredo e pessoas com o mesmo nome. Aqui não há consulta de violência contra mulher.', pare:'Há registro grave e compatível com a pessoa.'},
+ {id:'civil', t:'Estado civil', i:'civil', passos:['Verifique casamento ou óbito. O divórcio fica anotado na certidão.','O pedido costuma ser pago e pode pedir o nome do cartório.','Recebeu uma certidão de São Paulo? Confira o selo digital.'],
+  links:[['Registro Civil','https://www.registrocivil.org.br'],['Selo Digital (TJSP)','https://selodigital.tjsp.jus.br']],
+  ok:'A existência do registro encontrado.', nao:'Não encontrar não prova que ele é solteiro. União estável pode não aparecer.', pare:'O estado civil que ele contou é falso.'},
+ {id:'profissao', t:'Profissão', i:'profissao', passos:['Confira o registro no conselho da profissão.','Veja se ele trabalha no governo federal.','Se puder, ligue para o trabalho dele. Use um telefone que você mesma achou.'],
+  links:[['Servidores e militares federais','https://portaldatransparencia.gov.br'],['Advogado (OAB)','https://cna.oab.org.br'],['Médico (CFM)','https://portal.cfm.org.br/busca-medicos'],['Psicólogo (CFP)','https://cadastro.cfp.org.br/'],['Engenheiro (Confea)','https://consultaprofissional.confea.org.br/']],
+  ok:'Existe profissional ou servidor com aquele nome.', nao:'O golpista pode usar o nome de um profissional real. O portal federal não mostra quem trabalha para estados e prefeituras.', pare:'O registro não existe ou a foto e os dados não batem.'},
+ {id:'empresa', t:'Empresa', i:'empresa', passos:['Consulte o CNPJ (número da empresa) que ele passou.','Veja a situação, a atividade e a data de abertura.'],
+  links:[['CNPJ (Receita Federal)','https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/cnpjreva_Solicitacao.asp']],
+  ok:'A empresa está inscrita.', nao:'Empresa ativa não prova que ele faz parte dela. Nem autoriza pedir dinheiro para investir.', pare:'A empresa não existe, foi fechada (baixada) ou não combina com a história.'},
+ {id:'invest', t:'Investimento', i:'invest', passos:['Antes de qualquer valor, confira se quem oferece tem autorização.','Desconfie de lucro garantido.','Desconfie de plataforma indicada por quem você conheceu na internet.'],
+  links:[['Cadastro da CVM (fiscaliza investimentos)','https://sistemas.cvm.gov.br/?CadGeral'],['Banco Central','https://www.bcb.gov.br']],
+  ok:'Há registro de uma instituição com aquele nome.', nao:'Golpistas usam nomes de empresas reais.', pare:'Qualquer convite dele para investir.'},
+ {id:'telefone', t:'Telefone', i:'telefone', passos:['Veja se o DDD ou o código do país combina com a história.','Veja de qual empresa telefônica é o número (operadora).'],
+  links:[['Consulta de operadora (ABR Telecom)','https://consultanumero.abrtelecom.com.br/consultanumero/consulta/consultaSituacaoAtualCtg']],
+  ok:'A operadora do número.', nao:'Não mostra o nome do dono do número.', pare:'O número muda muito ou não combina com o lugar que ele contou.'},
+ {id:'link', t:'Link, e-mail e site', i:'link', passos:['Não toque no link. Não informe senha. Não envie códigos.','Confira o endereço letra por letra.','No URLscan e no VirusTotal, o que você envia pode ficar visível. Não envie links com seus dados.'],
+  links:[['VirusTotal (aba URL: cole o endereço do site)','https://www.virustotal.com'],['URLscan','https://urlscan.io/'],['Registro.br','https://registro.br']],
+  ok:'Informações técnicas sobre o endereço do site.', nao:'Resultado limpo não quer dizer site seguro. Sites de fora do Brasil podem não aparecer.', pare:'O link pede login, pagamento, código ou instalar um aplicativo.'},
+ {id:'perfil', t:'Perfil em rede social', i:'perfil', passos:['Observe: conta nova e muitas fotos postadas no mesmo dia.','Fotos com pouca qualidade, poucas curtidas e comentários.','Veja se o aplicativo mostra selo de verificação.'],
+  links:[],
+  ok:'Sinais que combinam com perfil falso.', nao:'Perfil antigo pode ter sido invadido. Selo não garante boas intenções.', pare:'Vários sinais juntos, com pedido de dinheiro ou de segredo.'}
+];
+L.MATCH_GRAVES = ['Pediu dinheiro, Pix, empréstimo ou cartão','Pediu senha, código recebido por mensagem ou acesso ao seu celular','Convidou você a investir','Ameaçou divulgar imagens ou conversas suas'];
+L.MATCH_ATENCAO = ['Declarou amor ou fez planos muito rápido','Evita vídeo ou encontro presencial','Conta histórias que se contradizem','Pede segredo ou afasta você de amigos e família','Tem pressa: emergência, doença, viagem, encomenda retida','Tem ciúme ou tenta controlar sua rotina','Indicou conta de outra pessoa para pagamento'];
