@@ -1039,3 +1039,10 @@ ol.inst-passos li:has(.inst-link){flex-wrap:wrap}
 .inst-seta svg{width:20px;height:20px;transform:rotate(90deg)}
 @keyframes instBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
 @media (prefers-reduced-motion: reduce){.inst-seta{animation:none}}
+.fr-top{display:flex;align-items:center;gap:6px}
+.fr-voltar{flex:none;width:44px;height:44px;margin-left:-10px;border:0;background:none;color:inherit;display:grid;place-items:center;border-radius:99px;cursor:pointer;opacity:.75}
+.fr-voltar svg{width:26px;height:26px}
+.fr-calc-top{display:flex;padding:12px 8px 0}.fr-calc .fr-voltar{color:#fff;margin-left:0}
+.df-inst .inst-passos li{align-items:flex-start}
+.df-inst .inst-passos li>span{display:block;flex:1;min-width:0}
+.df-inst .inst-link{margin-top:10px}

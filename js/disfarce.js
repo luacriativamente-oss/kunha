@@ -16,8 +16,9 @@ const NOTAS=[['Mercado','Arroz, feijão, café, pão, frutas, sabão em pó.'],[
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const cfg=()=>L.df?.cfg()||{};
 let sacola=0;
-function topo(t){return `<header class="fr-top"><h1 id="fr-t" class="fr-entrada">${e(t)}</h1></header>`}
-function calc(){return `<div class="fr-calc"><output id="fr-tela" class="fr-tela" aria-live="polite" aria-label="Resultado">0</output>
+const VOLTA=`<button type="button" class="fr-voltar" data-voltar aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>`;
+function topo(t){return `<header class="fr-top">${VOLTA}<h1 id="fr-t" class="fr-entrada">${e(t)}</h1></header>`}
+function calc(){return `<div class="fr-calc"><div class="fr-calc-top">${VOLTA}</div><output id="fr-tela" class="fr-tela" aria-live="polite" aria-label="Resultado">0</output>
 <div class="fr-teclas">${[['C','Limpar','f'],['⌫','Apagar','f'],['%','Por cento','f'],['÷','Dividir','o'],['7'],['8'],['9'],['×','Multiplicar','o'],['4'],['5'],['6'],['−','Menos','o'],['1'],['2'],['3'],['+','Mais','o'],['0','','z'],[',','Vírgula'],['=','Igual','o']].map(([k,l,c])=>`<button type="button" data-k="${k}" class="${c||''}"${l?` aria-label="${l}"`:''}>${k}</button>`).join('')}</div></div>`}
 function receitas(){return topo('Receitas')+`<p class="fr-sub">Fáceis para o dia a dia</p><ul class="fr-lista">${RECEITAS.map(([t,m,ing,pas])=>`<li><details><summary><b>${e(t)}</b><small>${e(m)}</small></summary><h2>Ingredientes</h2><ul>${ing.map(x=>`<li>${e(x)}</li>`).join('')}</ul><h2>Modo de preparo</h2><ol>${pas.map(x=>`<li>${e(x)}</li>`).join('')}</ol></details></li>`).join('')}</ul>`}
 function tempo(){const c=cfg().cidade||'Sua cidade',h=new Date();const t=[28,30,29,27,31,29];return topo('Tempo')+`<div class="fr-agora"><span>${e(c)}</span><b>28°</b><span>Parcialmente nublado</span><small>Máx. 31° · Mín. 23°</small></div>
@@ -46,6 +47,7 @@ async function tecla(k){const tela=$('#fr-tela');
 // entrada escondida: 3 toques ou segurar 1 segundo no título
 let toq=0,toqT=null,seg=null;
 document.addEventListener('click',ev=>{const f=ev.target.closest('#front');if(!f)return;
+  if(ev.target.closest('[data-voltar]'))return abrir();
   const b=ev.target.closest('[data-k]');if(b)return tecla(b.dataset.k);
   if(ev.target.closest('[data-add]')){sacola++;const s=$('#fr-sacola');if(s)s.textContent='Sacola: '+sacola;ev.target.textContent='Adicionado';return}
   if(ev.target.closest('.fr-entrada')){toq++;clearTimeout(toqT);toqT=setTimeout(()=>toq=0,1500);if(toq>=3){toq=0;abrir()}}});

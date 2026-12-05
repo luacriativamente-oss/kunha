@@ -135,8 +135,16 @@ ${cur==='kunha'?'':`<div class="card glow df-op">
 ${cur==='calculadora'?(pin?`<p class="note">${ic('lock')}<span>O código é a sua senha. Digite a senha e toque em =.</span></p>`:`<form id="f-dfcod" class="df-cod"><label for="df-cod">Código para entrar (4 a 8 números)</label>${dfMostrarCod?`<p class="df-novo">Seu código é <b>${esc(c.cod)}</b>. Guarde na memória.</p>`:''}<div class="row"><input id="df-cod" name="cod" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" placeholder="Novo código" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`):''}
 ${cur==='tempo'?`<form id="f-dfcid" class="df-cod"><label for="df-cid">Cidade que aparece na previsão</label><div class="row"><input id="df-cid" name="cidade" value="${esc(c.cidade||'')}" placeholder="Sua cidade" autocomplete="off"><button class="btn inline">Salvar</button></div></form>`:''}
 </div>
-${NAT?`<p class="note">${ic('check')}<span>O ícone muda sozinho em alguns segundos.</span></p>`:`<div class="card df-inst"><b>Agora instale de novo: apague o app atual e adicione à tela de início.</b>
-<p><b>Android:</b> no Chrome, toque em ⋮ e depois em Instalar app.</p><p><b>iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p><p class="mut">Um app já instalado não muda de ícone sozinho. Por isso precisa instalar de novo.</p></div>`}`}`}
+<p class="note">${ic('arrow')}<span><b>Para voltar do disfarce para a Kunhã:</b> toque na setinha ‹ no canto de cima${cur==='calculadora'?', ou digite o código e toque em =':', ou toque 3 vezes no título'}.${pin?' Vai pedir a sua senha.':' Dica: crie uma senha, assim ninguém mais entra.'}</span></p>
+${NAT?`<p class="note">${ic('check')}<span>O ícone muda sozinho em alguns segundos.</span></p>`:dfTrocaIcone(cur)}`}`}
+function dfTrocaIcone(cur){const link=location.origin+location.pathname+'?d='+cur,inst=ehInstalado(),ios=navInfo().ios;
+  return `<div class="card df-inst"><b>${inst?'O ícone na tela ainda não mudou?':'Agora coloque na tela com o ícone novo.'}</b>
+<p class="mut">${inst?'O celular não deixa um site trocar o ícone que já está na tela. É preciso tirar o ícone antigo e colocar o novo. Leva 1 minuto:':'Toque no botão abaixo. Se a Kunhã já estiver na tela, tire o ícone antigo antes.'}</p>
+<ol class="inst-passos">${inst?`<li><span><b>Tire o ícone antigo:</b> segure o dedo em cima dele e toque em ${ios?'<b>Remover App</b> e depois em <b>Apagar da Tela de Início</b>':'<b>Desinstalar</b> ou <b>Remover</b>'}.</span></li>
+<li><span><b>Abra este link no ${ios?'Safari':'Chrome'}:</b><span class="inst-link"><code>${esc(link)}</code><button class="btn sec inline" data-act="df-link" data-l="${esc(link)}">${ic('copy')} Copiar o link</button></span></span></li>
+<li><span>Na Kunhã, toque em <b>Colocar na tela</b>. O ícone novo aparece.</span></li>`:`<li><span>Tire o ícone antigo da Kunhã, se ele estiver na tela.</span></li><li><span>Toque em <b>Colocar na tela</b>.</span></li>`}</ol>
+${inst?'':`<button class="btn" data-act="instalar">${ic('plus')} Colocar na tela</button>`}
+${ios?`<p class="note">${ic('alert')}<span>No iPhone, o que ficou guardado dentro do ícone antigo (contatos, registros) não passa para o novo. Se puder, escolha o disfarce antes de colocar na tela.</span></p>`:''}</div>`}
 
 /* ---------- rotas ---------- */
 const NAV=[['inicio','Início','home'],['sos','Socorro','siren'],['casos','Meus registros','folder'],['ajuda','Ajuda','life']];
@@ -269,7 +277,7 @@ function instCard(){if(ehInstalado())return '';const f=+localStorage.getItem('lu
   return `<div class="card inst-card"><button class="x" data-act="inst-fechar" aria-label="Fechar">${ic('x')}</button><img src="${dfNome()?dfImg(dfNome()):'icons/icon-192.png'}" alt="" width="52" height="52"><div><b>Coloque a Kunhã na tela do celular</b><p class="mut">Abre com um toque, como um app, e funciona sem internet.</p><button class="btn" data-act="instalar">${ic('plus')} Colocar na tela</button></div></div>`}
 V.instalar=()=>{const n=navInfo(),link=location.origin+location.pathname,nome=dfNome()?DF[dfNome()][0]:'Kunhã';
  if(ehInstalado())return `<h1>Já está na <em>tela.</em></h1><p class="lead">Você abriu a ${esc(nome)} pelo ícone. Está tudo certo.</p><button class="btn" data-go="inicio">${ic('arrow')} Voltar ao início</button>`;
- const topo=`<span class="eyebrow">Colocar na tela</span><h1>A ${esc(nome)} na tela do <em>seu celular.</em></h1>`;
+ const topo=`<span class="eyebrow">Colocar na tela</span><h1>A ${esc(nome)} na tela do <em>seu celular.</em></h1>${dfNome()?`<p class="note">${ic('eyeoff')}<span>Vai entrar com o ícone de <b>${esc(nome)}</b>.</span></p>`:`<p class="note">${ic('eyeoff')}<span>Quer um ícone disfarçado, como calculadora? <a href="#/config" data-act="df-ver">Escolha o disfarce antes</a>.</span></p>`}`;
  const copiarLink=`<div class="inst-link"><code>${esc(link)}</code><button class="btn sec inline" data-act="inst-copiar">${ic('copy')} Copiar o link</button></div>`;
  if(deferredInstall)return topo+`<p class="lead">É só um toque. O celular vai perguntar se pode adicionar.</p><button class="btn big" data-act="instalar">${ic('plus')} Colocar na tela agora</button>`;
  if(n.dentro)return topo+`<div class="card warn"><b>Você abriu a Kunhã dentro de outro app</b> (como Instagram ou Facebook). Daqui não dá para colocar na tela.</div>
@@ -603,6 +611,7 @@ const A={
   instalar:async()=>{if(deferredInstall){const ev=deferredInstall;deferredInstall=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted'){toast('Pronto! A Kunhã está na tela do seu celular.',3500);try{localStorage.setItem('lumina.instalado','1')}catch(e){}}}catch(e){ir('instalar');return}render();return}ir('instalar');scrollTo(0,0)},
   'inst-fechar':()=>{try{localStorage.setItem('lumina.dica-instalar',String(Date.now()))}catch(e){}render()},
   'inst-copiar':b=>copiar(location.origin+location.pathname,b),
+  'df-link':b=>copiar(b.dataset.l,b),
   'ck-ok':()=>{checkin=null;toast('Que bom que você está bem.');render()},
   'ck-alerta':()=>{ir('sos');if(contatosConf().length)setTimeout(()=>L.sos.disparar(),200)},
   'golpes-reset':async()=>{S.golpes={};await salvar();render()},
