@@ -6,12 +6,19 @@
 (()=>{
 const $=s=>document.querySelector(s);const ic=L.ic;const H=document.documentElement;
 const DEF={fs:1,lh:1.6,ls:0,ws:0,contraste:'',filtro:'',f:{}};
-let A=structuredClone(DEF);try{A=Object.assign(A,JSON.parse(localStorage.getItem('lumina.a11y')||'{}'))}catch(e){}
-const salvar=()=>{try{localStorage.setItem('lumina.a11y',JSON.stringify(A))}catch(e){}};
+/* A acessibilidade começa desligada toda vez que o app abre. O que a pessoa liga vale até fechar o app
+   (sessionStorage). Só fica guardado para as próximas vezes se ela marcar "Manter ligado quando eu abrir de novo"
+   (A.lembrar, em localStorage). Escolhas antigas sem essa marca são descartadas. */
+let A=structuredClone(DEF);
+try{const fixo=JSON.parse(localStorage.getItem('lumina.a11y')||'null');
+  if(fixo&&fixo.lembrar)A=Object.assign(A,fixo);
+  else{localStorage.removeItem('lumina.a11y');A=Object.assign(A,JSON.parse(sessionStorage.getItem('lumina.a11y')||'{}'))}}catch(e){}
+const salvar=()=>{try{const j=JSON.stringify(A);if(A.lembrar){localStorage.setItem('lumina.a11y',j);sessionStorage.removeItem('lumina.a11y')}else{sessionStorage.setItem('lumina.a11y',j);localStorage.removeItem('lumina.a11y')}}catch(e){}};
 
 /* Ícones: Lucide (ISC). Símbolo internacional de acessibilidade e cela braille desenhados no mesmo traço. */
 const PI={
  a11y:'<circle cx="12" cy="12" r="10.25"/><circle cx="12" cy="6.6" r="1.35" fill="currentColor" stroke="none"/><path d="M7.2 9.4c1.6.55 3.2.85 4.8.85s3.2-.3 4.8-.85"/><path d="M12 10.3v3.4"/><path d="m9.4 18.3 2.6-4.6 2.6 4.6"/>',
+ pin:'<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
  braille:'<circle cx="8.5" cy="5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="19" r="1.6" fill="currentColor"/><circle cx="8.5" cy="19" r="1.6"/><circle cx="15.5" cy="12" r="1.6"/>',
  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
@@ -102,9 +109,10 @@ function painel(){
   <div class="a-row a-big-row"><span id="l-fs">${I('text')} Letra maior</span><div class="stepper" role="group" aria-labelledby="l-fs"><button data-step="fs" data-d="-0.1" aria-label="Letra menor">−</button><output>${Math.round(A.fs*100)}%</output><button data-step="fs" data-d="0.1" aria-label="Letra maior">+</button></div></div>
   <button class="a-main" data-ler>${I('vol')}<span>Ouvir a tela</span></button>
   <button class="a-main" data-contraste aria-pressed="${A.contraste==='high'}">${I('contrast')}<span>Mais contraste</span></button>
+  <button class="a-tog a-lembrar" data-lembrar aria-pressed="${!!A.lembrar}">${I('pin')}<span>Manter ligado quando eu abrir de novo</span><small>${A.lembrar?'Ligado: o que você escolher aqui continua ligado da próxima vez.':'Desligado: toda vez que abrir, a Kunhã começa normal.'}</small></button>
   </div>
   <details class="a-more" ${mais?'open':''}><summary>Mais opções</summary>
-  <p class="a11y-note">Atalho: Alt + A abre esta tela. As escolhas ficam salvas neste celular.</p>
+  <p class="a11y-note">Atalho: Alt + A abre esta tela. O que você liga vale até fechar o app. Para continuar ligado da próxima vez, marque "Manter ligado quando eu abrir de novo".</p>
   <h3>Perfis prontos</h3><div class="prof">${Object.entries(PERFIS).map(([k,p])=>`<button class="a-tog" data-perfil="${k}" aria-pressed="${A.perfil===k}">${I(p.i)}<span>${p.t}</span></button>`).join('')}</div>
   <h3>Texto e leitura</h3>
   ${step('lh','Altura da linha',1.2,2.6,.2,v=>v.toFixed(1))}
@@ -140,6 +148,7 @@ addEventListener('keydown',e=>{if(e.altKey&&(e.key==='a'||e.key==='A')){e.preven
 pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('aclose' in d)return abrir(false);
   if('areset' in d)return voltarNormal();
+  if('lembrar' in d){A.lembrar=!A.lembrar;anunciar(A.lembrar?'Vai continuar ligado da próxima vez.':'Da próxima vez, a Kunhã abre normal.')}
   if(d.a){A.f[d.a]?desligar(d.a):ligar(d.a);A.perfil=null}
   if(d.perfil){const p=PERFIS[d.perfil];Object.keys(A.f).forEach(k=>A.f[k]&&desligar(k));const keep={rate:A.rate};A=Object.assign(structuredClone(DEF),keep,structuredClone(p.set));A.f={};A.perfil=d.perfil;Object.keys(p.set.f||{}).forEach(ligar);anunciar('Perfil '+p.t+' ativado')}
   if(d.step){const lim={fs:[.8,2.2],lh:[1.2,2.6],ls:[0,.3],ws:[0,.5]}[d.step];A[d.step]=Math.min(lim[1],Math.max(lim[0],+(A[d.step]+ +d.d).toFixed(2)))}
