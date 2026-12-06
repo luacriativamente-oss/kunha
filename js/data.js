@@ -154,15 +154,15 @@ L.TRILHAS = [
    q:{p:'Onde fica o print depois que você tira?', ops:[['Nas fotos do celular',true,'Isso. Fica em "Capturas de tela".'],['Some depois de um dia',false,'Não some. Ele fica guardado nas fotos.']]}}
  ]},
  {id:'golpes', t:'Golpes: como perceber', d:'Pix, prêmio, emprego, amor e falso banco.', i:'alert', licoes:[
-  {id:'parente', t:'Parente com número novo pedindo Pix?', i:'users',
+  {id:'parente', t:'Parente com número novo pedindo Pix?', i:'users', video:{src:'video/aula-parente.mp4',poster:'video/aula-parente.jpg',dur:'35s'},
    passos:[['chat','Chega: "Mãe, troquei de número".'],['clock','Logo vem um pedido de Pix, com pressa.'],['phone','Ligue para o número antigo da pessoa.'],['usersearch','Ou pergunte algo que só ela sabe.'],['ban','Não mande dinheiro antes de confirmar.']],
    faca:{txt:'Combine hoje uma palavra secreta com sua família.', links:[['treino','Quer treinar? Fazer o treino','brain']]},
    q:{p:'"Filha, troquei de número. Me manda um Pix?" E agora?', ops:[['Mandar logo, ela tem pressa',false,'Espere um pouco. Pressa é o truque do golpe.'],['Ligar para o número antigo',true,'Isso. Confirmar primeiro, sempre.']]}},
-  {id:'premio', t:'Prêmio ou entrega: é golpe?', i:'gift',
+  {id:'premio', t:'Prêmio ou entrega: é golpe?', i:'gift', video:{src:'video/aula-premio.mp4',poster:'video/aula-premio.jpg',dur:'35s'},
    passos:[['gift','Chega aviso de prêmio que você não pediu.'],['map','Ou de entrega parada, esperando uma taxa.'],['link','Sempre vem um link para pagar ou entrar.'],['search','Confira no site oficial. Digite você mesma o endereço.'],['ban','Não pague taxa para receber prêmio.']],
    faca:{txt:'Veja se tem aviso de entrega estranho nas suas mensagens.', links:[['treino','Quer treinar? Fazer o treino','brain']]},
    q:{p:'"Sua encomenda está parada. Pague 3 reais aqui." O que é?', ops:[['Pode ser golpe. Confiro no site oficial',true,'Isso. Taxa pequena por link é golpe comum.'],['Pago, é pouco dinheiro',false,'Cuidado. O golpe quer os dados do seu cartão.']]}},
-  {id:'emprego', t:'Emprego fácil ou renda extra?', i:'briefcase',
+  {id:'emprego', t:'Emprego fácil ou renda extra?', i:'briefcase', video:{src:'video/aula-emprego.mp4',poster:'video/aula-emprego.jpg',dur:'35s'},
    passos:[['briefcase','Oferecem muito dinheiro por pouco trabalho.'],['chat','Pedem para curtir vídeos ou fazer tarefas.'],['alert','Depois pedem pagamento para "liberar" o ganho.'],['ban','Emprego de verdade não cobra para você trabalhar.'],['users','Converse com alguém antes de aceitar.']],
    faca:{txt:'Lembre: quem cobra para dar trabalho está mentindo.', links:[['treino','Quer treinar? Fazer o treino','brain']]},
    q:{p:'Pediram 50 reais para liberar sua vaga. E agora?', ops:[['Pago, depois recebo de volta',false,'Não pague. Esse dinheiro não volta.'],['Não pago. Emprego não cobra',true,'Isso mesmo. Você percebeu o golpe.']]}},
