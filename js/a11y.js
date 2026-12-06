@@ -222,14 +222,30 @@ function comando(t){
 }
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s]/g,'').replace(/\s+/g,' ').trim();
 
-/* ---------- VLibras ---------- */
+/* ---------- VLibras ----------
+   O plugin novo (vlibras.gov.br, 7.x) cria #vlibras-access-wrapper (a mão azul) e #vlibras-app-root (o avatar),
+   e guarda em localStorage['@vlibras-widget'] se a janela estava aberta, para reabrir sozinha.
+   Com a janela aberta, ele toma todo toque em texto para traduzir e cancela a ação normal.
+   Por isso: a Kunhã sempre começa com o avatar fechado; o topo, o menu, o Sair rápido e a central de
+   acessibilidade continuam funcionando com o tradutor aberto; e desligar remove tudo de verdade. */
+const VL_KEY='@vlibras-widget';
+function vlFechadoNoInicio(){try{const v=JSON.parse(localStorage.getItem(VL_KEY)||'null');if(v&&v.state&&v.state.isOpen){v.state.isOpen=false;localStorage.setItem(VL_KEY,JSON.stringify(v))}}catch(e){try{localStorage.removeItem(VL_KEY)}catch(_){}}}
+const VL_LIVRE='header.top, #nav, #sair, .a11y-panel, .a11y-fab, .toast';
+// o VLibras ignora cliques marcados com __vlibrasSyntheticClick; marcamos antes dele (window vem antes de body)
+addEventListener('click',e=>{if(A.f.libras&&e.target.closest?.(VL_LIVRE))e.__vlibrasSyntheticClick=true},true);
 function vlibras(on){
-  let w=document.querySelector('[vw]');
-  if(!on){if(w)w.style.display='none';return}
-  if(w){w.style.display='';return}
-  w=document.createElement('div');w.setAttribute('vw','');w.className='enabled';w.innerHTML='<div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>';document.body.append(w);
+  const elems=()=>document.querySelectorAll('#vlibras-access-wrapper, #vlibras-app-root, [vw], script[src*="vlibras"]');
+  if(!on){
+    if(!window.VLibras)return;
+    try{localStorage.removeItem(VL_KEY)}catch(e){}
+    elems().forEach(e=>e.remove());
+    // o plugin deixa escutas presas na página: recarrega depois de salvar a escolha
+    setTimeout(()=>location.reload(),60);return}
+  const mao=document.getElementById('vlibras-access-wrapper');
+  if(mao){mao.style.display='';return}
+  vlFechadoNoInicio();
   const s=document.createElement('script');s.src='https://vlibras.gov.br/app/vlibras-plugin.js';
-  s.onload=()=>{try{new window.VLibras.Widget('https://vlibras.gov.br/app');if(document.readyState==='complete'&&typeof window.onload==='function')window.onload();L.toast('VLibras pronto: toque na mão azul.')}catch(e){L.toast('Não foi possível iniciar o VLibras.')}};
+  s.onload=()=>{try{new window.VLibras.Widget('https://vlibras.gov.br/app');L.toast('Libras ligado: toque na mão azul. Para fechar o avatar, toque no X dele.')}catch(e){L.toast('Não foi possível iniciar o VLibras.')}};
   s.onerror=()=>L.toast('VLibras precisa de internet para carregar.');document.body.append(s);
 }
 
