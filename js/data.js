@@ -129,7 +129,7 @@ L.tjDaUF = uf => uf==='DF' ? 'tjdft' : 'tj'+uf.toLowerCase();
    faca {txt, links [[rota, texto, ícone]]}, q {p, ops [[texto, certo, retorno]]}. Frases curtas, sem siglas. */
 L.TRILHAS = [
  {id:'primeiros', t:'Primeiros passos', d:'Internet, links, apps, WhatsApp e print.', i:'phonecel', licoes:[
-  {id:'internet', t:'Como ligar e desligar a internet?', i:'wifi',
+  {id:'internet', t:'Como ligar e desligar a internet?', i:'wifi', video:{src:'video/aula-internet.mp4',poster:'video/aula-internet.jpg',dur:'1min30'},
    so:{android:[['wifi','Puxe a tela de cima para baixo.'],['wifi','Toque no desenho do Wi-Fi. É a internet de casa.'],['wifioff','Toque em "Dados móveis". É a internet do chip.'],['check','Cinza é desligado. Colorido é ligado.']],
        ios:[['wifi','Puxe a tela do canto de cima, à direita.'],['wifi','Toque no desenho do Wi-Fi. É a internet de casa.'],['wifioff','Toque na antena. É a internet do chip.'],['check','Cinza é desligado. Colorido é ligado.']]},
    faca:{txt:'Desligue e ligue o Wi-Fi uma vez, com calma.'},
@@ -138,7 +138,7 @@ L.TRILHAS = [
    passos:[['link','Link é um endereço que abre uma página.'],['chat','Ele chega por mensagem, e-mail ou rede social.'],['alert','Não toque se a mensagem tem pressa ou prêmio.'],['phone','Na dúvida, ligue para quem mandou e pergunte.'],['ban','Nunca coloque senha em página que veio por link.']],
    faca:{txt:'Procure um link estranho nas suas mensagens. Só olhe, não toque.'},
    q:{p:'Chegou: "Ganhe 500 reais, toque aqui hoje". O que fazer?', ops:[['Tocar para ver',false,'Melhor não. Pressa e prêmio são sinais de golpe.'],['Apagar e não tocar',true,'Isso mesmo. Você se protegeu.']]}},
-  {id:'loja', t:'Como instalar um app com segurança?', i:'store',
+  {id:'loja', t:'Como instalar um app com segurança?', i:'store', video:{src:'video/aula-loja.mp4',poster:'video/aula-loja.jpg',dur:'35s'},
    so:{android:[['store','Abra a Play Store. É o triângulo colorido.'],['search','Procure o nome do app.'],['eye','Confira quem fez o app, embaixo do nome.'],['check','Toque em "Instalar".'],['ban','Nunca instale app que chegou por mensagem.']],
        ios:[['store','Abra a App Store. É o "A" azul.'],['search','Procure o nome do app.'],['eye','Confira quem fez o app, embaixo do nome.'],['check','Toque em "Obter".'],['ban','Nunca instale app que chegou por mensagem.']]},
    faca:{txt:'Abra a loja do seu celular e veja seus apps.'},
