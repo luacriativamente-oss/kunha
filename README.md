@@ -65,7 +65,7 @@ Luz do dia, clareza total: cada passo é óbvio, cada número é grande.
 `index.html` · `landing.html` (apresentação) · `img/` · `css/app.css` · `js/data.js` (conteúdo) · `js/app.js` (telas, cofre cifrado, APIs) · `js/a11y.js` (acessibilidade) · `sw.js` · `manifest.webmanifest` · `netlify/functions/datajud.mts` · `worker/` · `tools/`
 
 ## Equipe
-Ctrl+Alt+Delas 
+**Ctrl+Alt+Delas**
 Ana Paula Lustosa Vieira - Jaqueline Alves dos Santos - Luana Teixeira Costa - Ozândia Castilho Martins.
 
 Projeto independente, sem vínculo com órgãos públicos. Não substitui orientação jurídica.
