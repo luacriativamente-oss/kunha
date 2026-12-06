@@ -134,7 +134,7 @@ L.TRILHAS = [
        ios:[['wifi','Puxe a tela do canto de cima, à direita.'],['wifi','Toque no desenho do Wi-Fi. É a internet de casa.'],['wifioff','Toque na antena. É a internet do chip.'],['check','Cinza é desligado. Colorido é ligado.']]},
    faca:{txt:'Desligue e ligue o Wi-Fi uma vez, com calma.'},
    q:{p:'O desenho do Wi-Fi está cinza. O que quer dizer?', ops:[['Está desligado',true,'Isso. Cinza quer dizer desligado.'],['Está ligado',false,'Quase. Colorido é ligado. Cinza é desligado.']]}},
-  {id:'link', t:'O que é um link? Quando não tocar?', i:'link',
+  {id:'link', t:'O que é um link? Quando não tocar?', i:'link', video:{src:'video/aula-link.mp4',poster:'video/aula-link.jpg',dur:'35s'},
    passos:[['link','Link é um endereço que abre uma página.'],['chat','Ele chega por mensagem, e-mail ou rede social.'],['alert','Não toque se a mensagem tem pressa ou prêmio.'],['phone','Na dúvida, ligue para quem mandou e pergunte.'],['ban','Nunca coloque senha em página que veio por link.']],
    faca:{txt:'Procure um link estranho nas suas mensagens. Só olhe, não toque.'},
    q:{p:'Chegou: "Ganhe 500 reais, toque aqui hoje". O que fazer?', ops:[['Tocar para ver',false,'Melhor não. Pressa e prêmio são sinais de golpe.'],['Apagar e não tocar',true,'Isso mesmo. Você se protegeu.']]}},
