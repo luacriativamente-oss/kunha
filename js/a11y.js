@@ -86,6 +86,11 @@ const status=document.createElement('div');status.className='a11y-status';status
 const topo=document.querySelector('header.top'),tema=document.getElementById('tema');
 if(topo){fab.classList.add('no-topo');topo.insertBefore(fab,tema||null)}
 document.body.append(...(topo?[]:[fab]),pan,status);
+// Faixa que aparece enquanto houver algum recurso ligado: deixa claro como voltar ao jeito normal.
+const faixa=document.createElement('div');faixa.className='a11y-faixa';faixa.hidden=true;faixa.setAttribute('role','region');faixa.setAttribute('aria-label','Acessibilidade ligada');
+faixa.innerHTML=`<span>${I('a11y')} Acessibilidade ligada</span><button type="button" data-normal>${I('reset')} Voltar ao normal</button>`;
+faixa.querySelector('[data-normal]').onclick=()=>voltarNormal();
+if(topo)topo.after(faixa);else document.body.prepend(faixa);
 
 let mais=false;
 function painel(){
@@ -125,7 +130,7 @@ function painel(){
   <p class="a11y-note"><b>Controle pela cabeça:</b> usa a câmera da frente. A imagem fica só no seu celular. Mova a cabeça para levar o círculo até o botão e abra a boca para clicar.</p>
   <p class="a11y-note"><b>Comandos de voz:</b> diga "início", "socorro", "me atacaram", "meus registros", "quem é ele", "estão me vigiando", "me proteger", "ajuda", "configurações", "descer", "subir", "voltar", "ouvir a tela", "parar", "letra maior", "letra menor", "clicar em" e o nome do botão, ou "sair rápido". Funciona no Chrome e no Edge.</p>
   </details>
-  </div>`;
+  </div>${ativos()?`<button class="a-normal" data-areset>${I('reset')}<span>Voltar ao normal<small>Desliga tudo o que foi ligado aqui</small></span></button>`:''}`;
   pan.querySelector('.a-more').addEventListener('toggle',e=>{mais=e.target.open});
 }
 function abrir(v){pan.hidden=false;requestAnimationFrame(()=>pan.classList.toggle('open',v));fab.setAttribute('aria-expanded',v);if(v){painel();pan.querySelector('[data-aclose]').focus()}else{setTimeout(()=>{if(!pan.classList.contains('open'))pan.hidden=true},400);fab.focus()}}
@@ -134,7 +139,7 @@ addEventListener('keydown',e=>{if(e.altKey&&(e.key==='a'||e.key==='A')){e.preven
 
 pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('aclose' in d)return abrir(false);
-  if('areset' in d){Object.keys(A.f).forEach(k=>A.f[k]&&desligar(k));A=structuredClone(DEF);aplicar();salvar();painel();anunciar('Padrão restaurado');return}
+  if('areset' in d)return voltarNormal();
   if(d.a){A.f[d.a]?desligar(d.a):ligar(d.a);A.perfil=null}
   if(d.perfil){const p=PERFIS[d.perfil];Object.keys(A.f).forEach(k=>A.f[k]&&desligar(k));const keep={rate:A.rate};A=Object.assign(structuredClone(DEF),keep,structuredClone(p.set));A.f={};A.perfil=d.perfil;Object.keys(p.set.f||{}).forEach(ligar);anunciar('Perfil '+p.t+' ativado')}
   if(d.step){const lim={fs:[.8,2.2],lh:[1.2,2.6],ls:[0,.3],ws:[0,.5]}[d.step];A[d.step]=Math.min(lim[1],Math.max(lim[0],+(A[d.step]+ +d.d).toFixed(2)))}
@@ -149,15 +154,18 @@ pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 
 function ligar(k){A.f[k]=1;T[k].on?.()}
 function desligar(k){delete A.f[k];T[k].off?.()}
+function ativos(){return Object.keys(A.f).length+(A.fs!==1?1:0)+(A.lh!==DEF.lh?1:0)+(A.ls?1:0)+(A.ws?1:0)+(A.contraste?1:0)+(A.filtro?1:0)}
+/* Voltar ao normal: desliga tudo, fecha a central e volta o app ao jeito de sempre. Se o Libras estava ligado, o app recarrega. */
+function voltarNormal(){Object.keys(A.f).forEach(k=>A.f[k]&&desligar(k));const keep={rate:A.rate};A=Object.assign(structuredClone(DEF),keep);aplicar();salvar();try{speechSynthesis.cancel()}catch(e){}if(pan.classList.contains('open'))abrir(false);L.toast('Pronto: o app voltou ao normal.')}
 function aplicar(){
   const st=H.style;st.setProperty('--fs',A.fs);H.classList.toggle('fs-grande',A.fs>=1.6);st.setProperty('--lh',A.lh);st.setProperty('--ls',A.ls+'em');st.setProperty('--ws',A.ws+'em');
   if(A.contraste)H.dataset.contrast=A.contraste;else delete H.dataset.contrast;
   for(const k in T)if(T[k].cls)H.classList.toggle(T[k].cls,!!A.f[k]);
   ['gray','invert','sat-low','protan','deutan','tritan'].forEach(f=>H.classList.toggle('a-'+f,A.filtro===f));
   if(A.f.dys&&!document.getElementById('font-dys')){const l=document.createElement('link');l.id='font-dys';l.rel='stylesheet';l.href='https://fonts.cdnfonts.com/css/opendyslexic';document.head.append(l)}
-  const ativos=Object.keys(A.f).length+(A.fs!==1?1:0)+(A.contraste?1:0)+(A.filtro?1:0);
-  fab.style.boxShadow=ativos?'0 0 0 3px var(--bg), 0 0 0 5px var(--a11y), 0 10px 26px -10px rgba(20,40,120,.65)':'';
-  fab.setAttribute('aria-label',`Abrir central de acessibilidade${ativos?`, ${ativos} recurso(s) ativo(s)`:''}`);
+  const n=ativos();faixa.hidden=!n;
+  fab.style.boxShadow=n?'0 0 0 3px var(--bg), 0 0 0 5px var(--a11y), 0 10px 26px -10px rgba(20,40,120,.65)':'';
+  fab.setAttribute('aria-label',`Abrir central de acessibilidade${n?`, ${n} recurso(s) ativo(s)`:''}`);
   status.innerHTML=[A.f.voice&&`<span>${I('mic')} Ouvindo comandos</span>`,A.f.face&&`<span>${I('face')} Controle pela cabeça</span>`].filter(Boolean).join('');
 }
 function anunciar(m){L.toast(m);if(A.f.tts)falar(m)}

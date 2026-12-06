@@ -1,6 +1,10 @@
 'use strict';
 /* Kunhã — núcleo: estado, armazenamento cifrado, rotas e módulos */
 (()=>{
+// Toda vez que o app abre, começa no Início, não na última tela.
+// Exceções: links que pedem uma tela (têm ?ir=1, como a aula enviada a uma amiga e os atalhos do ícone) e o SOS rápido.
+try{const u=new URL(location.href);if(u.searchParams.has('ir')){u.searchParams.delete('ir');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+  else if(location.hash!=='#/sos/agora'&&location.hash!=='#/inicio')history.replaceState(null,'',u.pathname+u.search+'#/inicio')}catch(e){}
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=t=>t?new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'-';
@@ -1043,6 +1047,8 @@ function sair(){
   location.replace('https://www.google.com/search?q=previs%C3%A3o+do+tempo');
 }
 L.sair=sair;L.render=()=>{render.foco=true;render()};L.desbloquear=async p=>{await desbloquear(p)};L.pinAtivo=()=>{try{return !!localStorage.getItem('lumina.enc')}catch(e){return false}};
+let escondeuEm=0;addEventListener('visibilitychange',()=>{if(document.hidden){escondeuEm=Date.now();return}
+  if(escondeuEm&&Date.now()-escondeuEm>3*60e3&&!['inicio','agir','sos','caso'].includes(rota)&&!locked){escondeuEm=0;history.replaceState(null,'','#/inicio');render.foco=false;render();scrollTo(0,0)}});
 addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.classList.contains('saindo')){document.body.classList.remove('saindo');history.replaceState(null,'','#/inicio');render()}});
 let esc1=0;addEventListener('keydown',e=>{if(e.key==='Escape'){const n=Date.now();if(n-esc1<800)sair();esc1=n}});
 let toques=0;$('#voltar').addEventListener('click',()=>{if(++toques>=3){toques=0;$('#disfarce').hidden=true;document.title='Kunhã'}setTimeout(()=>toques=0,1500)});
@@ -1196,7 +1202,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#/sos/agora')setTimeout((
 }
 
 /* Celular sem medo: aulas de 2 minutos (conteúdo em L.TRILHAS, js/data.js) */
-const AULA_URL='https://kunha.netlify.app/#/aprender/';
+const AULA_URL='https://kunha.vercel.app/?ir=1#/aprender/';
 let LQ={}, soAula=null;
 const feitas=tr=>tr.licoes.filter(l=>S.aprendi.includes(l.id)).length;
 const barra=(n,t,rot)=>`<div class="ap-prog"><span class="ap-prog-t">${rot||`${n} de ${t}`}</span><span class="ap-bar" role="progressbar" aria-label="${rot||`Aprendeu ${n} de ${t}`}" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${n}"><i style="width:${t?n/t*100:0}%"></i></span></div>`;

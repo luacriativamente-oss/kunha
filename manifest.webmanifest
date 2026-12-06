@@ -17,8 +17,8 @@
     {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "SOS", "short_name": "SOS", "description": "Enviar socorro com a localização", "url": "./#/sos/agora", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Me atacaram", "url": "./#/agir", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
-    {"name": "Ajuda", "url": "./#/ajuda", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+    {"name": "SOS", "short_name": "SOS", "description": "Enviar socorro com a localização", "url": "./?ir=1#/sos/agora", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Me atacaram", "url": "./?ir=1#/agir", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "Ajuda", "url": "./?ir=1#/ajuda", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
   ]
 }
