@@ -143,7 +143,7 @@ L.TRILHAS = [
        ios:[['store','Abra a App Store. É o "A" azul.'],['search','Procure o nome do app.'],['eye','Confira quem fez o app, embaixo do nome.'],['check','Toque em "Obter".'],['ban','Nunca instale app que chegou por mensagem.']]},
    faca:{txt:'Abra a loja do seu celular e veja seus apps.'},
    q:{p:'Alguém mandou um app por mensagem. O que fazer?', ops:[['Instalar, a pessoa é de confiança',false,'Cuidado. App de fora da loja pode espionar você.'],['Procurar só na loja do celular',true,'Isso. A loja do celular é o lugar seguro.']]}},
-  {id:'whatsapp', t:'WhatsApp: áudio, bloquear e apagar', i:'chat',
+  {id:'whatsapp', t:'WhatsApp: áudio, bloquear e apagar', i:'chat', video:{src:'video/aula-whatsapp.mp4',poster:'video/aula-whatsapp.jpg',dur:'35s'},
    passos:[['mic','Para mandar áudio, segure o microfone e fale.'],['userx','Para bloquear, abra a conversa e toque no nome.'],['ban','Desça a tela e toque em "Bloquear".'],['alert','"Apagar para todos" some da tela. Não apaga o que já foi visto.'],['camera','Antes de apagar uma ameaça, tire print. É sua prova.']],
    faca:{txt:'Abra uma conversa e ache o botão "Bloquear". Não precisa tocar.'},
    q:{p:'Ele apagou a mensagem "para todos". A prova sumiu?', ops:[['Sim, não tem mais jeito',false,'Calma. O print que você tirou antes continua valendo.'],['O print que tirei antes continua valendo',true,'Isso. Por isso tire print logo.']]}},
