@@ -2,6 +2,20 @@
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script>
+/* Zerar a Kunhã neste celular: apaga tudo o que ela guardou (registros, acessibilidade, disfarce, Libras, preferências)
+   e abre no Início, como na primeira vez. Usado pelo botão "Apagar todos os dados" e pelo link kunha.vercel.app/?zerar=1. */
+window.kunhaZerar=function(){
+  try{localStorage.clear();sessionStorage.clear()}catch(e){}
+  try{indexedDB.deleteDatabase('kunha-bio')}catch(e){}
+  var fim=function(){history.replaceState(null,'',location.pathname+'#/inicio');location.reload()};
+  try{caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}).then(fim,fim)}catch(e){fim()}
+};
+if(/[?&]zerar=1/.test(location.search)){
+  if(confirm('Apagar tudo o que a Kunhã guardou neste celular e começar do zero?\n\nIsso tira o disfarce, a acessibilidade e os seus registros.'))window.kunhaZerar();
+  else history.replaceState(null,'',location.pathname+'#/inicio');
+}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kunhã</title>
 <meta name="description" content="Proteção digital para mulheres: pedir socorro, guardar provas, pedir para o site apagar, saber quem ele é e ver se estão vigiando seu celular.">

@@ -906,7 +906,7 @@ const A={
   'dos-share':async b=>{const m=$('#dos-msg');b.disabled=true;try{const f=new File([await dossiePDF(caso())],pdfNome(),{type:'application/pdf'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'Pasta de provas'});else if(m)m.textContent='Este celular não deixa enviar direto. Use "Baixar a pasta em PDF".'}catch(e){if(e?.name!=='AbortError'&&m)m.textContent='Não deu para enviar agora.'}b.disabled=false},
   imprimir:async()=>{const p=$('#dtexto');p.textContent=await dossie(caso());p.hidden=false;print()},
   apagar:b=>confirma(b,async()=>{S.casos=S.casos.filter(x=>x!==caso());await salvar();ir('casos')}),
-  tudo:b=>confirma(b,()=>{S=structuredClone(BASE);KEY=null;bioTirar();try{localStorage.removeItem('lumina');localStorage.removeItem('lumina.enc')}catch(e){}caches?.keys().then(k=>k.forEach(n=>n.includes('dados')&&caches.delete(n)));toast('Tudo apagado deste celular.');ir('inicio')}),
+  tudo:b=>confirma(b,()=>{S=structuredClone(BASE);KEY=null;bioTirar();if(window.kunhaZerar)return window.kunhaZerar();try{localStorage.removeItem('lumina');localStorage.removeItem('lumina.enc')}catch(e){}toast('Tudo apagado deste celular.');ir('inicio')}),
   semdados:()=>{locked=false;S=structuredClone(BASE);render()},
   esqueci:b=>confirma(b,()=>{localStorage.removeItem('lumina.enc');bioTirar();locked=false;S=structuredClone(BASE);render()}),
   'bio-entrar':async b=>{b.disabled=true;try{await bioEntrar();render.foco=true;render()}catch(e){b.disabled=false;const er=$('#bio-erro');if(er)er.hidden=false}},
