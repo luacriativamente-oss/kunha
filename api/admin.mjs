@@ -6,7 +6,7 @@
 // POST {acao:"entrar", email, senha}
 // POST {acao:"aceitar", email, convite, senha}     -> cria a senha a partir do convite
 // POST {acao:"lista", token}                       -> contas das usuárias
-// POST {acao:"decidir", token, usuario, decisao: aprovar|recusar|bloquear|reativar|apagar}
+// POST {acao:"decidir", token, id, decisao: aprovar|recusar|bloquear|reativar|apagar}
 // POST {acao:"equipe", token}                      -> administradoras e convites pendentes
 // POST {acao:"convidar", token, email}             -> devolve o código do convite (mostrado uma vez)
 // POST {acao:"remover", token, email}              -> tira uma administradora ou um convite
@@ -84,11 +84,11 @@ export async function POST(req) {
   }
 
   if (acao === "decidir") {
-    const u = K.normUsuario(b.usuario)
-    const c = K.usuarioOk(u) ? await K.lerConta(u) : null
+    const id = String(b.id || "")
+    const c = K.idOk(id) ? await K.lerConta(id) : null
     if (!c) return K.json({ erro: "Conta não encontrada." }, 404)
     const dec = String(b.decisao || "")
-    if (dec === "apagar") { await K.apagarConta(u); return K.json({ ok: true }) }
+    if (dec === "apagar") { await K.apagarConta(id); return K.json({ ok: true }) }
     const novo = { aprovar: "aprovada", recusar: "recusada", bloquear: "bloqueada", reativar: "aprovada" }[dec]
     if (!novo) return K.json({ erro: "Decisão desconhecida." }, 400)
     // Bloquear ou recusar muda a versão: a sessão aberta no celular dela deixa de valer na próxima conferência.

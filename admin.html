@@ -125,22 +125,22 @@ function painel(){
   document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>decidir(b));
 }
 function cartao(c){
-  const bt=(d,t,cl)=>`<button class="peq ${cl}" data-d="${d}" data-u="${esc(c.usuario)}">${t}</button>`;
+  const bt=(d,t,cl)=>`<button class="peq ${cl}" data-d="${d}" data-u="${esc(c.id)}" data-n="${esc(c.email)}">${t}</button>`;
   const acoes={pendente:bt('aprovar','Aprovar','ok')+bt('recusar','Recusar','no'),aprovada:bt('bloquear','Bloquear','no'),recusada:bt('aprovar','Aprovar','ok')+bt('apagar','Apagar','sec'),bloqueada:bt('reativar','Reativar','ok')+bt('apagar','Apagar','sec')}[c.status]||'';
-  return `<article class="conta"><div><h2>${esc(c.usuario)} <span class="tag t-${c.status}">${ROT[c.status]||esc(c.status)}</span></h2>
+  return `<article class="conta"><div><h2>${esc(c.email)} <span class="tag t-${c.status}">${ROT[c.status]||esc(c.status)}</span></h2>
 ${c.recado?`<p class="rec">“${esc(c.recado)}”</p>`:'<p class="rec mut">Sem recado.</p>'}
 <p class="dt">Pedido em ${dt(c.criadaEm)}${c.decididaEm?` · decidido em ${dt(c.decididaEm)}`:''}${c.ultimaEntrada?` · última entrada ${dt(c.ultimaEntrada)}`:''}</p></div>
 <div class="acoes">${acoes}</div></article>`;
 }
 async function decidir(b){
-  const d=b.dataset.d,u=b.dataset.u;
-  if(d==='apagar'&&!confirm(`Apagar a conta “${u}” de vez? Ela vai precisar pedir de novo.`))return;
-  if(d==='bloquear'&&!confirm(`Bloquear “${u}”? Ela sai do app na próxima vez que abrir com internet.`))return;
+  const d=b.dataset.d,u=b.dataset.u,nome=b.dataset.n;
+  if(d==='apagar'&&!confirm(`Apagar a conta “${nome}” de vez? Ela vai precisar pedir de novo.`))return;
+  if(d==='bloquear'&&!confirm(`Bloquear “${nome}”? Ela sai do app na próxima vez que abrir com internet.`))return;
   b.disabled=true;
-  try{await api({acao:'decidir',usuario:u,decisao:d});
-    if(d==='apagar')contas=contas.filter(c=>c.usuario!==u);
-    else{const novo={aprovar:'aprovada',reativar:'aprovada',recusar:'recusada',bloquear:'bloqueada'}[d];const c=contas.find(c=>c.usuario===u);if(c){c.status=novo;c.decididaEm=Date.now()}}
-    toast({aprovar:`${u} aprovada.`,reativar:`${u} reativada.`,recusar:`${u} recusada.`,bloquear:`${u} bloqueada.`,apagar:`${u} apagada.`}[d]);painel()}
+  try{await api({acao:'decidir',id:u,decisao:d});
+    if(d==='apagar')contas=contas.filter(c=>c.id!==u);
+    else{const novo={aprovar:'aprovada',reativar:'aprovada',recusar:'recusada',bloquear:'bloqueada'}[d];const c=contas.find(c=>c.id===u);if(c){c.status=novo;c.decididaEm=Date.now()}}
+    toast({aprovar:`${nome} aprovada.`,reativar:`${nome} reativada.`,recusar:`${nome} recusada.`,bloquear:`${nome} bloqueada.`,apagar:`${nome} apagada.`}[d]);painel()}
   catch(x){toast(x.message);b.disabled=false}
 }
 async function trocarSenha(){

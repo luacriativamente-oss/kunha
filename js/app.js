@@ -1385,7 +1385,7 @@ TITULOS.match='Antes do Match';
 }
 
 /* ---------- conta: só entra quem a equipe da Kunhã aprovou ----------
-   Guarda neste celular só o nome de usuária e a sessão (nunca a senha). O Socorro continua aberto sem conta.
+   Ela entra com e-mail e senha. Guarda neste celular só o e-mail e a sessão (nunca a senha). O Socorro continua aberto sem conta.
    Sem internet, quem já entrou continua usando; a conferência com a equipe acontece quando a internet volta. */
 const CONTA_K='kunha.conta';
 let CT=(()=>{try{return JSON.parse(localStorage.getItem(CONTA_K)||'null')||{}}catch(e){return {}}})(),ctAba='entrar',ctMsg='';
@@ -1397,28 +1397,29 @@ const ctSos=`<div class="ct-sos"><a class="btn danger" href="#/sos">${ic('siren'
 V.entrar=()=>{
   if(CT.pedido)return `<div class="lock conta">${ctMarca}<h1>Pedido <em>enviado.</em></h1>
 <p class="mut">${esc(ctMsg||'Seu pedido está com a equipe da Kunhã. Assim que for aprovado, você entra.')}</p>
-<p class="note">${ic('lock')}<span>Usuária: <b>${esc(CT.u)}</b></span></p>
-<button class="btn" data-act="ct-ver">Ver se já fui aprovada</button><button class="btn ghost" data-act="ct-outro">Entrar com outra conta</button>${ctSos}</div>`;
+<p class="note">${ic('lock')}<span>E-mail: <b>${esc(CT.u)}</b></span></p>
+${ctSos}<button class="btn" data-act="ct-ver">Ver se já fui aprovada</button><button class="btn ghost" data-act="ct-outro">Entrar com outra conta</button></div>`;
   const cad=ctAba==='cadastrar';
   return `<div class="lock conta">${ctMarca}<h1>${cad?'Criar <em>conta.</em>':'Bem-vinda à <em>Kunhã.</em>'}</h1>
-<p class="mut">${cad?'Escolha um nome de usuária e uma senha. A equipe da Kunhã confere cada pedido antes de liberar a entrada.':'Entre com o seu nome de usuária e a sua senha.'}</p>
-<form id="f-conta" data-acao="${cad?'cadastrar':'entrar'}" novalidate><label for="ct-u">Nome de usuária</label><input id="ct-u" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="24" value="${esc(CT.u||'')}">
-${cad?'<p class="mut cod-aviso">Não use seu nome verdadeiro. Pode ser algo como flor.do.campo</p>':''}
+<p class="mut">${cad?'Cadastre seu e-mail e crie uma senha. A equipe da Kunhã confere cada pedido antes de liberar a entrada.':'Entre com o seu e-mail e a sua senha.'}</p>
+${ctSos}
+<form id="f-conta" data-acao="${cad?'cadastrar':'entrar'}" novalidate><label for="ct-u">E-mail</label><input id="ct-u" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="200" value="${esc(CT.u||'')}">
+${cad?'<p class="mut cod-aviso">Use um e-mail que só você acessa.</p>':''}
 <label for="ct-s">Senha</label><input id="ct-s" name="senha" type="password" autocomplete="${cad?'new-password':'current-password'}" required minlength="6" maxlength="100">
 ${cad?'<p class="mut cod-aviso">Pelo menos 6 caracteres. Não use a senha do banco nem a do celular.</p><label for="ct-r">Recado para a equipe (opcional)</label><textarea id="ct-r" name="recado" maxlength="300" rows="3" placeholder="Ex.: quem te indicou a Kunhã"></textarea>':''}
 <p id="ct-erro" class="erro" role="alert"${ctMsg?'':' hidden'}>${esc(ctMsg)}</p><button class="btn">${cad?'Enviar pedido':'Entrar'}</button></form>
-<button class="btn ghost" data-act="ct-aba" data-aba="${cad?'entrar':'cadastrar'}">${cad?'Já tenho conta: entrar':'Não tenho conta: criar'}</button>${ctSos}</div>`};
+<button class="btn ghost" data-act="ct-aba" data-aba="${cad?'entrar':'cadastrar'}">${cad?'Já tenho conta: entrar':'Não tenho conta: criar'}</button></div>`};
 function ctResposta(j){
-  if(j.token){CT={u:j.usuario,token:j.token};ctSalva();ctMsg='';render();toast(`Bem-vinda, ${j.usuario}!`);return true}
-  if(j.pedido){CT={u:j.usuario||CT.u,pedido:j.pedido};ctSalva();ctMsg=j.msg||'';render();return true}
+  if(j.token){CT={u:j.email,token:j.token};ctSalva();ctMsg='';render();toast('Bem-vinda à Kunhã!');return true}
+  if(j.pedido){CT={u:j.email||CT.u,pedido:j.pedido};ctSalva();ctMsg=j.msg||'';render();return true}
   if(j.status==='recusada'||j.status==='bloqueada'){CT={u:CT.u};ctSalva();ctMsg=j.msg||'';ctAba='entrar';render();return true}
   return false}
 async function ctEnviar(f,v,btn){
   const er=$('#ct-erro'),mostra=m=>{ctMsg='';if(er){er.textContent=m;er.hidden=false}};
   if(btn)btn.disabled=true;
-  try{const acao=f.dataset.acao,u=String(v.usuario||'').trim().toLowerCase();CT.u=u;
-    const {j}=await contaApi({acao,usuario:u,senha:v.senha,recado:v.recado});
-    if(j.pedido&&!j.usuario)j.usuario=u;
+  try{const acao=f.dataset.acao,u=String(v.email||'').trim().toLowerCase();CT.u=u;
+    const {j}=await contaApi({acao,email:u,senha:v.senha,recado:v.recado});
+    if(j.pedido&&!j.email)j.email=u;
     if(!ctResposta(j))mostra(j.erro||j.msg||'Não deu certo. Tente de novo.')}
   catch(x){mostra('Sem internet ou o servidor não respondeu. Tente de novo em instantes.')}
   finally{if(btn)btn.disabled=false}}
@@ -1428,7 +1429,7 @@ A['ct-ver']=async b=>{b.disabled=true;try{const {j}=await contaApi({acao:'situac
 A['ct-sair']=b=>confirma(b,()=>{CT={u:CT.u};ctSalva();ctMsg='';ctAba='entrar';ir('inicio')});
 // Ao abrir: confere se a conta continua aprovada (a equipe pode pausar). Sem internet, segue como está.
 async function ctConferir(){
-  try{if(CT.token){const r=await fetch('/conta?token='+encodeURIComponent(CT.token),{signal:tmo(15000)});if(r.status===401||r.status===403){const j=await r.json().catch(()=>({}));CT={u:CT.u};ctSalva();ctMsg=j.msg||'Entre de novo com seu usuário e senha.';render()}}
+  try{if(CT.token){const r=await fetch('/conta?token='+encodeURIComponent(CT.token),{signal:tmo(15000)});if(r.status===401||r.status===403){const j=await r.json().catch(()=>({}));CT={u:CT.u};ctSalva();ctMsg=j.msg||'Entre de novo com seu e-mail e senha.';render()}}
   else if(CT.pedido){const {j}=await contaApi({acao:'situacao',pedido:CT.pedido});if(j.token||j.status==='recusada'||j.status==='bloqueada')ctResposta(j)}}catch(e){}}
 setTimeout(ctConferir,300);
 render.foco=false;render();

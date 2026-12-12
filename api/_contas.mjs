@@ -1,7 +1,7 @@
 // Base das contas da Kunhã (usada por /conta e /admin-api). Arquivo com "_" no começo: o Vercel não publica como função.
 // Onde fica: Vercel Blob PRIVADO "kunha-contas", em São Paulo (variável CONTAS_READ_WRITE_TOKEN). Ninguém lê sem o token do servidor.
-// O que guardamos de cada conta: nome de usuária, senha embaralhada (scrypt com sal), situação, recado opcional e datas.
-// Não guardamos e-mail, telefone, IP nem aparelho.
+// O que guardamos de cada conta: e-mail, senha embaralhada (scrypt com sal), situação, recado opcional e datas.
+// O arquivo de cada conta tem como nome um código tirado do e-mail (não o e-mail). Não guardamos telefone, IP nem aparelho.
 import { put, get, list, del } from "@vercel/blob"
 import { scrypt, randomBytes, timingSafeEqual, createHmac, createHash } from "node:crypto"
 
@@ -23,8 +23,11 @@ async function ler(pathname) {
 const gravar = (pathname, obj) =>
   put(pathname, JSON.stringify(obj), { access: "private", token: TOKEN(), addRandomSuffix: false, allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60 })
 
-export const lerConta = (u) => ler(`${PRE}contas/${u}.json`)
-export const gravarConta = (c) => gravar(`${PRE}contas/${c.usuario}.json`, c)
+export const idDoEmail = (e) => createHash("sha256").update("kunha:" + e).digest("hex").slice(0, 32)
+export const idOk = (id) => /^[a-z0-9._]{3,64}$/.test(String(id || ""))
+export const idConta = (c) => c.id || c.usuario
+export const lerConta = (id) => ler(`${PRE}contas/${id}.json`)
+export const gravarConta = (c) => gravar(`${PRE}contas/${idConta(c)}.json`, c)
 export const apagarConta = async (u) => { const r = await list({ prefix: `${PRE}contas/${u}.json`, token: TOKEN() }); if (r.blobs.length) await del(r.blobs.map((b) => b.url), { token: TOKEN() }) }
 export async function todasContas() {
   const out = []
@@ -70,8 +73,6 @@ export function leToken(t) {
 }
 
 // ---------- regras ----------
-export const normUsuario = (s) => String(s || "").trim().toLowerCase()
-export const usuarioOk = (u) => /^[a-z0-9][a-z0-9._]{2,23}$/.test(u)
 export const senhaOk = (s) => typeof s === "string" && s.length >= 6 && s.length <= 100
 export const limpaRecado = (s) => String(s ?? "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300)
 export const MAX_FALHAS = 5
@@ -81,7 +82,7 @@ export function falhou(c) {
   c.falhas = (c.falhas || 0) + 1
   if (c.falhas >= MAX_FALHAS) { c.travadaAte = agora() + TRAVA_MIN * 60e3; c.falhas = 0 }
 }
-export const publica = (c) => ({ usuario: c.usuario, status: c.status, recado: c.recado || "", criadaEm: c.criadaEm, decididaEm: c.decididaEm || null, ultimaEntrada: c.ultimaEntrada || null })
+export const publica = (c) => ({ id: idConta(c), email: c.email || c.usuario, status: c.status, recado: c.recado || "", criadaEm: c.criadaEm, decididaEm: c.decididaEm || null, ultimaEntrada: c.ultimaEntrada || null })
 
 // ---------- convites de administradora ----------
 export const normEmail = (s) => String(s || "").trim().toLowerCase()
