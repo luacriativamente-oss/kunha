@@ -1,24 +1,44 @@
 // Vercel Function: /admin-api. Painel da equipe para autorizar quem entra na Kunhã.
-// GET                                          -> {configurado}: se a senha do painel já foi criada
-// POST {acao:"criar", senha}                   -> cria a senha do painel (só funciona UMA vez, quando ainda não existe)
-// POST {acao:"entrar", senha}                  -> devolve a sessão do painel (12 horas)
-// POST {acao:"lista", token}                   -> todas as contas (sem senha)
+// Cada administradora entra com o próprio e-mail e a própria senha. Uma nova administradora só entra por convite:
+// um link de uso único (vale 7 dias) em que ela mesma cria a senha. Ninguém mais conhece a senha dela.
+// O primeiro convite vem da variável CONVITE_INICIAL ("email|sha256 do código|validade em ms"), usada só enquanto não há administradora.
+// GET                                              -> {configurado}
+// POST {acao:"entrar", email, senha}
+// POST {acao:"aceitar", email, convite, senha}     -> cria a senha a partir do convite
+// POST {acao:"lista", token}                       -> contas das usuárias
 // POST {acao:"decidir", token, usuario, decisao: aprovar|recusar|bloquear|reativar|apagar}
-// POST {acao:"trocar", token, senha}           -> troca a senha do painel
+// POST {acao:"equipe", token}                      -> administradoras e convites pendentes
+// POST {acao:"convidar", token, email}             -> devolve o código do convite (mostrado uma vez)
+// POST {acao:"remover", token, email}              -> tira uma administradora ou um convite
+// POST {acao:"trocar", token, senha}               -> troca a própria senha
 import * as K from "./_contas.mjs"
 
 const HORAS = 12
-const sessaoAdm = (a) => K.criaToken({ t: "a", v: a.versao || 1 }, HORAS / 24)
-async function admOk(token) {
-  const d = K.leToken(token)
-  if (!d || d.t !== "a") return null
-  const a = await K.lerAdmin()
-  return a && (a.versao || 1) === d.v ? a : null
+const CONVITE_DIAS = 7
+const sessaoAdm = (a) => K.criaToken({ t: "a", e: a.email, v: a.versao || 1 }, HORAS / 24)
+const base = async () => { const d = (await K.lerAdmin()) || {}; d.admins ||= {}; d.convites ||= {}; return d }
+const temAdmin = (d) => Object.keys(d.admins).length > 0
+async function quem(token) {
+  const t = K.leToken(token)
+  if (!t || t.t !== "a" || !t.e) return null
+  const d = await base()
+  const a = d.admins[t.e]
+  return a && (a.versao || 1) === t.v ? { d, a } : null
+}
+function conviteValido(d, email, codigo) {
+  const h = K.hashCodigo(codigo)
+  const c = d.convites[email]
+  if (c && c.exp > K.agora() && K.mesmoHash(c.hash, h)) return true
+  if (!temAdmin(d)) {
+    const [e, hi, exp] = String(process.env.CONVITE_INICIAL || "").split("|")
+    if (e && K.normEmail(e) === email && Number(exp) > K.agora() && K.mesmoHash(hi, h)) return true
+  }
+  return false
 }
 
 export async function GET() {
   if (!K.pronto()) return K.json({ erro: "As contas ainda não estão ligadas." }, 503)
-  return K.json({ configurado: !!(await K.lerAdmin()) })
+  return K.json({ configurado: temAdmin(await base()) })
 }
 
 export async function POST(req) {
@@ -27,52 +47,92 @@ export async function POST(req) {
   try { b = await req.json() } catch { return K.json({ erro: "Pedido inválido." }, 400) }
   const acao = String(b?.acao || "")
 
-  if (acao === "criar") {
-    if (await K.lerAdmin()) return K.json({ erro: "A senha do painel já foi criada. Use Entrar." }, 409)
+  if (acao === "aceitar") {
+    const email = K.normEmail(b.email)
+    if (!K.emailOk(email)) return K.json({ erro: "E-mail inválido." }, 400)
     if (typeof b.senha !== "string" || b.senha.length < 10) return K.json({ erro: "Use uma senha com pelo menos 10 caracteres." }, 400)
-    const a = { senha: await K.embaralhar(b.senha), criadaEm: K.agora(), versao: 1 }
-    await K.gravarAdmin(a)
-    return K.json({ ok: true, token: sessaoAdm(a) })
+    const d = await base()
+    if (d.admins[email]) return K.json({ erro: "Este e-mail já tem senha. Use Entrar." }, 409)
+    if (!conviteValido(d, email, b.convite)) return K.json({ erro: "Convite inválido ou vencido. Peça um novo convite." }, 403)
+    const a = { email, senha: await K.embaralhar(b.senha), criadaEm: K.agora(), versao: 1 }
+    d.admins[email] = a
+    delete d.convites[email]
+    await K.gravarAdmin(d)
+    return K.json({ ok: true, token: sessaoAdm(a), email })
   }
 
   if (acao === "entrar") {
-    const a = await K.lerAdmin()
-    if (!a) return K.json({ erro: "Crie a senha do painel primeiro." }, 404)
+    const email = K.normEmail(b.email)
+    const d = await base()
+    const a = d.admins[email]
+    if (!a) return K.json({ erro: "E-mail ou senha errada." }, 401)
     if (K.travada(a)) return K.json({ erro: `Muitas tentativas. Espere ${K.TRAVA_MIN} minutos.` }, 429)
-    if (!(await K.confere(String(b.senha || ""), a.senha))) { K.falhou(a); await K.gravarAdmin(a); return K.json({ erro: "Senha errada." }, 401) }
-    if (a.falhas || a.travadaAte) { a.falhas = 0; a.travadaAte = 0; await K.gravarAdmin(a) }
-    return K.json({ ok: true, token: sessaoAdm(a) })
+    if (!(await K.confere(String(b.senha || ""), a.senha))) { K.falhou(a); await K.gravarAdmin(d); return K.json({ erro: "E-mail ou senha errada." }, 401) }
+    if (a.falhas || a.travadaAte) { a.falhas = 0; a.travadaAte = 0 }
+    a.ultimaEntrada = K.agora()
+    await K.gravarAdmin(d)
+    return K.json({ ok: true, token: sessaoAdm(a), email })
   }
 
-  const a = await admOk(b.token)
-  if (!a) return K.json({ erro: "Sessão do painel expirou. Entre de novo.", sair: true }, 401)
+  const s = await quem(b.token)
+  if (!s) return K.json({ erro: "Sessão do painel expirou. Entre de novo.", sair: true }, 401)
+  const { d, a } = s
 
   if (acao === "lista") {
     const contas = (await K.todasContas()).map(K.publica).sort((x, y) => y.criadaEm - x.criadaEm)
-    return K.json({ ok: true, contas })
+    return K.json({ ok: true, contas, eu: a.email })
   }
 
   if (acao === "decidir") {
     const u = K.normUsuario(b.usuario)
     const c = K.usuarioOk(u) ? await K.lerConta(u) : null
     if (!c) return K.json({ erro: "Conta não encontrada." }, 404)
-    const d = String(b.decisao || "")
-    if (d === "apagar") { await K.apagarConta(u); return K.json({ ok: true }) }
-    const novo = { aprovar: "aprovada", recusar: "recusada", bloquear: "bloqueada", reativar: "aprovada" }[d]
+    const dec = String(b.decisao || "")
+    if (dec === "apagar") { await K.apagarConta(u); return K.json({ ok: true }) }
+    const novo = { aprovar: "aprovada", recusar: "recusada", bloquear: "bloqueada", reativar: "aprovada" }[dec]
     if (!novo) return K.json({ erro: "Decisão desconhecida." }, 400)
     // Bloquear ou recusar muda a versão: a sessão aberta no celular dela deixa de valer na próxima conferência.
     if (novo !== "aprovada") c.versao = (c.versao || 1) + 1
     c.status = novo
     c.decididaEm = K.agora()
+    c.decididaPor = a.email
     await K.gravarConta(c)
     return K.json({ ok: true, conta: K.publica(c) })
+  }
+
+  if (acao === "equipe") {
+    return K.json({
+      ok: true, eu: a.email,
+      admins: Object.values(d.admins).map((x) => ({ email: x.email, criadaEm: x.criadaEm, ultimaEntrada: x.ultimaEntrada || null })),
+      convites: Object.entries(d.convites).filter(([, c]) => c.exp > K.agora()).map(([email, c]) => ({ email, exp: c.exp, por: c.por })),
+    })
+  }
+
+  if (acao === "convidar") {
+    const email = K.normEmail(b.email)
+    if (!K.emailOk(email)) return K.json({ erro: "E-mail inválido." }, 400)
+    if (d.admins[email]) return K.json({ erro: "Este e-mail já é administradora." }, 409)
+    const codigo = K.novoCodigo()
+    d.convites[email] = { hash: K.hashCodigo(codigo), exp: K.agora() + CONVITE_DIAS * 864e5, por: a.email }
+    await K.gravarAdmin(d)
+    return K.json({ ok: true, email, codigo, dias: CONVITE_DIAS })
+  }
+
+  if (acao === "remover") {
+    const email = K.normEmail(b.email)
+    if (d.convites[email]) { delete d.convites[email]; await K.gravarAdmin(d); return K.json({ ok: true }) }
+    if (!d.admins[email]) return K.json({ erro: "Administradora não encontrada." }, 404)
+    if (Object.keys(d.admins).length === 1) return K.json({ erro: "Não dá para remover a última administradora." }, 400)
+    delete d.admins[email]
+    await K.gravarAdmin(d)
+    return K.json({ ok: true })
   }
 
   if (acao === "trocar") {
     if (typeof b.senha !== "string" || b.senha.length < 10) return K.json({ erro: "Use uma senha com pelo menos 10 caracteres." }, 400)
     a.senha = await K.embaralhar(b.senha)
     a.versao = (a.versao || 1) + 1
-    await K.gravarAdmin(a)
+    await K.gravarAdmin(d)
     return K.json({ ok: true, token: sessaoAdm(a) })
   }
 

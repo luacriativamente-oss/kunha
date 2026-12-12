@@ -16,6 +16,7 @@ h1,h2{font-family:"Inter Tight",system-ui,sans-serif;letter-spacing:-.02em;margi
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:2}
 header img{height:36px}
 header .tit{display:flex;align-items:center;gap:14px}
+header .eu{font-size:.9rem;margin-right:6px}
 header .tit span{font-weight:700;color:var(--roxo);border-left:2px solid var(--borda);padding-left:14px}
 main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
 .cx{max-width:420px;margin:8vh auto;background:#fff;border:1px solid var(--borda);border-radius:20px;padding:30px}
@@ -66,27 +67,55 @@ async function api(corpo){const r=await fetch('/admin-api',{method:'POST',header
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
 function sair(){token='';sessionStorage.removeItem(TK);telaEntrar()}
 
+const conviteHash=()=>{const q=new URLSearchParams(location.hash.slice(1));return q.get('convite')?{codigo:q.get('convite'),email:q.get('email')||''}:null};
 function telaEntrar(msg){
   $('#topo').innerHTML='';
-  $('#app').innerHTML=`<form class="cx" id="f-ent"><h1>${configurado?'Entrar no painel':'Criar a senha do painel'}</h1>
-<p class="mut">${configurado?'Só a equipe da Kunhã tem acesso.':'Primeiro acesso: crie agora a senha do painel. Só você vai saber. Use pelo menos 10 caracteres.'}</p>
-<label for="s">${configurado?'Senha do painel':'Nova senha do painel'}</label><input id="s" type="password" autocomplete="${configurado?'current-password':'new-password'}" required minlength="${configurado?1:10}">
-${configurado?'':'<label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" required minlength="10">'}
-<p class="erro" id="er" role="alert" ${msg?'':'hidden'}>${esc(msg||'')}</p><button>${configurado?'Entrar':'Criar senha e entrar'}</button></form>`;
-  $('#s').focus();
-  $('#f-ent').onsubmit=async e=>{e.preventDefault();const b=e.submitter,er=$('#er'),s=$('#s').value;
-    if(!configurado&&s!==$('#s2').value){er.textContent='As duas senhas não são iguais.';er.hidden=false;return}
-    b.disabled=true;try{const j=await api({acao:configurado?'entrar':'criar',senha:s});token=j.token;sessionStorage.setItem(TK,token);configurado=true;await carregar()}catch(x){er.textContent=x.message;er.hidden=false}finally{b.disabled=false}}
+  const cv=conviteHash();
+  if(!cv&&!configurado){$('#app').innerHTML=`<div class="cx"><h1>Painel ainda sem administradora</h1><p class="mut">Abra o link de convite que você recebeu para criar a sua senha.</p></div>`;return}
+  $('#app').innerHTML=cv?`<form class="cx" id="f-ent"><h1>Criar sua senha</h1>
+<p class="mut">Você foi convidada para administrar a Kunhã. Crie uma senha só sua, com pelo menos 10 caracteres. Ninguém mais vai saber.</p>
+<label for="e">Seu e-mail</label><input id="e" type="email" value="${esc(cv.email)}" readonly>
+<label for="s">Nova senha</label><input id="s" type="password" autocomplete="new-password" required minlength="10">
+<label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" required minlength="10">
+<p class="erro" id="er" role="alert" ${msg?'':'hidden'}>${esc(msg||'')}</p><button>Criar senha e entrar</button></form>`
+:`<form class="cx" id="f-ent"><h1>Entrar no painel</h1><p class="mut">Só a equipe da Kunhã tem acesso.</p>
+<label for="e">E-mail</label><input id="e" type="email" autocomplete="username" required>
+<label for="s">Senha</label><input id="s" type="password" autocomplete="current-password" required>
+<p class="erro" id="er" role="alert" ${msg?'':'hidden'}>${esc(msg||'')}</p><button>Entrar</button></form>`;
+  (cv?$('#s'):$('#e')).focus();
+  $('#f-ent').onsubmit=async e=>{e.preventDefault();const b=e.submitter,er=$('#er'),s=$('#s').value,em=$('#e').value;
+    if(cv&&s!==$('#s2').value){er.textContent='As duas senhas não são iguais.';er.hidden=false;return}
+    b.disabled=true;try{const j=await api(cv?{acao:'aceitar',email:em,convite:cv.codigo,senha:s}:{acao:'entrar',email:em,senha:s});token=j.token;sessionStorage.setItem(TK,token);configurado=true;
+      if(cv)history.replaceState(null,'',location.pathname);await carregar()}catch(x){er.textContent=x.message;er.hidden=false}finally{b.disabled=false}}
 }
 
+let eu='';
+function topo(){
+  $('#topo').innerHTML=`<span class="mut eu">${esc(eu)}</span> <button class="sec peq" id="contas">Contas</button> <button class="sec peq" id="equipe">Equipe</button> <button class="sec peq" id="trocar">Trocar senha</button> <button class="sec peq" id="sair">Sair</button>`;
+  $('#contas').onclick=()=>carregar().then(()=>toast('Lista atualizada.'));$('#equipe').onclick=equipe;
+  $('#sair').onclick=sair;$('#trocar').onclick=trocarSenha;
+}
+async function equipe(){
+  let j;try{j=await api({acao:'equipe'})}catch(x){toast(x.message);return}
+  topo();
+  $('#app').innerHTML=`<div class="barra"><h1>Equipe do painel</h1><span class="mut">${j.admins.length} ${j.admins.length===1?'administradora':'administradoras'}</span></div>
+<div class="lista" style="margin-top:18px">${j.admins.map(a=>`<article class="conta"><div><h2>${esc(a.email)} ${a.email===j.eu?'<span class="tag t-aprovada">Você</span>':''}</h2><p class="dt">Desde ${dt(a.criadaEm)}${a.ultimaEntrada?` · última entrada ${dt(a.ultimaEntrada)}`:''}</p></div><div class="acoes">${a.email!==j.eu?`<button class="peq sec" data-rm="${esc(a.email)}">Remover</button>`:''}</div></article>`).join('')}
+${j.convites.map(c=>`<article class="conta"><div><h2>${esc(c.email)} <span class="tag t-pendente">Convite enviado</span></h2><p class="dt">Vale até ${dt(c.exp)}${c.por?` · por ${esc(c.por)}`:''}</p></div><div class="acoes"><button class="peq sec" data-rm="${esc(c.email)}">Cancelar convite</button></div></article>`).join('')}</div>
+<form class="conta" id="f-conv" style="margin-top:18px;display:block"><h2>Convidar administradora</h2><p class="mut">Ela recebe um link de uso único, válido por 7 dias, e cria a própria senha.</p>
+<label for="ce">E-mail dela</label><div style="display:flex;gap:10px"><input id="ce" type="email" required><button>Gerar convite</button></div><div id="conv-out"></div></form>`;
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm(`Remover ${b.dataset.rm} da equipe do painel?`))return;try{await api({acao:'remover',email:b.dataset.rm});toast('Removido.');equipe()}catch(x){toast(x.message)}});
+  $('#f-conv').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;
+    try{const r=await api({acao:'convidar',email:$('#ce').value});const link=`${location.origin}/admin.html#convite=${encodeURIComponent(r.codigo)}&email=${encodeURIComponent(r.email)}`;
+      $('#conv-out').innerHTML=`<p class="mut" style="margin-top:14px">Envie este link só para <b>${esc(r.email)}</b>. Ele aparece uma vez só.</p><input id="conv-link" readonly value="${esc(link)}"><button type="button" class="sec peq" id="copiar" style="margin-top:8px">Copiar link</button>`;
+      $('#copiar').onclick=()=>{navigator.clipboard?.writeText(link).then(()=>toast('Link copiado.'),()=>{$('#conv-link').select()})}}
+    catch(x){toast(x.message)}finally{b.disabled=false}};
+}
 async function carregar(){
-  try{const j=await api({acao:'lista'});contas=j.contas;painel()}catch(x){if(token)$('#app').innerHTML=`<p class="erro">${esc(x.message)}</p>`}
+  try{const j=await api({acao:'lista'});contas=j.contas;eu=j.eu||'';painel()}catch(x){if(token)$('#app').innerHTML=`<p class="erro">${esc(x.message)}</p>`}
 }
 
 function painel(){
-  $('#topo').innerHTML=`<button class="sec peq" id="atualizar">Atualizar</button> <button class="sec peq" id="trocar">Trocar senha</button> <button class="sec peq" id="sair">Sair</button>`;
-  $('#atualizar').onclick=()=>carregar().then(()=>toast('Lista atualizada.'));
-  $('#sair').onclick=sair;$('#trocar').onclick=trocarSenha;
+  topo();
   const n=k=>contas.filter(c=>c.status===k).length;
   const vis=contas.filter(c=>c.status===filtro);
   $('#app').innerHTML=`<div class="barra"><h1>Quem pode entrar na Kunhã</h1><span class="mut">${contas.length} ${contas.length===1?'conta':'contas'} no total</span></div>
@@ -124,7 +153,7 @@ async function trocarSenha(){
 (async()=>{
   try{const r=await fetch('/admin-api');const j=await r.json();if(!r.ok)throw new Error(j.erro||'');configurado=!!j.configurado}
   catch(x){$('#app').innerHTML=`<p class="erro">O painel não conseguiu falar com o servidor. ${esc(x.message)}</p>`;return}
-  if(token&&configurado)await carregar();else telaEntrar();
+  if(token&&configurado&&!conviteHash())await carregar();else telaEntrar();
 })();
 })();
 </script>

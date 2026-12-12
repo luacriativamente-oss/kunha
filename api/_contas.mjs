@@ -3,7 +3,7 @@
 // O que guardamos de cada conta: nome de usuária, senha embaralhada (scrypt com sal), situação, recado opcional e datas.
 // Não guardamos e-mail, telefone, IP nem aparelho.
 import { put, get, list, del } from "@vercel/blob"
-import { scrypt, randomBytes, timingSafeEqual, createHmac } from "node:crypto"
+import { scrypt, randomBytes, timingSafeEqual, createHmac, createHash } from "node:crypto"
 
 const TOKEN = () => process.env.CONTAS_READ_WRITE_TOKEN
 // Versões de prévia (testes) gravam em "teste/", separadas das contas reais.
@@ -82,3 +82,10 @@ export function falhou(c) {
   if (c.falhas >= MAX_FALHAS) { c.travadaAte = agora() + TRAVA_MIN * 60e3; c.falhas = 0 }
 }
 export const publica = (c) => ({ usuario: c.usuario, status: c.status, recado: c.recado || "", criadaEm: c.criadaEm, decididaEm: c.decididaEm || null, ultimaEntrada: c.ultimaEntrada || null })
+
+// ---------- convites de administradora ----------
+export const normEmail = (s) => String(s || "").trim().toLowerCase()
+export const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(e)
+export const novoCodigo = () => randomBytes(24).toString("base64url")
+export const hashCodigo = (c) => createHash("sha256").update(String(c || "")).digest("hex")
+export const mesmoHash = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
