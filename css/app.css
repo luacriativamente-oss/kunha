@@ -1290,3 +1290,4 @@ html[data-theme=dark] .btn.btn-wa{background:#1F8F4E;border-color:#1F8F4E}
 .lock.conta>.btn{margin-top:10px}
 .ct-sos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line,#e5e0ef)}
 .ct-sos .btn{margin:0}
+.lock.conta{padding-bottom:96px}
