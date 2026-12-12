@@ -9,7 +9,9 @@
     { "source": "/pessoa", "destination": "/api/pessoa" },
     { "source": "/datajud/:alias", "destination": "/api/datajud?alias=:alias" },
     { "source": "/health", "destination": "/api/health" },
-    { "source": "/comunidade", "destination": "/api/comunidade" }
+    { "source": "/comunidade", "destination": "/api/comunidade" },
+    { "source": "/conta", "destination": "/api/conta" },
+    { "source": "/admin-api", "destination": "/api/admin" }
   ],
   "headers": [
     {

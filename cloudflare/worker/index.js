@@ -27,6 +27,13 @@ export default {
       return comSeg(r)
     }
     if (p === "/health") return comSeg(await chama(health, { request, env, params: {} }))
+    // Contas e painel Adm ficam no Vercel (armazenamento privado em São Paulo): repassa só método, busca e corpo.
+    if (p === "/conta" || p === "/admin-api") {
+      const init = { method: request.method, headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000) }
+      if (request.method === "POST") init.body = (await request.text()).slice(0, 20000)
+      try { const v = await fetch(VIDEOS + p + url.search, init); return comSeg(new Response(await v.text(), { status: v.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } })) }
+      catch { return comSeg(Response.json({ erro: "O servidor de contas não respondeu. Tente de novo." }, { status: 503 })) }
+    }
     if (p === "/comunidade") return comSeg(await chama(comunidade, { request, env, params: {} }))
     const dj = p.match(/^\/datajud\/([^/]+)$/)
     if (dj) return comSeg(await chama(datajud, { request, env, params: { alias: dj[1] } }))

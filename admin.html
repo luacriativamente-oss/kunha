@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Painel Adm · Kunhã</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--roxo:#4C1D95;--roxo2:#7A55C2;--lilas:#F3EEFC;--borda:#E2D9F3;--tx:#120D1F;--mut:#5B5470;--ok:#166534;--okf:#DCFCE7;--no:#B42318;--nof:#FEE4E2;--esp:#92400E;--espf:#FEF3C7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;color:var(--tx);background:#FBF9FE}
+h1,h2{font-family:"Inter Tight",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:2}
+header img{height:36px}
+header .tit{display:flex;align-items:center;gap:14px}
+header .tit span{font-weight:700;color:var(--roxo);border-left:2px solid var(--borda);padding-left:14px}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+.cx{max-width:420px;margin:8vh auto;background:#fff;border:1px solid var(--borda);border-radius:20px;padding:30px}
+.cx h1{font-size:1.7rem;margin-bottom:6px}
+.mut{color:var(--mut)}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--borda);border-radius:12px}
+input:focus,button:focus-visible{outline:3px solid var(--roxo2);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--roxo);color:#fff}
+button.sec{background:var(--lilas);color:var(--roxo)}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+button.peq{padding:7px 12px;font-size:.9rem}
+button:disabled{opacity:.5;cursor:wait}
+.cx button{width:100%;margin-top:18px}
+.erro{color:var(--no);font-weight:600;margin:12px 0 0}
+.resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 24px}
+.resumo button{background:#fff;color:var(--tx);border:1.5px solid var(--borda);text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.resumo button b{font:800 1.8rem "Inter Tight",sans-serif}
+.resumo button[aria-pressed=true]{border-color:var(--roxo);background:var(--lilas)}
+.lista{display:flex;flex-direction:column;gap:10px}
+.conta{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:center}
+.conta h2{font-size:1.15rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.conta .rec{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.conta .dt{font-size:.88rem;color:var(--mut);margin:4px 0 0}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tag{font:700 .78rem "Instrument Sans",sans-serif;padding:3px 10px;border-radius:99px;letter-spacing:.02em}
+.t-pendente{background:var(--espf);color:var(--esp)}.t-aprovada{background:var(--okf);color:var(--ok)}.t-recusada,.t-bloqueada{background:var(--nof);color:var(--no)}
+.vazio{background:#fff;border:1px dashed var(--borda);border-radius:16px;padding:28px;text-align:center;color:var(--mut)}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600}
+@media (max-width:640px){.resumo{grid-template-columns:repeat(2,1fr)}.conta{grid-template-columns:1fr}.acoes{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="tit"><img src="img/logo-kunha.png" alt="Kunhã"><span>Painel Adm</span></div><div id="topo"></div></header>
+<main id="app"><p class="mut">Carregando…</p></main>
+<script>
+'use strict';
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=t=>t?new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
+const TK='kunha.adm';
+let token=sessionStorage.getItem(TK)||'',contas=[],filtro='pendente',configurado=true;
+const NOMES={pendente:'Aguardando',aprovada:'Aprovadas',recusada:'Recusadas',bloqueada:'Bloqueadas'};
+const ROT={pendente:'Aguardando',aprovada:'Aprovada',recusada:'Recusada',bloqueada:'Bloqueada'};
+async function api(corpo){const r=await fetch('/admin-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...corpo,token})});const j=await r.json().catch(()=>({erro:'O servidor não respondeu.'}));if(j.sair){sair();throw new Error(j.erro)}if(!r.ok)throw new Error(j.erro||'Não deu certo.');return j}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function sair(){token='';sessionStorage.removeItem(TK);telaEntrar()}
+
+function telaEntrar(msg){
+  $('#topo').innerHTML='';
+  $('#app').innerHTML=`<form class="cx" id="f-ent"><h1>${configurado?'Entrar no painel':'Criar a senha do painel'}</h1>
+<p class="mut">${configurado?'Só a equipe da Kunhã tem acesso.':'Primeiro acesso: crie agora a senha do painel. Só você vai saber. Use pelo menos 10 caracteres.'}</p>
+<label for="s">${configurado?'Senha do painel':'Nova senha do painel'}</label><input id="s" type="password" autocomplete="${configurado?'current-password':'new-password'}" required minlength="${configurado?1:10}">
+${configurado?'':'<label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" required minlength="10">'}
+<p class="erro" id="er" role="alert" ${msg?'':'hidden'}>${esc(msg||'')}</p><button>${configurado?'Entrar':'Criar senha e entrar'}</button></form>`;
+  $('#s').focus();
+  $('#f-ent').onsubmit=async e=>{e.preventDefault();const b=e.submitter,er=$('#er'),s=$('#s').value;
+    if(!configurado&&s!==$('#s2').value){er.textContent='As duas senhas não são iguais.';er.hidden=false;return}
+    b.disabled=true;try{const j=await api({acao:configurado?'entrar':'criar',senha:s});token=j.token;sessionStorage.setItem(TK,token);configurado=true;await carregar()}catch(x){er.textContent=x.message;er.hidden=false}finally{b.disabled=false}}
+}
+
+async function carregar(){
+  try{const j=await api({acao:'lista'});contas=j.contas;painel()}catch(x){if(token)$('#app').innerHTML=`<p class="erro">${esc(x.message)}</p>`}
+}
+
+function painel(){
+  $('#topo').innerHTML=`<button class="sec peq" id="atualizar">Atualizar</button> <button class="sec peq" id="trocar">Trocar senha</button> <button class="sec peq" id="sair">Sair</button>`;
+  $('#atualizar').onclick=()=>carregar().then(()=>toast('Lista atualizada.'));
+  $('#sair').onclick=sair;$('#trocar').onclick=trocarSenha;
+  const n=k=>contas.filter(c=>c.status===k).length;
+  const vis=contas.filter(c=>c.status===filtro);
+  $('#app').innerHTML=`<div class="barra"><h1>Quem pode entrar na Kunhã</h1><span class="mut">${contas.length} ${contas.length===1?'conta':'contas'} no total</span></div>
+<div class="resumo" role="group" aria-label="Filtrar contas">${Object.keys(NOMES).map(k=>`<button data-f="${k}" aria-pressed="${filtro===k}"><span>${NOMES[k]}</span><b>${n(k)}</b></button>`).join('')}</div>
+<div class="lista">${vis.length?vis.map(cartao).join(''):`<div class="vazio">Nenhuma conta em “${NOMES[filtro]}”.</div>`}</div>`;
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;painel()});
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>decidir(b));
+}
+function cartao(c){
+  const bt=(d,t,cl)=>`<button class="peq ${cl}" data-d="${d}" data-u="${esc(c.usuario)}">${t}</button>`;
+  const acoes={pendente:bt('aprovar','Aprovar','ok')+bt('recusar','Recusar','no'),aprovada:bt('bloquear','Bloquear','no'),recusada:bt('aprovar','Aprovar','ok')+bt('apagar','Apagar','sec'),bloqueada:bt('reativar','Reativar','ok')+bt('apagar','Apagar','sec')}[c.status]||'';
+  return `<article class="conta"><div><h2>${esc(c.usuario)} <span class="tag t-${c.status}">${ROT[c.status]||esc(c.status)}</span></h2>
+${c.recado?`<p class="rec">“${esc(c.recado)}”</p>`:'<p class="rec mut">Sem recado.</p>'}
+<p class="dt">Pedido em ${dt(c.criadaEm)}${c.decididaEm?` · decidido em ${dt(c.decididaEm)}`:''}${c.ultimaEntrada?` · última entrada ${dt(c.ultimaEntrada)}`:''}</p></div>
+<div class="acoes">${acoes}</div></article>`;
+}
+async function decidir(b){
+  const d=b.dataset.d,u=b.dataset.u;
+  if(d==='apagar'&&!confirm(`Apagar a conta “${u}” de vez? Ela vai precisar pedir de novo.`))return;
+  if(d==='bloquear'&&!confirm(`Bloquear “${u}”? Ela sai do app na próxima vez que abrir com internet.`))return;
+  b.disabled=true;
+  try{await api({acao:'decidir',usuario:u,decisao:d});
+    if(d==='apagar')contas=contas.filter(c=>c.usuario!==u);
+    else{const novo={aprovar:'aprovada',reativar:'aprovada',recusar:'recusada',bloquear:'bloqueada'}[d];const c=contas.find(c=>c.usuario===u);if(c){c.status=novo;c.decididaEm=Date.now()}}
+    toast({aprovar:`${u} aprovada.`,reativar:`${u} reativada.`,recusar:`${u} recusada.`,bloquear:`${u} bloqueada.`,apagar:`${u} apagada.`}[d]);painel()}
+  catch(x){toast(x.message);b.disabled=false}
+}
+async function trocarSenha(){
+  const s=prompt('Nova senha do painel (pelo menos 10 caracteres):');if(!s)return;
+  if(s.length<10){toast('Use pelo menos 10 caracteres.');return}
+  if(prompt('Repita a nova senha:')!==s){toast('As senhas não são iguais.');return}
+  try{const j=await api({acao:'trocar',senha:s});token=j.token;sessionStorage.setItem(TK,token);toast('Senha trocada.')}catch(x){toast(x.message)}
+}
+
+(async()=>{
+  try{const r=await fetch('/admin-api');const j=await r.json();if(!r.ok)throw new Error(j.erro||'');configurado=!!j.configurado}
+  catch(x){$('#app').innerHTML=`<p class="erro">O painel não conseguiu falar com o servidor. ${esc(x.message)}</p>`;return}
+  if(token&&configurado)await carregar();else telaEntrar();
+})();
+})();
+</script>
+</body>
+</html>

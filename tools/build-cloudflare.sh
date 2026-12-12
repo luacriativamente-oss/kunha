@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 D=cloudflare/public
 rm -rf "$D" && mkdir -p "$D"
-cp index.html landing.html sw.js manifest*.webmanifest "$D"/
+cp index.html landing.html admin.html sw.js manifest*.webmanifest "$D"/
 cp -r css js icons img video "$D"/
 cp docs/mapa-do-app.html "$D"/mapa-do-app.html
 cat > "$D/_headers" <<'H'

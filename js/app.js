@@ -209,8 +209,9 @@ const ouvir=()=>`<div class="ouvir-row"><button class="ouvir" data-ouvir aria-la
 function render(){
   lerRota();
   const app=$('#app');
-  app.innerHTML=`<div class="view">${ouvir()}${locked&&rota!=='sos'?V.lock():V[rota]()}</div>`;
-  $('#nav').innerHTML=navHTML();$('#nav').hidden=locked&&rota!=='sos';
+  const porta=!contaOk()&&rota!=='sos'; // sem conta aprovada: só a tela de entrar e o Socorro
+  app.innerHTML=`<div class="view">${ouvir()}${porta?V.entrar():locked&&rota!=='sos'?V.lock():V[rota]()}</div>`;
+  $('#nav').innerHTML=navHTML();$('#nav').hidden=(locked||porta)&&rota!=='sos';
   document.title=dfNome()?DF[dfNome()][0]:locked?'Kunhã':(TITULOS[rota]||'Kunhã')+' · Kunhã';
   document.documentElement.classList.remove('scrolled');
   $('#cfg')?.classList.toggle('on',rota==='config');if(rota==='config')$('#cfg')?.setAttribute('aria-current','page');else $('#cfg')?.removeAttribute('aria-current');
@@ -834,6 +835,7 @@ V.config=()=>{const cs=contatosConf();return `<span class="eyebrow">Configuraç�
 <a class="card dados-link" href="#/dados">${ic('lock')}<span><b>Seus dados</b><small>O que fica no celular, o que sai e como apagar</small></span>${ic('chev')}</a>
 <h2>Guardar neste celular</h2><div class="checks"><label class="opt"><input type="checkbox" id="guardar" ${S.guardar?'checked':''}><span><b>Guardar neste celular</b><br><span class="mut">Deixe desligado se outra pessoa mexe no seu celular. Desligado, tudo some ao fechar.</span></span></label></div>
 <h2>Código da Kunhã</h2>${S.pin?`<p class="note">${ic('lock')}<span>Seus dados estão protegidos com o seu código da Kunhã.</span></p>${bioBloco()}<button class="btn sec" data-act="tirarpin">Tirar o código</button>`:`<form id="f-pin" class="card glow" style="margin-top:12px"><label for="np1" style="margin-top:0">Proteger com um código: crie um código de 4 a 12 números, só para a Kunhã</label><input id="np1" name="pin" type="password" inputmode="numeric" minlength="4" maxlength="12" pattern="[0-9]{4,12}" required autocomplete="new-password" aria-describedby="np1-aviso"><p id="np1-aviso" class="mut cod-aviso">Você mesma criou este código. Não use a senha do banco nem a do celular. A Kunhã nunca pede senha ou código de outro app.</p><button class="btn" style="margin-top:12px">${ic('lock')} Ativar código</button><p class="mut" style="font-size:.86rem;margin:10px 0 0">Depois de criar o código, você pode entrar com a digital ou o rosto.</p></form>`}
+<h2>Sua conta</h2><p class="mut">Você entrou como <b>${esc(CT.u||'')}</b>.</p><button class="btn sec" data-act="ct-sair">${ic('lock')} Sair da conta</button>
 <h2>Apagar tudo</h2><button class="btn sec destr" data-act="tudo">${ic('trash')} Apagar todos os dados agora</button>
 <h2>Sair rápido</h2><p class="mut">Toque em Sair rápido, no canto de baixo da tela, ou aperte Esc duas vezes. O que aparece no lugar:</p><div class="seg"><button data-saida="tempo" class="${S.saida==='tempo'?'on':''}" aria-pressed="${S.saida==='tempo'}">Previsão do tempo</button><button data-saida="disfarce" class="${S.saida==='disfarce'?'on':''}" aria-pressed="${S.saida==='disfarce'}">Lista de compras</button></div><p class="mut" style="margin-top:12px;font-size:.86rem">A lista de compras esconde o app. Toque 3 vezes no título da lista para voltar.</p>
 ${dfPicker()}
@@ -976,6 +978,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   switch(f.id){
   case 'bio-form':{const er=$('#bio-pin-erro');try{const o=JSON.parse(localStorage.getItem('lumina.enc'));await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},await derive(v.pin,unb64(o.s)),unb64(o.c))}catch(x){if(er)er.hidden=false;break}
     try{await bioAtivar(v.pin);toast('Pronto. Agora a Kunhã abre com a sua digital ou o seu rosto.');render()}catch(x){if(er){er.textContent=x?.name==='NotAllowedError'?'Você cancelou ou o celular não reconheceu. Tente de novo.':'Este celular não deixou usar a digital aqui.';er.hidden=false}}break}
+  case 'f-conta':await ctEnviar(f,v,btn);break;
   case 'f-unlock':try{await desbloquear(v.pin);render()}catch(x){$('#pin-erro').hidden=false;$('#pin').value=''}break;
   case 'f-agir':{const falta=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim());const er=$('#f-erro');
     if(passo===2){const ks=new FormData(f).getAll('tipo').filter(k=>L.TIPOS[k]);v.tipos=ks;v.tipo=ks.length?principal(ks):''}
@@ -1380,5 +1383,53 @@ A['m-provas']=()=>{F={arquivos:[],tipo:'perfil',plataforma:'',relato:'Golpe do �
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mtem]');if(!b)return;const m=M(),k=b.dataset.mtem;m.tem=m.tem.includes(k)?m.tem.filter(x=>x!==k):[...m.tem,k];await salvar();const y=scrollY;render.foco=false;render();scrollTo(0,y);document.querySelector(`[data-mtem="${k}"]`)?.focus({preventScroll:true})});
 TITULOS.match='Antes do Match';
 }
+
+/* ---------- conta: só entra quem a equipe da Kunhã aprovou ----------
+   Guarda neste celular só o nome de usuária e a sessão (nunca a senha). O Socorro continua aberto sem conta.
+   Sem internet, quem já entrou continua usando; a conferência com a equipe acontece quando a internet volta. */
+const CONTA_K='kunha.conta';
+let CT=(()=>{try{return JSON.parse(localStorage.getItem(CONTA_K)||'null')||{}}catch(e){return {}}})(),ctAba='entrar',ctMsg='';
+const ctSalva=()=>{try{localStorage.setItem(CONTA_K,JSON.stringify(CT))}catch(e){}};
+function contaOk(){return !!CT.token}
+async function contaApi(corpo){const r=await fetch('/conta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo),signal:tmo(20000)});return {r,j:await r.json().catch(()=>({}))}}
+const ctMarca=`<div class="brand" aria-hidden="true"><img class="logo logo-claro" src="img/logo-kunha.png" alt="" width="163" height="48"><img class="logo logo-escuro" src="img/logo-kunha-escuro.png" alt="" width="163" height="48"></div>`;
+const ctSos=`<div class="ct-sos"><a class="btn danger" href="#/sos">${ic('siren')} Estou em perigo</a><a class="btn sec" href="tel:180">Ligar 180</a></div>`;
+V.entrar=()=>{
+  if(CT.pedido)return `<div class="lock conta">${ctMarca}<h1>Pedido <em>enviado.</em></h1>
+<p class="mut">${esc(ctMsg||'Seu pedido está com a equipe da Kunhã. Assim que for aprovado, você entra.')}</p>
+<p class="note">${ic('lock')}<span>Usuária: <b>${esc(CT.u)}</b></span></p>
+<button class="btn" data-act="ct-ver">Ver se já fui aprovada</button><button class="btn ghost" data-act="ct-outro">Entrar com outra conta</button>${ctSos}</div>`;
+  const cad=ctAba==='cadastrar';
+  return `<div class="lock conta">${ctMarca}<h1>${cad?'Criar <em>conta.</em>':'Bem-vinda à <em>Kunhã.</em>'}</h1>
+<p class="mut">${cad?'Escolha um nome de usuária e uma senha. A equipe da Kunhã confere cada pedido antes de liberar a entrada.':'Entre com o seu nome de usuária e a sua senha.'}</p>
+<form id="f-conta" data-acao="${cad?'cadastrar':'entrar'}" novalidate><label for="ct-u">Nome de usuária</label><input id="ct-u" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="24" value="${esc(CT.u||'')}">
+${cad?'<p class="mut cod-aviso">Não use seu nome verdadeiro. Pode ser algo como flor.do.campo</p>':''}
+<label for="ct-s">Senha</label><input id="ct-s" name="senha" type="password" autocomplete="${cad?'new-password':'current-password'}" required minlength="6" maxlength="100">
+${cad?'<p class="mut cod-aviso">Pelo menos 6 caracteres. Não use a senha do banco nem a do celular.</p><label for="ct-r">Recado para a equipe (opcional)</label><textarea id="ct-r" name="recado" maxlength="300" rows="3" placeholder="Ex.: quem te indicou a Kunhã"></textarea>':''}
+<p id="ct-erro" class="erro" role="alert"${ctMsg?'':' hidden'}>${esc(ctMsg)}</p><button class="btn">${cad?'Enviar pedido':'Entrar'}</button></form>
+<button class="btn ghost" data-act="ct-aba" data-aba="${cad?'entrar':'cadastrar'}">${cad?'Já tenho conta: entrar':'Não tenho conta: criar'}</button>${ctSos}</div>`};
+function ctResposta(j){
+  if(j.token){CT={u:j.usuario,token:j.token};ctSalva();ctMsg='';render();toast(`Bem-vinda, ${j.usuario}!`);return true}
+  if(j.pedido){CT={u:j.usuario||CT.u,pedido:j.pedido};ctSalva();ctMsg=j.msg||'';render();return true}
+  if(j.status==='recusada'||j.status==='bloqueada'){CT={u:CT.u};ctSalva();ctMsg=j.msg||'';ctAba='entrar';render();return true}
+  return false}
+async function ctEnviar(f,v,btn){
+  const er=$('#ct-erro'),mostra=m=>{ctMsg='';if(er){er.textContent=m;er.hidden=false}};
+  if(btn)btn.disabled=true;
+  try{const acao=f.dataset.acao,u=String(v.usuario||'').trim().toLowerCase();CT.u=u;
+    const {j}=await contaApi({acao,usuario:u,senha:v.senha,recado:v.recado});
+    if(j.pedido&&!j.usuario)j.usuario=u;
+    if(!ctResposta(j))mostra(j.erro||j.msg||'Não deu certo. Tente de novo.')}
+  catch(x){mostra('Sem internet ou o servidor não respondeu. Tente de novo em instantes.')}
+  finally{if(btn)btn.disabled=false}}
+A['ct-aba']=b=>{ctAba=b.dataset.aba;ctMsg='';render()};
+A['ct-outro']=()=>{CT={};ctSalva();ctMsg='';ctAba='entrar';render()};
+A['ct-ver']=async b=>{b.disabled=true;try{const {j}=await contaApi({acao:'situacao',pedido:CT.pedido});if(!ctResposta(j)){ctMsg=j.msg||j.erro||'Ainda aguardando a equipe.';render()}else if(CT.pedido)toast('Ainda aguardando a equipe.')}catch(x){toast('Sem internet agora. Tente de novo depois.')}finally{b.disabled=false}};
+A['ct-sair']=b=>confirma(b,()=>{CT={u:CT.u};ctSalva();ctMsg='';ctAba='entrar';ir('inicio')});
+// Ao abrir: confere se a conta continua aprovada (a equipe pode pausar). Sem internet, segue como está.
+async function ctConferir(){
+  try{if(CT.token){const r=await fetch('/conta?token='+encodeURIComponent(CT.token),{signal:tmo(15000)});if(r.status===401||r.status===403){const j=await r.json().catch(()=>({}));CT={u:CT.u};ctSalva();ctMsg=j.msg||'Entre de novo com seu usuário e senha.';render()}}
+  else if(CT.pedido){const {j}=await contaApi({acao:'situacao',pedido:CT.pedido});if(j.token||j.status==='recusada'||j.status==='bloqueada')ctResposta(j)}}catch(e){}}
+setTimeout(ctConferir,300);
 render.foco=false;render();
 })();
