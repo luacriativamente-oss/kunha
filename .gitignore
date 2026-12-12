@@ -5,3 +5,5 @@ kunha.zip
 cloudflare/public/
 kunha-cloudflare.zip
 .wrangler/
+cloudflare/worker/assets.js
+cloudflare/worker/out/
