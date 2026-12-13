@@ -1,7 +1,7 @@
 // Vercel Function: /admin-api. Painel da equipe para autorizar quem entra na Kunhã.
 // Cada administradora entra com o próprio e-mail e a própria senha. Uma nova administradora só entra por convite:
 // um link de uso único (vale 7 dias) em que ela mesma cria a senha. Ninguém mais conhece a senha dela.
-// O primeiro convite vem da variável CONVITE_INICIAL ("email|sha256 do código|validade em ms"), usada só enquanto não há administradora.
+// Convites também podem vir da configuração do servidor: CONVITE_INICIAL e CONVITES_EQUIPE ("email|sha256 do código|validade em ms").
 // GET                                              -> {configurado}
 // POST {acao:"entrar", email, senha}
 // POST {acao:"aceitar", email, convite, senha}     -> cria a senha a partir do convite
@@ -29,8 +29,12 @@ function conviteValido(d, email, codigo) {
   const h = K.hashCodigo(codigo)
   const c = d.convites[email]
   if (c && c.exp > K.agora() && K.mesmoHash(c.hash, h)) return true
-  if (!temAdmin(d)) {
-    const [e, hi, exp] = String(process.env.CONVITE_INICIAL || "").split("|")
+  // Convites guardados na configuração do servidor (só quem administra o projeto no Vercel muda):
+  // CONVITE_INICIAL vale só enquanto não há administradora; CONVITES_EQUIPE (separados por ";") vale sempre, uma vez por e-mail.
+  const env = String(process.env.CONVITES_EQUIPE || "").split(";")
+  if (!temAdmin(d)) env.push(String(process.env.CONVITE_INICIAL || ""))
+  for (const item of env) {
+    const [e, hi, exp] = item.split("|")
     if (e && K.normEmail(e) === email && Number(exp) > K.agora() && K.mesmoHash(hi, h)) return true
   }
   return false
