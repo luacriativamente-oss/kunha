@@ -90,3 +90,11 @@ export const emailOk = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(e)
 export const novoCodigo = () => randomBytes(24).toString("base64url")
 export const hashCodigo = (c) => createHash("sha256").update(String(c || "")).digest("hex")
 export const mesmoHash = (a, b) => typeof a === "string" && typeof b === "string" && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
+
+// E-mails da equipe (administradoras e convidadas): o cadastro deles no app já nasce aprovado.
+export async function ehEquipe(email) {
+  if (!email) return false
+  if (String(process.env.CONVITES_EQUIPE || "").split(";").some((i) => normEmail(i.split("|")[0]) === email)) return true
+  const d = await lerAdmin()
+  return !!(d && d.admins && d.admins[email])
+}

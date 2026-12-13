@@ -37,8 +37,11 @@ export async function POST(req) {
     if (!K.senhaOk(b.senha)) return K.json({ erro: "A senha precisa ter pelo menos 6 caracteres." }, 400)
     const id = K.idDoEmail(email)
     if (await K.lerConta(id)) return K.json({ erro: "Este e-mail já tem cadastro. Use Entrar." }, 409)
-    const c = { id, email, senha: await K.embaralhar(b.senha), status: "pendente", recado: K.limpaRecado(b.recado), criadaEm: K.agora(), versao: 1 }
+    const equipe = await K.ehEquipe(email)
+    const c = { id, email, senha: await K.embaralhar(b.senha), status: equipe ? "aprovada" : "pendente", recado: K.limpaRecado(b.recado), criadaEm: K.agora(), versao: 1 }
+    if (equipe) { c.decididaEm = c.criadaEm; c.decididaPor = "equipe"; c.ultimaEntrada = c.criadaEm }
     await K.gravarConta(c)
+    if (equipe) return K.json({ ok: true, status: "aprovada", email, token: sessao(c) })
     return K.json({ ok: true, status: "pendente", email, msg: MSG.pendente, pedido: pedido(c) })
   }
 
